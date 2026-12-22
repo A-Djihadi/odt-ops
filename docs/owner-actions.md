@@ -1,23 +1,28 @@
 # Actions de Djihadi
 
-Seulement ce que toi seul peux décider ou faire. Rien ne bloque les tickets 1 à 6.
+Seulement ce que toi seul peux décider ou faire. Rien ne bloque les tickets 1, 3, 4, 5, 6 et 7.
 
-## À faire avant la mise en ligne (ticket 7)
+## Décidé le 22/12/2026
+- Nom : **ODT Ops** (Ohdjitools Ops).
+- Adresse : `tools.ohdji.dev`. Aucun domaine à acheter.
+- Dépôt GitHub **public**.
+- Mentions légales à ton nom.
 
-### A1. Choisir le nom
-- [ ] **Ops en clair** (recommandé), Boîte à Ops, ou Ohdji Tools.
+## À faire avant la mise en ligne (ticket 8)
 
-Aucun achat nécessaire : la v1 sort sur `tools.ohdji.dev`. Si tu veux réserver le nom, `opsenclair.dev` et `opsenclair.fr` étaient absents des registres le 22/12/2026 ; vérifie le prix chez ton registrar.
+### A1. Relire les mentions légales
+- [ ] Vérifier le texte de [mentions-legales.md](mentions-legales.md).
+- [ ] Vérifier sur [Légifrance](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164) si ton numéro de téléphone est obligatoire. Si oui, donner celui que tu acceptes de rendre public.
 
-### A2. Dire si le dépôt GitHub est public
-- [ ] **Public** (recommandé) ou privé.
+### A2. Valider la licence du code
+- [ ] **Apache-2.0** (recommandé) ou MIT.
 
-Public : il sert de vitrine, l'historique des prix est consultable et les protections de branche sont gratuites. Privé : ces protections ne sont pas disponibles sur ton offre GitHub actuelle.
+Tes textes restent en CC-BY-4.0. Les deux licences obligent à garder ton nom dans les copies du code. Aucune n'oblige à l'afficher à l'écran d'un site dérivé.
 
-### A3. Choisir ce qu'affichent les mentions légales
-- [ ] Ton nom, ou un affichage anonyme si ta situation le permet.
+### A3. Créer le dépôt public
+- [ ] Donner ton accord à chief pour créer `ohdji-tools` en public, après un dernier contrôle des secrets.
 
-La règle dépend du caractère professionnel ou non du site, et ce site sert aussi ta recherche d'emploi. À vérifier sur service-public.fr avant de choisir.
+Ton adresse Gmail est dans le premier commit : elle sera visible, comme dans les mentions légales.
 
 ### A4. Autoriser le dépôt dans Dokploy
 - [ ] Dans GitHub, ajouter le dépôt aux accès de l'application GitHub reliée à Dokploy.
@@ -31,6 +36,9 @@ Si chief a déjà un accès à Dokploy, seule la première case te revient.
 - [ ] Ajouter `tools.ohdji.dev` avec ton compte Google et envoyer `sitemap.xml`.
 
 Si `ohdji.dev` y est déjà validé comme domaine, le sous-domaine est couvert : il reste le sitemap.
+
+### A6. Relire chaque guide k3d
+- [ ] Lancer les commandes toi-même avant publication (ticket 15).
 
 ## Rien à faire
 - **DNS** : le joker `*.ohdji.dev` pointe déjà vers 217.182.171.41.
