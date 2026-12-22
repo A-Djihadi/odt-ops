@@ -3,10 +3,10 @@
 Statut : proposé, 22/12/2026
 
 ## Contexte
-19 outils de calcul ou de validation, un dashboard de données publiques, un hébergement à 0 € sur le Dokploy existant. `soitsu-blog` suit déjà ce modèle : Astro, image nginx, build par Dokploy.
+21 outils, un dashboard de données publiques, un hébergement à 0 € sur le Dokploy existant. `soitsu-blog` suit déjà ce modèle : Astro, image nginx, build par Dokploy.
 
 ## Décision
-- **Astro et TypeScript strict**, sortie statique. Pas de framework d'interface : un seul rendu maison en TypeScript.
+- **Astro et TypeScript strict**, sortie statique. Pas de framework d'interface : un rendu maison en TypeScript pour les formulaires, un autre pour les constructeurs ([ADR-0008](0008-constructeur-visuel.md)).
 - **Aucun backend, aucune fonction serveur, aucun appel externe** depuis la page.
 - Image multi-étapes : Node LTS pour construire, `nginx-unprivileged` pour servir (port 8080, non root). Bases épinglées par digest.
 - Dokploy construit depuis `main`. Pas d'image GHCR en v1 : une seule cible et aucun job qui la consommerait.

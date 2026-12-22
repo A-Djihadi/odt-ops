@@ -10,7 +10,7 @@ Règles à tenir et preuve attendue pour chacune. Décision : [ADR-0011](adr/001
 | Texte piégé qui bloque la page | Bombe YAML, regex explosive, fichier énorme | Web Worker, limites |
 | Texte piégé qui s'exécute | `<script>` dans un nom de ressource | Échappement, jamais de HTML brut |
 | Code généré dangereux | Nom de job contenant une commande | Liste blanche, échappement par langage |
-| Dépendance ou action compromise | Trivy, mars 2026 ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy-action/security/advisories/GHSA-69fq-xp46-6x23)) | Lockfile, SHA, digests |
+| Dépendance ou action compromise | Trivy, mars 2026 ([GHSA-69fq-xp46-6x23](https://github.com/advisories/GHSA-69fq-xp46-6x23)) | Lockfile, SHA, digests |
 | Secret commité dans un dépôt public | Clé oubliée | gitleaks et protection à l'envoi |
 
 ## 2. En-têtes du site

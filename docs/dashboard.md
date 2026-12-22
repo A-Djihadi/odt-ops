@@ -137,7 +137,7 @@ Un taux de change ou un nombre d'étoiles qui bouge ne suffit pas à déclencher
 3. aucun prix ne varie de plus de 30 % ;
 4. aucun modèle ni plan suivi n'a disparu.
 
-Sinon, elle porte le label `donnees-a-relire` et attend. Cette fusion automatique déroge à la règle « chief fusionne » : **chief doit la valider avant le ticket 12** ; sans accord, chief fusionne chaque PR de données.
+Sinon, elle porte le label `donnees-a-relire` et attend. Cette fusion automatique déroge à la règle « chief fusionne » : **chief doit la valider avant le ticket 22** ; sans accord, chief fusionne chaque PR de données.
 
 **En cas de panne :** une source en erreur garde ses anciennes valeurs **et leur ancienne date**. Le script sort en erreur et dit quelle source a échoué. Il ne remplace jamais une valeur par zéro.
 
@@ -151,10 +151,11 @@ L'âge est calculé dans le navigateur, car le site est statique et peut ne pas 
 | VPS | 21 jours | 60 jours |
 | Faits saisis à la main | 45 jours | 90 jours |
 
-Chaque cellule donne sa source, son URL et sa date, au clavier comme à la souris. Une page « Méthode » reprend les sections 3 à 5 et renvoie à l'historique, si le dépôt est public.
+Chaque cellule donne sa source, son URL et sa date, au clavier comme à la souris. Une page « Méthode » reprend les sections 3 à 5 et renvoie à l'historique Git public.
 
 ## 6. À confirmer pendant la réalisation
 
+- Licences des sources : voir l'[ADR-0010](adr/0010-licences.md).
 - Conditions d'utilisation des API Vultr, Linode et Scaleway pour republier leurs prix.
 - Pages de prix officielles des éditeurs, à ouvrir pour les premiers relevés `officiel`.
 - Facturation du disque et de l'IP chez Scaleway.

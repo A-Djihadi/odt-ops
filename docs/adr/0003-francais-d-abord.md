@@ -15,7 +15,7 @@ Le compte ohdji_dev est francophone. Des outils en français existent déjà (sp
 Au relevé des 90 jours, si des requêtes anglaises apparaissent dans la Search Console, traduire les 5 outils les plus vus. Pas de traduction en bloc.
 
 ## Conséquences
-- Ajouter l'anglais demandera d'extraire les textes de `outil.ts`. Coût accepté : préparer un système de traduction pour une seule langue compliquerait les 19 outils.
+- Ajouter l'anglais demandera d'extraire les textes de `outil.ts`. Coût accepté : préparer un système de traduction pour une seule langue compliquerait les 21 outils.
 
 ## Écarté
 - **Deux langues dès la v1** : double la relecture sans preuve de demande.

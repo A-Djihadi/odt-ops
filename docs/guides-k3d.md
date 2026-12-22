@@ -47,4 +47,4 @@ Notes de Djihadi, lues dans `A-Djihadi/ai-platform`, `docs/notes-lectures.md`, s
 | [kind](https://kind.sigs.k8s.io/) | 5 |
 | [Dépôt k3d](https://github.com/k3d-io/k3d), v5.9.0 du 02/06/2026 | tous |
 | [Article SUSE : introduction à k3d](https://www.suse.com/blog/introduction-k3d-run-k3s-docker-src/) | 1, 2 ; ancienneté à vérifier |
-| [Action `AbsaOSS/k3d-action`](https://github.com/AbsaOSS/k3d-action) | 6 ; entretien à vérifier avant de la conseiller |
+| [Action `AbsaOSS/k3d-action`](https://github.com/AbsaOSS/k3d-action) | 6 ; **ne pas conseiller** : aucun changement depuis le 05/12/2023. Lancer la commande k3d directement |
