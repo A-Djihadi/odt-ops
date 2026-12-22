@@ -71,7 +71,7 @@ Difficulté : S = logique courte ; M = bibliothèque ou règles à intégrer ; L
 | 22 | Manifest ou Compose vers schéma (`visualiseur-infra`) | P1 P2 | « kubernetes diagram » 10, « schéma kubernetes » 10, « docker compose visualizer » 4, « kubernetes manifest visualizer » **0** | L | **Retenu, lot 2** |
 | – | Formateur JSON | tous | « json formatter » 9 | S | Écarté : saturé ; le 10 couvre le besoin |
 | – | Base64, UUID, mots de passe | tous | 10/10 chacun | S | Écartés : saturés, rien à expliquer de plus |
-| – | Convertisseur d'horodatage | P1 P2 | « timestamp convertisseur » 3 | S | Écarté en v1, premier candidat v1.1 |
+| – | Convertisseur d'horodatage | P1 P2 | « timestamp convertisseur » 3 | S | Écarté en v1, premier candidat après la v1 |
 | – | Générateur nginx | P2 | 10/10, dont « mozilla » | L | Écarté : Mozilla est déjà la référence |
 | – | Image, PDF, audio, vidéo | grand public | Cœur des Jellykit | L | Écarté : hors niche |
 | – | Outil qui appelle un LLM | P3 | – | L | Écarté : impose un backend et un budget |
@@ -91,7 +91,7 @@ Une suggestion comptée peut viser autre chose : « gitlab ci generator » renvo
 | **3. IA et données** | Relevés de prix, dashboard LLM, 5 outils IA, rafraîchissement |
 | **4. Comparatifs et outils courants** | VPS, observabilité, 7 outils |
 
-Le constructeur entre au lot 1 : c'est ce que les clones n'ont pas, d'après les pages consultées, et ce que Djihadi veut montrer. Deux technos suffisent à prouver que le modèle est indépendant de la cible. Le prix à payer : les outils de coût IA passent au lot 3.
+Le constructeur entre au lot 1 : c'est la pièce que Djihadi veut montrer tôt. Je n'ai pas cherché s'il existe des constructeurs concurrents : à confirmer avant d'en faire un argument. Deux technos suffisent à prouver que le modèle est indépendant de la cible. Le prix à payer : les outils de coût IA passent au lot 3.
 
 ## 4. Comportement attendu
 
