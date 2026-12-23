@@ -3,6 +3,7 @@
 // Action ; annuler revient au modèle précédent.
 import type { Graphe } from '../../lib/types.ts';
 import type { Pipeline, Etape, Job, BlocPose, Position, Action, Appliquer } from './modele.ts';
+import type { Bloc } from './catalogue.ts';
 import { blocParId } from './catalogue.ts';
 
 // Noms interdits dans les options : une valeur qui peut s'exécuter dans du
@@ -179,10 +180,24 @@ function artefactConsomme(b: BlocPose): string | undefined {
   return undefined;
 }
 
+// Sous-titre d'un job composé dans le schéma, calqué sur la maquette Relais :
+// une matrice de versions affiche « Node.js 24 et 26 », un job d'image
+// « Construction + publication », sinon la liste des blocs (sans Préparer).
+function sousTitreJob(j: Job, langage: string, blocs: Bloc[]): string {
+  const matrice = j.blocs.find((b) => b.bloc === 'matrice');
+  if (matrice) {
+    const versions = (matrice.options.versions ?? '24,26').split(',').map((v) => v.trim());
+    const prefixe = ({ node: 'Node.js', python: 'Python', java: 'Java' } as Record<string, string>)[langage] ?? langage;
+    return `${prefixe} ${versions.join(' et ')}`;
+  }
+  if (j.blocs.some((b) => b.bloc === 'image')) return 'Construction + publication';
+  return blocs.filter((b) => b.id !== 'preparer').map((b) => b.titre).join(' + ');
+}
+
 // Graphe du modèle : un nœud par job, groupé par étape ; un job attend tous les
 // jobs de l'étape précédente (ADR-0009). Un gate s'affiche par son nom d'outil
 // et son domaine (« Gitleaks · Gate · secrets ») ; un job composé par son titre
-// et la liste de ses blocs (sans le bloc implicite « Préparer »).
+// et un sous-titre calqué sur la maquette.
 export function graphe(p: Pipeline): Graphe {
   const noeuds = p.etapes.flatMap((e) =>
     e.jobs.map((j) => {
@@ -192,10 +207,7 @@ export function graphe(p: Pipeline): Graphe {
       const titre = estGate ? (gate.outil ?? gate.titre) : j.titre;
       const detail = estGate
         ? `Gate · ${gate.domaine ?? gate.titre}`
-        : blocs
-            .filter((b) => b.id !== 'preparer')
-            .map((b) => b.titre)
-            .join(' + ');
+        : sousTitreJob(j, p.projet.langage, blocs);
       return {
         id: j.id,
         titre,

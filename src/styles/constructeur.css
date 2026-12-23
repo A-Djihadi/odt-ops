@@ -7,13 +7,47 @@
   display: none;
 }
 
+/* Onglet actif : aria-current synchronisé en JavaScript, trait repris de la
+   maquette (box-shadow --active). */
+.constructeur .tabs a[aria-current] {
+  color: var(--accent);
+  text-decoration: none;
+  box-shadow: var(--active);
+}
+
+/* Gabarit compact de l'en-tête : titre sur une ligne, sélecteur de cible à sa
+   taille naturelle (pleine largeur seulement sur mobile), panneaux remontés. */
+.constructeur .top {
+  justify-content: space-between;
+}
+
+.constructeur .top h1 {
+  font-size: var(--text-2xl);
+  margin-bottom: 0;
+}
+
+.constructeur .top select {
+  width: auto;
+}
+
+/* Desktop seulement : padding du main réduit et lead resserré. Sur mobile, le
+   gabarit de base (padding 20 px, lead 16 px) reste en place. */
+@media (min-width: 801px) {
+  main:has(> .constructeur) {
+    padding-top: var(--space-24);
+  }
+  .constructeur .lead {
+    margin-bottom: var(--space-20);
+  }
+}
+
 .constructeur .bench {
   display: grid;
   grid-template-columns: var(--bench-grid);
   gap: var(--space-16);
   grid-template-areas: 'palette schema code' 'palette ordre code';
   align-items: start;
-  margin-top: var(--space-24);
+  margin-top: 0;
 }
 
 .constructeur .bench > section {
@@ -163,16 +197,20 @@
 }
 
 .constructeur #code pre code {
+  display: block;
   color: var(--text);
 }
 
+.constructeur #code pre b {
+  color: var(--accent);
+}
+
 .constructeur #code pre span {
-  display: inline-block;
+  display: block;
   width: var(--full);
   padding-right: var(--space-12);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  vertical-align: top;
   padding-left: var(--space-48);
   position: relative;
 }
@@ -221,6 +259,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(var(--job), var(--full)), var(--step)));
   gap: var(--space-12);
+}
+
+/* Trois gates et plus : groupe vertical pleine largeur dans un cadre commun
+   (évite le rendu 2+1 qui suggérerait une étape supplémentaire). */
+.constructeur .graph .jobs:has(> .gate:nth-child(3)) {
+  grid-template-columns: var(--run);
+  padding: var(--space-12);
+  border: var(--hair) solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--panel);
 }
 
 .constructeur .node {
