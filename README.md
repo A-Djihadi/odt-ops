@@ -6,4 +6,4 @@ Pièce maîtresse : un constructeur visuel de pipelines CI/CD. On ajoute des blo
 
 État : conception. Commencer par la [spec](docs/spec-v1.md), puis les [tickets](docs/tickets.md).
 
-Par Djihadi Ahamdy. Licences prévues : Apache-2.0 pour le code, CC-BY-4.0 pour le contenu ([ADR-0010](docs/adr/0010-licences.md)).
+Par Djihadi Ahamdy. Licences : Apache-2.0 pour le code, CC-BY-4.0 pour le contenu ([ADR-0010](docs/adr/0010-licences.md)).

@@ -18,11 +18,15 @@ Serveur situé à Gravelines, France
 
 **Crédits et licences**
 Conception et réalisation : Djihadi Ahamdy.
-Code sous licence Apache-2.0. Textes, guides et mise en forme des données sous licence CC-BY-4.0, à créditer « Djihadi Ahamdy, ODT Ops, tools.ohdji.dev ». Les données et bibliothèques tierces gardent leur licence.
+Code sous licence Apache-2.0. Textes, guides et mise en forme des données sous licence CC-BY-4.0, à créditer « Djihadi Ahamdy ». Les données et bibliothèques tierces gardent leur licence.
 
 ---
 
-## À régler avant publication
+## Écarts connus
 
-- **Source de l'hébergeur** : [mentions légales OVHcloud](https://www.ovhcloud.com/fr/terms-and-conditions/), lues le 22/12/2026. Cette page ne donne pas de téléphone.
-- **Téléphones de l'éditeur et de l'hébergeur : à confirmer.** La loi pour la confiance dans l'économie numérique peut les exiger. Légifrance a refusé la lecture automatique (403), je n'ai donc pas vérifié le texte. Question posée dans [owner-actions.md](owner-actions.md), A1.
+- **Téléphone de l'éditeur : absent, par choix.** La LCEN (art. 6-III, devenu [art. 1-1](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614) depuis le 23/05/2024) cite le numéro de téléphone pour un éditeur personne physique. Le 22/12/2026, Djihadi a choisi en connaissance de cause de publier son e-mail comme moyen de contact direct. Ne pas rouvrir la question.
+
+## À régler avant publication (ticket 8)
+
+- **Téléphone de l'hébergeur : à confirmer.** Le même article le demande. Des sites tiers donnent le 1007 ou le +33 9 72 10 10 07, mais aucune des pages OVHcloud lues ne l'affiche ([mentions légales](https://www.ovhcloud.com/fr/terms-and-conditions/) le 22/12/2026, [contact](https://www.ovhcloud.com/fr/contact/) le 23/12/2026). Ne le publier qu'avec une source OVHcloud.
+- **Directeur de la publication : à confirmer.** Des [guides juridiques](https://www.muratdesigns.com/blog/mentions-legales-site-internet/) le citent parmi les mentions du même article ; le texte ci-dessus ne le nomme pas.

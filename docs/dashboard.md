@@ -137,7 +137,7 @@ Un taux de change ou un nombre d'étoiles qui bouge ne suffit pas à déclencher
 3. aucun prix ne varie de plus de 30 % ;
 4. aucun modèle ni plan suivi n'a disparu.
 
-Sinon, elle porte le label `donnees-a-relire` et attend. Cette fusion automatique déroge à la règle « chief fusionne » : **chief doit la valider avant le ticket 22** ; sans accord, chief fusionne chaque PR de données.
+Sinon, elle porte le label `donnees-a-relire` et attend. Cette fusion automatique déroge à la règle « chief fusionne » : **chief l'a acceptée le 22/12/2026**, pour les PR de prix seulement. Les changements du catalogue de blocs restent relus.
 
 **En cas de panne :** une source en erreur garde ses anciennes valeurs **et leur ancienne date**. Le script sort en erreur et dit quelle source a échoué. Il ne remplace jamais une valeur par zéro.
 

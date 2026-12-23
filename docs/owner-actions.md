@@ -1,23 +1,15 @@
 # Actions de Djihadi
 
-Seulement ce que toi seul peux décider ou faire. Rien ne bloque les tickets 1, 3, 4, 5, 6 et 7.
+Seulement ce que toi seul peux décider ou faire. Aucune ne bloque les tickets 1, 3, 4, 5, 6 et 7. Les numéros A1 et A2, réglés, ne sont pas réutilisés.
 
 ## Décidé le 22/12/2026
 - Nom : **ODT Ops** (Ohdjitools Ops).
 - Adresse : `tools.ohdji.dev`. Aucun domaine à acheter.
 - Dépôt GitHub **public**.
-- Mentions légales à ton nom.
+- Mentions légales à ton nom, avec ton e-mail comme contact direct et sans numéro de téléphone.
+- Licences : **Apache-2.0** pour le code, **CC-BY-4.0** pour le contenu ([ADR-0010](adr/0010-licences.md)).
 
 ## À faire avant la mise en ligne (ticket 8)
-
-### A1. Relire les mentions légales
-- [ ] Vérifier le texte de [mentions-legales.md](mentions-legales.md).
-- [ ] Vérifier sur [Légifrance](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164) si ton numéro de téléphone est obligatoire. Si oui, donner celui que tu acceptes de rendre public.
-
-### A2. Valider la licence du code
-- [ ] **Apache-2.0** (recommandé) ou MIT.
-
-Tes textes restent en CC-BY-4.0. Les deux licences obligent à garder ton nom dans les copies du code. Aucune n'oblige à l'afficher à l'écran d'un site dérivé.
 
 ### A3. Créer le dépôt public
 - [ ] Donner ton accord à chief pour créer `ohdji-tools` en public, après un dernier contrôle des secrets.

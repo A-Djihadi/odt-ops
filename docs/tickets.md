@@ -19,8 +19,13 @@ Horloge des tests, sauf mention contraire : `2026-12-22T18:00:00+01:00`, fuseau 
 ## Lot 1
 
 ### 1. Fondation, avec `cron-explique` de bout en bout
-**Bloqué par :** rien.
+**Bloqué par :** la carte design (monteur, puis critique d'architect), validée et intégrée à la base du ticket.
+**À intégrer d'abord :** les tokens et les maquettes validés de `design/` (branche `design/ui`). **Aucune décision visuelle n'est laissée à coder** : couleur, typographie, espacement, composant ou état absent de `design/` → arrêt et commentaire sur la carte.
 **Livre :** un site construit, servi par son image, avec un premier outil réel. Contrat `Outil`, registre, rendu, Worker, CI.
+
+Design :
+- [ ] Les styles du site utilisent les tokens de `design/`, sans les recopier. Le lint refuse une couleur, une police ou une taille de texte écrite en dur ailleurs ; un essai fautif prouve qu'il échoue.
+- [ ] Captures de la page `cron-explique` à 360 px et sur ordinateur jointes à la PR, à côté des maquettes correspondantes. Tout écart est listé.
 
 Tests d'abord, `src/outils/cron-explique/outil.test.ts` :
 - [ ] `*/15 9-17 * * 1-5` : phrase en français ; prochaines exécutions le 23/12/2026 à 09:00, 09:15, 09:30, 09:45, 10:00.
@@ -49,7 +54,7 @@ CI, `.github/workflows/ci.yml` :
 - [ ] `dependabot.yml` couvre npm, docker et github-actions.
 
 Ajouts v1.1 :
-- [ ] `SITE_NAME` vaut « ODT Ops » ; le pied de page signe « Djihadi Ahamdy ».
+- [ ] `SITE_NAME` vaut « ODT Ops » ; sur chaque page, le pied de page affiche « © 2026 Djihadi Ahamdy · Code : Apache-2.0 · Contenu : CC-BY-4.0 », avec un lien vers chaque licence.
 - [ ] Le Worker refuse une entrée de plus de 1 Mo avant de la lire.
 - [ ] Tous les en-têtes de [securite.md](securite.md), section 2, sont servis, y compris sur une 404.
 - [ ] `tests/site.spec.ts` visite **chaque URL du sitemap** et échoue si une ressource vient d'un autre domaine. Une page de test qui charge une image externe prouve que le test sait échouer.
@@ -63,7 +68,9 @@ Ajouts v1.1 :
 - [ ] Trivy échoue sur HIGH ou CRITICAL corrigeable, pour le lockfile et pour l'image.
 - [ ] Lockfile absent ou désynchronisé : `npm ci` échoue. Les scripts d'installation autorisés sont listés.
 - [ ] Le lint refuse `eval`, `new Function`, `innerHTML`, et `fetch` hors du chargeur du site.
-- [ ] `LICENSE` (Apache-2.0), `NOTICE`, `LICENSE-CONTENT` (CC-BY-4.0), `SECURITY.md` présents ; `THIRD_PARTY_NOTICES` généré au build. Le nom légal n'apparaît que dans les mentions légales.
+- [ ] `LICENSE`, `NOTICE`, `LICENSE-CONTENT` et le champ `license` de `package.json` conformes à l'[ADR-0010](adr/0010-licences.md), section « Fichiers » ; un test compare `NOTICE` au texte exact. Pas d'en-tête de licence par fichier.
+- [ ] Le `README.md` dit quelle partie suit quelle licence et quel crédit donner : « Djihadi Ahamdy ».
+- [ ] `SECURITY.md` présent ; `THIRD_PARTY_NOTICES` généré au build et servi par le site. Le nom légal n'apparaît que dans les mentions légales.
 - [ ] Après création du dépôt : règle sur `main`, *secret scanning*, *push protection* et signalement privé actifs. La sortie de `gh api` est jointe à la PR.
 
 ### 3. Référencement et réponses IA
@@ -137,14 +144,14 @@ CI et site :
 - [ ] Pages `/github-actions/` et `/gitlab-ci/` avec fiche, exemple et FAQ propres.
 
 ### 8. Mise en ligne
-**Bloqué par :** 2, 4, 7 et les actions A1 à A4 de [owner-actions.md](owner-actions.md).
+**Bloqué par :** 2, 4, 7 et les actions A3 et A4 de [owner-actions.md](owner-actions.md).
 - [ ] Accueil : recherche, trois familles, compteur dérivé du registre.
 - [ ] Pages « Confidentialité », « Méthode », « Mentions légales ». La première décrit les journaux réels, Traefik compris, après vérification sur le serveur.
 - [ ] Journaux nginx sans IP ni navigateur : test sur une ligne produite par le conteneur.
 - [ ] `https://tools.ohdji.dev` répond 200 avec un certificat valide ; http redirige vers https ; en-têtes relus en production.
 - [ ] `tests/site.spec.ts` passe contre l'URL publique.
 - [ ] Retour arrière essayé une fois et noté dans `docs/runbook.md`.
-- [ ] Mentions légales conformes à [mentions-legales.md](mentions-legales.md), avec les points en suspens réglés.
+- [ ] Mentions légales conformes à [mentions-legales.md](mentions-legales.md), avec les points « À régler avant publication » réglés. L'e-mail de l'éditeur est affiché ; aucun téléphone de l'éditeur.
 - [ ] Une page par type passe [validator.schema.org](https://validator.schema.org/) sans erreur ; captures jointes à la PR.
 - [ ] Lighthouse SEO ≥ 95 sur l'URL publique.
 - [ ] Les 10 questions types aux moteurs IA sont écrites et posées une première fois.
@@ -283,7 +290,9 @@ Modèle de calcul : `C1 = S + u`, `Ci = Ci-1 + o + u`. Avec cache, le tour i lit
 - [ ] La mention « aide, pas une garantie » est toujours visible.
 
 ### 22. Rafraîchissement automatique
-**Bloqué par :** 16, plus l'accord de chief sur la fusion automatique (dashboard, section 4).
+**Bloqué par :** 16.
+**Décidé le 22/12/2026 :** chief accepte la fusion automatique des PR de prix si tous les contrôles d'anomalie passent ([dashboard](dashboard.md), section 4). Les changements du catalogue de blocs restent relus.
+- [ ] PR de prix avec CI verte et contrôles d'anomalie passés : fusionnée sans relecture. CI rouge ou en attente : pas de fusion.
 - [ ] Rien de neuf : aucune PR. Relevé de 7 jours ou prix changé : une PR.
 - [ ] Taux de change ou étoiles seuls : aucune PR.
 - [ ] Variation de plus de 30 %, modèle disparu, ou fichier hors `data/` : label `donnees-a-relire`, pas de fusion.
@@ -350,11 +359,13 @@ Modèle de calcul : `C1 = S + u`, `Ci = Ci-1 + o + u`. Avec cache, le tour i lit
 ## Brief coder du lot 1, prêt à coller
 
 ```text
-Repo: /home/hermes/code/ohdji-tools. Start from main once the design PR is merged.
+Repo: /home/hermes/code/ohdji-tools. Start from main once the spec (design/v1)
+and the validated UI design (design/ui) are both merged.
 Mission: ticket <N> of docs/tickets.md, lot 1 (1 to 8). One ticket = one branch = one PR.
 Product name: ODT Ops. Public signature: Djihadi Ahamdy.
 
-Read first: docs/spec-v1.md (sections 4 to 6), the ticket, ADR-0001, 0002, 0011.
+Read first: docs/spec-v1.md (sections 4 to 6), the ticket, design/ (tokens and
+mockups), ADR-0001, 0002, 0011.
 Then, by ticket:
 - 2: docs/securite.md, ADR-0010
 - 3: ADR-0004, ADR-0012
@@ -371,6 +382,8 @@ Method:
 Rules:
 - Outil (spec, section 5), Constructeur (ADR-0008), Pipeline (ADR-0009) and Graphe
   (ADR-0007) are the contracts. If one does not fit, stop and comment on the card.
+- Make no visual decision. Use the tokens and mockups in design/. If a colour, size,
+  component or state is missing there, stop and comment on the card.
 - A tool never writes HTML, never reads the clock, never touches the network.
 - The pipeline builder writes code. It never parses or runs a pipeline.
 - docs/references/ are the expected outputs. If a validator disagrees with one,
@@ -393,4 +406,4 @@ Pattern to reuse (read, do not copy blindly): /home/hermes/code/soitsu-blog
 strict CSP without unsafe-inline.
 ```
 
-Lancer le ticket 1 seul. Une fois fusionné, les 2, 3 et 5 avancent en parallèle. Ensuite 4 et 6, puis 7, puis 8.
+Une fois le design validé, lancer le ticket 1 seul. Une fois fusionné, les 2, 3 et 5 avancent en parallèle. Ensuite 4 et 6, puis 7, puis 8.
