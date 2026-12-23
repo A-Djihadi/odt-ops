@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+---
+
+<Base
+  title="Méthode · ODT Ops"
+  description="Comment les résultats, les alertes et les chiffres d'ODT Ops sont produits, datés et sourcés."
+  canonical={`${SITE_URL}/methode/`}
+>
+  <article>
+    <h1>Méthode</h1>
+
+    <p class="lead">Chaque outil donne un résultat, l'explique en français et signale le piège. Voici comment.</p>
+
+    <h2>Expliquer, pas seulement répondre</h2>
+    <p>
+      Le résultat s'accompagne de son sens : une expression cron est traduite en français, un masque
+      réseau est décomposé champ par champ. Les pièges connus sont signalés (le « 1er du mois et
+      lundi » d'un cron, par exemple).
+    </p>
+
+    <h2>Dater et sourcer</h2>
+    <p>
+      Chaque chiffre, version ou exemple porte sa source et sa date de consultation. Quand deux
+      sources se contredisent, le désaccord est affiché plutôt que tranché en silence.
+    </p>
+
+    <h2>Construire en voyant</h2>
+    <p>
+      Le constructeur de pipeline écrit du code à partir d'un modèle : le code et le schéma restent
+      synchronisés. Le code produit est contrôlé dans sa forme, pas exécuté ici.
+    </p>
+
+    <h2>Prouver la confidentialité</h2>
+    <p>
+      La politique de sécurité du navigateur interdit toute connexion vers un autre site, et un test
+      automatique le vérifie à chaque changement. Rien de ce que tu colles ne sort de ton navigateur.
+    </p>
+  </article>
+</Base>
