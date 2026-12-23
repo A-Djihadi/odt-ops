@@ -1,0 +1,352 @@
+/* Constructeur de pipeline (ADR-0008), calqué sur la maquette Relais
+   (design/ui.css) : trois colonnes Blocs | Schéma | Code, composition repliable
+   sous le schéma, schéma sur fond pointillé avec gates en teinte claire, code
+   numéroté. En dessous de 800 px, les zones deviennent des onglets. */
+
+.constructeur .tabs {
+  display: none;
+}
+
+/* Onglet actif : aria-current synchronisé en JavaScript, trait repris de la
+   maquette (box-shadow --active). */
+.constructeur .tabs a[aria-current] {
+  color: var(--accent);
+  text-decoration: none;
+  box-shadow: var(--active);
+}
+
+/* Gabarit compact de l'en-tête : titre sur une ligne, sélecteur de cible à sa
+   taille naturelle (pleine largeur seulement sur mobile), panneaux remontés. */
+.constructeur .top {
+  justify-content: space-between;
+}
+
+.constructeur .top h1 {
+  font-size: var(--text-2xl);
+  margin-bottom: 0;
+}
+
+.constructeur .top select {
+  width: auto;
+}
+
+/* Desktop seulement : padding du main réduit et lead resserré. Sur mobile, le
+   gabarit de base (padding 20 px, lead 16 px) reste en place. */
+@media (min-width: 801px) {
+  main:has(> .constructeur) {
+    padding-top: var(--space-24);
+  }
+  .constructeur .lead {
+    margin-bottom: var(--space-20);
+  }
+}
+
+.constructeur .bench {
+  display: grid;
+  grid-template-columns: var(--bench-grid);
+  gap: var(--space-16);
+  grid-template-areas: 'palette schema code' 'palette ordre code';
+  align-items: start;
+  margin-top: 0;
+}
+
+.constructeur .bench > section {
+  border: var(--hair) solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.constructeur #palette {
+  grid-area: palette;
+  padding: 0 var(--space-12) var(--space-12);
+}
+
+.constructeur #ordre {
+  grid-area: ordre;
+  padding: var(--space-4) var(--space-16);
+}
+
+.constructeur #schema {
+  grid-area: schema;
+  background-color: var(--bg);
+  background-image: var(--grid);
+  background-size: var(--space-16) var(--space-16);
+}
+
+.constructeur #code {
+  grid-area: code;
+}
+
+.constructeur .bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-4) var(--space-16);
+  border-bottom: var(--hair) solid var(--line);
+  min-height: var(--toolbar);
+  background: var(--panel);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: var(--text-sm);
+}
+
+.constructeur .bar small {
+  margin-left: auto;
+}
+
+.constructeur .bar button,
+.constructeur .bar a {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-sm);
+}
+
+.constructeur .bar a {
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+}
+
+.constructeur #palette .bar {
+  padding: var(--space-4) 0;
+}
+
+.constructeur #palette small {
+  display: block;
+  margin: var(--space-16) 0 var(--space-4);
+}
+
+.constructeur #palette > button,
+.constructeur #palette details button {
+  width: var(--full);
+  justify-content: space-between;
+  border: 0;
+  border-bottom: var(--hair) solid var(--line);
+  padding: var(--space-4) 0;
+  font-size: var(--text-sm);
+}
+
+.constructeur #palette > button::after {
+  content: '+';
+  font: var(--text-lg) var(--mono);
+  color: var(--accent);
+}
+
+.constructeur #palette .cta {
+  width: var(--full);
+  font-size: var(--text-sm);
+  padding: var(--space-8);
+}
+
+.constructeur #palette summary::after {
+  content: ' +';
+  white-space: pre;
+}
+
+.constructeur #schema details {
+  padding: 0 var(--space-16);
+  background: var(--panel);
+  border-top: var(--hair) solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* Composition repliable et barre d'actions du job sélectionné. */
+.constructeur .steps {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.constructeur .steps > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.constructeur .steps .step > span {
+  font-weight: var(--weight-bold);
+  min-width: 6ch;
+}
+
+.constructeur .ordre-actions {
+  margin-top: var(--space-12);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.constructeur .ordre-actions button {
+  display: inline-flex;
+}
+
+.constructeur .ordre-actions p {
+  margin: 0;
+  width: var(--full);
+}
+
+/* Code numéroté : une ligne par <span>, numéro en marge. */
+.constructeur #code pre {
+  margin: 0;
+  padding: var(--space-16) 0;
+  height: var(--code-height);
+  overflow: auto;
+  counter-reset: line;
+  line-height: var(--leading-code);
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+}
+
+.constructeur #code pre code {
+  display: block;
+  color: var(--text);
+}
+
+.constructeur #code pre b {
+  color: var(--accent);
+}
+
+.constructeur #code pre span {
+  display: block;
+  width: var(--full);
+  padding-right: var(--space-12);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: var(--space-48);
+  position: relative;
+}
+
+.constructeur #code pre span::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: var(--gutter);
+  text-align: right;
+  color: var(--muted);
+}
+
+.constructeur #code > p {
+  padding: var(--space-16);
+  margin: 0;
+  font-size: var(--text-sm);
+  border-top: var(--hair) solid var(--line);
+}
+
+/* Schéma : un rang par étape, transitions orientées par une flèche. */
+.constructeur .graph {
+  max-width: var(--graph);
+  padding: var(--space-12);
+  margin: auto;
+}
+
+.constructeur .stage {
+  text-align: center;
+  margin-bottom: var(--space-4);
+  color: var(--muted);
+  font: var(--text-sm) / var(--leading-body) var(--ui);
+}
+
+.constructeur .stage:not(:first-child) {
+  margin-top: var(--space-8);
+}
+
+.constructeur .stage span {
+  font: var(--text-lg) var(--mono);
+  color: var(--text);
+}
+
+.constructeur .graph .jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--job), var(--full)), var(--step)));
+  gap: var(--space-12);
+}
+
+/* Trois gates et plus : groupe vertical pleine largeur dans un cadre commun
+   (évite le rendu 2+1 qui suggérerait une étape supplémentaire). */
+.constructeur .graph .jobs:has(> .gate:nth-child(3)) {
+  grid-template-columns: var(--run);
+  padding: var(--space-12);
+  border: var(--hair) solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.constructeur .node {
+  display: grid;
+  gap: 0;
+  justify-items: center;
+  padding: var(--space-4) var(--space-12);
+  overflow-wrap: anywhere;
+  font-size: var(--text-md);
+}
+
+.constructeur .node small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.constructeur .node.gate {
+  background: var(--tint);
+  border: var(--stroke) solid var(--accent);
+  color: var(--accent);
+}
+
+.constructeur .node.gate small {
+  color: inherit;
+}
+
+.constructeur .node[aria-pressed='true'] {
+  box-shadow: 0 0 0 var(--ring) var(--text);
+}
+
+.constructeur .options {
+  margin-top: var(--space-16);
+}
+
+.constructeur .options form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: var(--article);
+}
+
+/* Onglets sur petit écran : une seule zone visible à la fois. */
+@media (max-width: 800px) {
+  .constructeur .tabs {
+    display: flex;
+    justify-content: space-around;
+    gap: 0;
+    margin: var(--space-4) 0 var(--space-12);
+    border-bottom: var(--hair) solid var(--line);
+  }
+  .constructeur .top {
+    display: block;
+  }
+  .constructeur .top select {
+    width: var(--full);
+  }
+  .constructeur .bench {
+    display: block;
+  }
+  .constructeur .bench > section {
+    display: none;
+  }
+  .constructeur .bench > section:target,
+  .constructeur #schema {
+    display: block;
+  }
+  .constructeur .bench:has(section:target) #schema:not(:target) {
+    display: none;
+  }
+  .constructeur .bench section {
+    scroll-margin: var(--space-64);
+  }
+  .constructeur .bar {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    min-height: var(--toolbar-small);
+  }
+  .constructeur .graph {
+    margin: var(--space-4) auto;
+  }
+}

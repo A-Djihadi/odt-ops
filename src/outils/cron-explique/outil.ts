@@ -1,0 +1,47 @@
+import { analyserCron, formaterExecution } from '../../lib/cron.ts';
+import type { Contexte, Entree, Outil, Resultat } from '../../lib/types.ts';
+
+const FUSEAUX = ['Europe/Paris', 'UTC'];
+
+export const outil: Outil = {
+  slug: 'cron-explique',
+  titre: 'Cron expliqué',
+  resume:
+    'Traduis une expression cron Unix en français et vérifie les cinq prochaines exécutions dans ton fuseau horaire.',
+  famille: 'devops',
+  publics: ['P1', 'P2'],
+  champs: [
+    { type: 'texte', nom: 'expression', libelle: 'Expression Unix', exemple: '30 8 * * 1-5' },
+    { type: 'choix', nom: 'fuseau', libelle: 'Fuseau horaire', options: FUSEAUX, exemple: 'Europe/Paris' },
+  ],
+  lies: [],
+  async executer(entree: Entree, ctx: Contexte): Promise<Resultat> {
+    const expression = entree['expression'] ?? '';
+    const fuseau = FUSEAUX.includes(entree['fuseau'] ?? '') ? entree['fuseau'] : 'Europe/Paris';
+    const r = analyserCron(expression, ctx.maintenant, fuseau);
+    if (!r.ok) return { ok: false, erreur: { message: r.erreur } };
+    const { analyse } = r;
+    return {
+      ok: true,
+      sorties: [
+        { type: 'phrase', titre: 'Lecture', texte: analyse.phrase },
+        {
+          type: 'tableau',
+          titre: 'Les cinq champs',
+          colonnes: ['Champ', 'Valeur', 'Explication'],
+          lignes: analyse.champs.map((c) => [c.nom, c.valeur, c.explication]),
+        },
+        {
+          type: 'tableau',
+          titre: 'Prochaines exécutions',
+          colonnes: ['Date', 'Heure'],
+          lignes: analyse.executions.map((e) => {
+            const f = formaterExecution(e.instant, fuseau);
+            return [f.date, f.heure];
+          }),
+        },
+      ],
+      alertes: analyse.alertes,
+    };
+  },
+};

@@ -1,0 +1,22 @@
+---
+// Page de test non publiée dans le sitemap ni dans la navigation : elle prouve
+// qu'un outil qui boucle sans fin est arrêté en 2 s (tests/site.spec.ts).
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Test boucle · ODT Ops">
+  <div class="outil" data-outil="__boucle__">
+    <h1>Test de boucle infinie</h1>
+    <form>
+      <label>Déclencheur<input type="text" name="x" value="1" data-champ-principal /></label>
+    </form>
+    <p class="error" id="erreur-champ" data-erreur hidden></p>
+    <div data-resultat></div>
+  </div>
+</Base>
+
+<script>
+  import { demarrer } from '../../ui/client.ts';
+  const racine = document.querySelector('[data-outil]');
+  if (racine) demarrer(racine as HTMLElement);
+</script>
