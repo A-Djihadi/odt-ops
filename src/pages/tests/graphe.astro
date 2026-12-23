@@ -1,0 +1,59 @@
+---
+// Page de test non publiée (hors sitemap et navigation) : montre la brique
+// graphe — SVG autonome, équivalent texte, export SVG/PNG et texte Mermaid.
+import Base from '../../layouts/Base.astro';
+import { disposer, versSvg, versMermaid, equivalentTexte } from '../../lib/graphe/index.ts';
+import type { Graphe } from '../../lib/types.ts';
+
+const graphe: Graphe = {
+  sens: 'LR',
+  noeuds: [
+    { id: 'lint', titre: 'Lint', genre: 'noeud', detail: 'cache + lint' },
+    { id: 'tests', titre: 'Tests', genre: 'noeud', detail: 'node 24 et 26' },
+    { id: 'gitleaks', titre: 'Gitleaks', genre: 'gate', detail: 'secrets' },
+    { id: 'build', titre: 'Build', genre: 'noeud', detail: 'artefact dist/' },
+  ],
+  liens: [
+    { de: 'lint', vers: 'gitleaks' },
+    { de: 'tests', vers: 'gitleaks' },
+    { de: 'gitleaks', vers: 'build' },
+  ],
+  groupes: [],
+};
+const disposition = disposer(graphe);
+const svg = versSvg(disposition);
+const mermaid = versMermaid(graphe);
+const texte = equivalentTexte(graphe);
+---
+
+<Base title="Brique graphe · ODT Ops">
+  <div class="outil">
+    <h1>Brique graphe (démonstration)</h1>
+    <p class="lead">Schéma autonome disposé par dagre, sans style ni script en ligne.</p>
+
+    <div id="schema" set:html={svg}></div>
+
+    <div class="actions">
+      <button type="button" id="telecharger-svg">Télécharger le SVG</button>
+      <button type="button" id="telecharger-png">Télécharger le PNG</button>
+    </div>
+
+    <section>
+      <h2>Équivalent texte</h2>
+      <ul>
+        {texte.map((l) => <li>{l}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Texte Mermaid</h2>
+      <pre><code>{mermaid}</code></pre>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { brancherTelechargements } from '../../ui/graphe-demo.ts';
+  const svg = document.querySelector('#schema svg');
+  if (svg) brancherTelechargements(svg as SVGSVGElement);
+</script>
