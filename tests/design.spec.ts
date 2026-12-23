@@ -97,19 +97,35 @@ test('color-scheme : light dark sur :root', async ({ page }) => {
 });
 
 test('les trois polices viennent de notre origine, au plus 120 Ko, sans violation CSP', async ({ page }) => {
-  const tailles: number[] = [];
   const violations: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) violations.push(m.text());
   });
-  page.on('response', async (res) => {
-    if (res.url().includes('/fonts/') && res.status() === 200) {
-      tailles.push((await res.body()).length);
-    }
-  });
   await page.goto('/outils/cron-explique/');
-  await page.evaluate(() => document.fonts.ready);
-  expect(tailles.length).toBe(3);
+  // Charger explicitement chaque famille : document.fonts.ready peut se
+  // résoudre avant que le navigateur n'ait demandé les sources @font-face
+  // (font-display: swap), surtout sur une machine de CI rapide. document.fonts.load
+  // force la requête et n'aboutit que lorsque la police est réellement chargée,
+  // ce qui prouve aussi que la CSP n'a pas bloqué la ressource.
+  const familles = [
+    { famille: 'ODT Sans', poids: '400' },
+    { famille: 'ODT Sans', poids: '700' },
+    { famille: 'JetBrains Mono', poids: '400' },
+  ];
+  const etats = await page.evaluate(async (f) => {
+    const faces = await Promise.all(f.map((x) => document.fonts.load(`${x.poids} 16px "${x.famille}"`)));
+    return faces.flat().map((face) => face.status);
+  }, familles);
+  expect(etats).toEqual(['loaded', 'loaded', 'loaded']);
+  // Tailles lues sur les fichiers servis par notre origine, indépendamment du
+  // moment où le navigateur choisit de les demander.
+  const fichiers = ['ODTSans-Regular.woff2', 'ODTSans-Bold.woff2', 'JetBrainsMono-Regular.woff2'];
+  const tailles: number[] = [];
+  for (const fichier of fichiers) {
+    const res = await page.request.get(`/fonts/${fichier}`);
+    expect(res.status()).toBe(200);
+    tailles.push((await res.body()).length);
+  }
   expect(tailles.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(120_000);
   expect(violations).toEqual([]);
 });
