@@ -1,6 +1,7 @@
-// Modèle d'exemple : le pipeline Node complet, partagé par les deux cibles
-// GitHub Actions et GitLab CI. Il reproduit docs/references/pipeline.github.yml
-// et pipeline.gitlab-ci.yml après lecture YAML.
+// Modèle d'exemple : le pipeline Node complet de la maquette Relais, partagé
+// par les deux cibles GitHub Actions et GitLab CI. Il reproduit
+// docs/references/pipeline.github.yml et pipeline.gitlab-ci.yml après lecture
+// YAML : 5 étapes, 7 jobs, 2 gates (Gitleaks et Trivy).
 import type { Pipeline, BlocPose } from './modele.ts';
 
 function pose(id: string, bloc: string, options: Record<string, string> = {}): BlocPose {
@@ -25,11 +26,14 @@ export const EXEMPLE: Pipeline = {
             pose('tests-run', 'tests'),
           ],
         },
-        { id: 'gitleaks', titre: 'Secrets (gitleaks)', blocs: [pose('gitleaks-gate', 'gitleaks')] },
-        { id: 'trivy', titre: 'Dependencies (trivy)', blocs: [pose('trivy-gate', 'trivy')] },
-        { id: 'semgrep', titre: 'Code (semgrep)', blocs: [pose('semgrep-gate', 'semgrep')] },
-        { id: 'hadolint', titre: 'Dockerfile (hadolint)', blocs: [pose('hadolint-gate', 'hadolint')] },
-        { id: 'codeql', titre: 'Code (CodeQL)', blocs: [pose('codeql-gate', 'codeql')] },
+      ],
+    },
+    {
+      id: 'security',
+      titre: 'Sécurité',
+      jobs: [
+        { id: 'gitleaks', titre: 'Secrets (Gitleaks)', blocs: [pose('gitleaks-gate', 'gitleaks')] },
+        { id: 'trivy', titre: 'Dépendances (Trivy)', blocs: [pose('trivy-gate', 'trivy')] },
       ],
     },
     {
@@ -51,9 +55,7 @@ export const EXEMPLE: Pipeline = {
     {
       id: 'image',
       titre: 'Publier',
-      jobs: [
-        { id: 'image', titre: 'Image', blocs: [pose('image-run', 'image', { registre: 'ghcr.io/my-org/my-app' })] },
-      ],
+      jobs: [{ id: 'image', titre: 'Image Docker', blocs: [pose('image-run', 'image', { registre: 'ghcr.io/my-org/my-app' })] }],
     },
     {
       id: 'deploy',
@@ -61,7 +63,7 @@ export const EXEMPLE: Pipeline = {
       jobs: [
         {
           id: 'deploy',
-          titre: 'Deploy',
+          titre: 'Production',
           blocs: [pose('deploy-approbation', 'approbation'), pose('deploy-run', 'deployer', { deploiement: 'deployment/my-app', conteneur: 'my-app' })],
         },
       ],
