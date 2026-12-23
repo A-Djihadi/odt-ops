@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trois contrôles en parallèle · ODT Ops</title><link rel="stylesheet" href="tokens.css"><script defer src="demo.js"></script></head>
+<body class="relais gates">
+<header>
+<div><a class="brand" href="accueil.html"><i aria-hidden="true"></i>ODT Ops</a>
+<nav><a href="accueil.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="cron.html">Cron</a></nav><small>Dans ton navigateur · Sans compte</small></div></header>
+
+<main>
+<h1>Trois contrôles en parallèle</h1><p>Les trois jobs de sécurité démarrent après la vérification. Le build attend les trois résultats.</p>
+<section id="schema">
+<div class="bar"><strong>Schéma</strong><small>5 étapes · 8 jobs</small></div>
+<div class="graph">
+<div class="stage" id="s0">Vérifier · en parallèle</div>
+<div class="jobs" role="group" aria-labelledby="s0"><button class="node" aria-pressed="false" aria-controls="blocs" data-blocks="Cache, lint"><strong>Lint</strong><small>Cache + lint</small></button><button class="node" aria-pressed="false" aria-controls="blocs" data-blocks="Cache, matrice de versions, tests"><strong>Tests</strong><small>Node.js 24 et 26</small></button></div>
+<div class="stage" id="s1"><span aria-hidden="true">↓ </span>Sécurité · 3 jobs en parallèle</div>
+<div class="jobs three" role="group" aria-labelledby="s1"><button class="node gate" aria-pressed="false" aria-controls="blocs" data-blocks="Détection de secrets"><strong>Gitleaks</strong><small>Gate · secrets</small></button><button class="node gate" aria-pressed="false" aria-controls="blocs" data-blocks="Vulnérabilités et configurations"><strong>Trivy</strong><small>Gate · dépendances</small></button><button class="node gate" aria-pressed="false" aria-controls="blocs" data-blocks="Analyse statique du code"><strong>Semgrep</strong><small>Gate · code</small></button></div>
+<div class="stage" id="s2"><span aria-hidden="true">↓ </span>Compiler</div>
+<div class="jobs" role="group" aria-labelledby="s2"><button class="node" aria-pressed="false" aria-controls="blocs" data-blocks="Cache, build, artefact dist/"><strong>Build</strong><small>Cache + build + artefact</small></button></div>
+<div class="stage" id="s3"><span aria-hidden="true">↓ </span>Publier</div>
+<div class="jobs" role="group" aria-labelledby="s3"><button class="node" aria-pressed="false" aria-controls="blocs" data-blocks="Image Docker, artefact image.txt"><strong>Image Docker</strong><small>Construction + publication</small></button></div>
+<div class="stage" id="s4"><span aria-hidden="true">↓ </span>Déployer</div>
+<div class="jobs" role="group" aria-labelledby="s4"><button class="node" aria-pressed="false" aria-controls="blocs" data-blocks="Approbation manuelle, déploiement Kubernetes"><strong>Production</strong><small>Approbation + déploiement</small></button></div></div><p id="blocs" role="status" hidden></p>
+<details><summary>Lire les dépendances</summary>Lint et tests en parallèle, puis Gitleaks, Trivy et Semgrep en parallèle. Tous les contrôles doivent réussir avant le build qui produit l’artefact. Sur la branche principale : publication de l’image, puis approbation manuelle et déploiement Kubernetes dans le même job.</details></section></main></body></html>
