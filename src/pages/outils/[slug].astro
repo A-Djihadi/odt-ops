@@ -1,0 +1,112 @@
+---
+// Une page par outil : gabarit de l'ADR-0012. L'exemple et son résultat sont
+// produits au build avec une horloge fixe, donc visibles sans JavaScript.
+import Base from '../../layouts/Base.astro';
+import { HORLOGE_REFERENCE, SITE_URL } from '../../config.ts';
+import { outils, outilParSlug, urlOutil, FAMILLES } from '../../outils/index.ts';
+import { parserFiche } from '../../lib/fiche.ts';
+import { titrePage, jsonLdOutil } from '../../lib/seo.ts';
+import { resultatVersNœuds, nœudVersHtml } from '../../ui/rendu.ts';
+import type { Entree } from '../../lib/types.ts';
+
+export function getStaticPaths() {
+  return outils.map((o) => ({ params: { slug: o.slug }, props: { outil: o } }));
+}
+
+const fiches = import.meta.glob('../../outils/*/fiche.fr.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+
+const { outil } = Astro.props;
+const slug = outil.slug;
+const fiche = parserFiche(fiches[`../../outils/${slug}/fiche.fr.md`] ?? '');
+
+const exemple: Entree = Object.fromEntries(outil.champs.map((c) => [c.nom, c.exemple]));
+const resultatExemple = await outil.executer(exemple, {
+  maintenant: new Date(HORLOGE_REFERENCE),
+  donnees: {},
+});
+
+const url = `${SITE_URL}${urlOutil(slug)}`;
+const jsonLd = jsonLdOutil(outil, fiche, url);
+const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o> => Boolean(o));
+---
+
+<Base title={titrePage(outil)} description={outil.resume} canonical={url} jsonLd={jsonLd}>
+  <div class="outil" data-outil={outil.slug}>
+    <small>{FAMILLES[outil.famille]}</small>
+    <h1>{outil.titre}</h1>
+    <p class="lead">{fiche.definition}</p>
+
+    <form>
+      <div class="fields">
+        {
+          outil.champs.map((champ, i) => {
+            if (champ.type === 'texte') {
+              return (
+                <label>
+                  {champ.libelle}
+                  <input
+                    type="text"
+                    name={champ.nom}
+                    value={champ.exemple}
+                    spellcheck="false"
+                    data-champ-principal={i === 0 ? '' : undefined}
+                    aria-describedby="erreur-champ"
+                  />
+                </label>
+              );
+            }
+            return (
+              <label>
+                {champ.libelle}
+                <select name={champ.nom}>
+                  {champ.options.map((opt) => (
+                    <option selected={opt === champ.exemple}>{opt}</option>
+                  ))}
+                </select>
+              </label>
+            );
+          })
+        }
+      </div>
+      <p class="error" id="erreur-champ" data-erreur hidden></p>
+    </form>
+
+    <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>
+
+    <article>
+      <h2>Comprendre</h2>
+      {fiche.faq.map((q) => (
+        <>
+          <h2>{q.question}</h2>
+          <p>{q.reponse}</p>
+        </>
+      ))}
+      {
+        fiche.sources.length > 0 && (
+          <p>
+            Références :
+            {fiche.sources.map((s) => (s.url ? <a href={s.url}>{s.texte}</a> : <span>{s.texte}</span>))}
+          </p>
+        )
+      }
+      {
+        lies.length > 0 && (
+          <p>
+            À découvrir :
+            {lies.map((l) => <a href={urlOutil(l.slug)}>{l.titre}</a>)}
+          </p>
+        )
+      }
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { demarrer } from '../../ui/client.ts';
+  const racine = document.querySelector('[data-outil]');
+  if (racine) demarrer(racine as HTMLElement);
+</script>

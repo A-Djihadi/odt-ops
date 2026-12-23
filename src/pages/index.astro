@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+import { outils, urlOutil, FAMILLES, outilsParFamille, type NomFamille } from '../outils/index.ts';
+import { jsonLdAccueil } from '../lib/seo.ts';
+
+const title = 'Outils DevOps et IA · ODT Ops';
+const description =
+  'Outils gratuits de configuration, de calcul et d\u2019automatisation qui fonctionnent dans ton navigateur, sans compte ni envoi de données.';
+const familles = Object.keys(FAMILLES) as NomFamille[];
+---
+
+<Base title={title} description={description} canonical={`${SITE_URL}/`} jsonLd={jsonLdAccueil()}>
+  <div class="accueil">
+    <div class="intro">
+      <small>Catalogue / {outils.length} outil{outils.length > 1 ? 's' : ''}</small>
+      <h1>Outils DevOps et IA</h1>
+      <p>Vérifie une configuration, explique un cron ou estime le coût d'un agent.</p>
+    </div>
+    <div class="directory">
+      {
+        familles.map((famille) => {
+          const liste = outilsParFamille(famille);
+          if (liste.length === 0) return null;
+          return (
+            <section>
+              <h2>
+                {FAMILLES[famille]} <small>{liste.length}</small>
+              </h2>
+              {liste.map((o) => (
+                <a class="row" href={urlOutil(o.slug)}>
+                  <strong>{o.titre}</strong>
+                </a>
+              ))}
+            </section>
+          );
+        })
+      }
+    </div>
+  </div>
+</Base>

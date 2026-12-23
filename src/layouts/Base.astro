@@ -1,0 +1,60 @@
+---
+// Modèle de page. En-tête, pied de page et navigation dérivés du registre.
+// Le JSON-LD est passé en propriété (ADR-0012) ; il n'y a ni style ni script
+// en ligne : la CSP de l'ADR-0001 interdit unsafe-inline.
+import { SITE_NAME } from '../config.ts';
+import { outils, urlOutil } from '../outils/index.ts';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  jsonLd?: object;
+}
+
+const { title, description, canonical, jsonLd } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    {title && <meta property="og:title" content={title} />}
+    {description && <meta property="og:description" content={description} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <header>
+      <div>
+        <a class="brand" href="/">
+          <i aria-hidden="true"></i>{SITE_NAME}
+        </a>
+        <nav aria-label="Navigation principale">
+          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Outils</a>
+          {outils.map((o) => (
+            <a href={urlOutil(o.slug)} aria-current={Astro.url.pathname === urlOutil(o.slug) ? 'page' : undefined}>
+              {o.titre}
+            </a>
+          ))}
+        </nav>
+        <small>Dans ton navigateur · Sans compte</small>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      © 2026 Djihadi Ahamdy · Code : <a href="/LICENSE">Apache-2.0</a> · Contenu :
+      <a href="/LICENSE-CONTENT">CC-BY-4.0</a>
+      <span>Les saisies disparaissent au rechargement.</span>
+    </footer>
+  </body>
+</html>
