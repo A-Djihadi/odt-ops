@@ -26,6 +26,20 @@ function el(balise: string, attributs: Record<string, string> = {}, enfants: Enf
   return n;
 }
 
+// Une ligne de code : la clé YAML (préfixe « clé: ») est accentuée comme dans
+// la maquette, le reste reste neutre ; les lignes vides sont conservées.
+function elLigne(ligne: string): HTMLElement {
+  const span = el('span');
+  const cle = ligne.match(/^(\s*[A-Za-z_][\w-]*:)/);
+  if (cle) {
+    span.append(el('b', {}, [cle[1]]));
+    span.append(document.createTextNode(ligne.slice(cle[1].length)));
+  } else {
+    span.append(document.createTextNode(ligne || ' '));
+  }
+  return span;
+}
+
 export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
   const annonce = racine.querySelector<HTMLElement>('[data-annonce]');
   const dire = (message: string) => {
@@ -79,8 +93,8 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     }
     frag.append(gates);
 
-    // Blocs « step » groupés par famille.
-    for (const fam of ['Projet', 'Vérification', 'Livraison']) {
+    // Blocs « step » groupés par famille (Projet, Livraison).
+    for (const fam of ['Projet', 'Livraison']) {
       frag.append(el('small', {}, [fam]));
       for (const b of CATALOGUE.filter((x) => x.famille === fam && x.genre === 'step')) {
         frag.append(el('button', { type: 'button', 'data-action': 'ajouter', 'data-id': b.id }, [b.titre]));
@@ -188,7 +202,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     frag.append(barre);
     const pre = el('pre', { tabindex: '0', 'aria-label': 'Code généré' });
     const codeEl = el('code', {});
-    for (const ligne of texte.split('\n')) codeEl.append(el('span', {}, [ligne || ' ']));
+    for (const ligne of texte.split('\n')) codeEl.append(elLigne(ligne));
     pre.append(codeEl);
     frag.append(pre);
     frag.append(
@@ -233,12 +247,19 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
   }
 
   function selectionnerJob(id: string): void {
+    const elementActif = document.activeElement as HTMLElement | null;
+    const etaitDansSchema = !!elementActif?.closest('[data-schema] .node');
     selection = id;
     const job = jobParId(id);
     if (job && job.blocs[0]) montrerOptions(job.blocs[0].id);
     else montrerOptions('');
     renduSchema();
     renduComposition();
+    // Le rendu reconstruit les nœuds : rendre le focus au nœud sélectionné
+    // pour conserver la navigation au clavier (WCAG 2.4.3 / 2.4.7).
+    if (etaitDansSchema) {
+      schema.querySelector<HTMLElement>(`.node[data-id="${id}"]`)?.focus();
+    }
   }
 
   function monterDescendre(id: string, sens: -1 | 1): void {
@@ -380,6 +401,18 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       else if (select.value === 'gitlab') window.location.href = '/gitlab-ci/';
     });
   }
+
+  // Onglets : l'état actif (aria-current + trait) suit la cible du lien, avec
+  // Schéma par défaut quand l'URL n'a pas de fragment.
+  function synchroniserOnglets(): void {
+    const cible = window.location.hash || '#schema';
+    for (const lien of racine.querySelectorAll<HTMLAnchorElement>('.tabs a')) {
+      if (lien.getAttribute('href') === cible) lien.setAttribute('aria-current', 'page');
+      else lien.removeAttribute('aria-current');
+    }
+  }
+  synchroniserOnglets();
+  window.addEventListener('hashchange', synchroniserOnglets);
 
   rendre();
   if (annonce) annonce.setAttribute('aria-live', 'polite');

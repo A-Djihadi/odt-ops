@@ -86,6 +86,14 @@ describe('constructeur-pipeline : actions', () => {
     expect(noeudGitleaks?.groupe).toBe('build');
   });
 
+  it('le schéma raccourcit les sous-titres : versions de la matrice et image', () => {
+    const g = graphe(constructeur.exemple);
+    expect(g.noeuds.find((n) => n.id === 'tests')?.detail).toBe('Node.js 24 et 26');
+    expect(g.noeuds.find((n) => n.id === 'image')?.detail).toBe('Construction + publication');
+    expect(g.noeuds.find((n) => n.id === 'lint')?.detail).toBe('Cache + Lint');
+    expect(g.noeuds.find((n) => n.id === 'gitleaks')?.detail).toBe('Gate · secrets');
+  });
+
   it('retirer « Build » alors qu’un bloc utilise son artefact est refusé', () => {
     // L'image utilise l'artefact « image » produit par le job image ; pour
     // tester « Build », on retire le job qui porte l'artefact « dist » utilisé
