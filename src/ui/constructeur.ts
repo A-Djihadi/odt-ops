@@ -1,20 +1,19 @@
-// Constructeur interactif côté navigateur (ADR-0008) : palette, composition,
-// schéma et code en direct. Bouton, clavier et glisser-déposer produisent la
-// même Action ; chaque déplacement est annoncé par aria-live. Aucun secret.
-// Le DOM est construit avec createElement/textContent, jamais innerHTML.
-import Sortable from 'sortablejs';
+// Constructeur interactif côté navigateur (ADR-0008), fidèle à la maquette
+// Relais : palette de blocs (avec « Ajouter un security gate »), schéma
+// d'étapes empilées reliées par des flèches, composition repliable et code
+// numéroté. L'ordre et le retrait passent par la sélection d'un job, jamais
+// par une rangée de boutons « Retirer ». Aucun secret n'est demandé. Le DOM
+// est construit avec createElement/textContent, jamais innerHTML.
 import { constructeur, generer } from '../outils/constructeur-pipeline/constructeur.ts';
-import { CATALOGUE, familleBlocs, blocParId } from '../outils/constructeur-pipeline/catalogue.ts';
-import { appliquer, graphe } from '../outils/constructeur-pipeline/appliquer.ts';
+import { CATALOGUE, blocParId } from '../outils/constructeur-pipeline/catalogue.ts';
+import { appliquer } from '../outils/constructeur-pipeline/appliquer.ts';
 import type { Pipeline, BlocPose } from '../outils/constructeur-pipeline/modele.ts';
 import { VERSIONS } from '../outils/constructeur-pipeline/versions.ts';
-
-const FAMILLES_ORDRE = ['Sécurité', 'Projet', 'Vérification', 'Livraison'];
 
 // Nom lisible d'un bloc remplaçant, pour les messages (« Semgrep »).
 function nomRemplacant(id: string): string {
   const noms: Record<string, string> = { semgrep: 'Semgrep' };
-  return noms[id] ?? blocParId(id)?.titre ?? id;
+  return noms[id] ?? blocParId(id)?.outil ?? blocParId(id)?.titre ?? id;
 }
 
 // --- Construction DOM sans innerHTML ---
@@ -35,6 +34,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
 
   let modele: Pipeline = JSON.parse(JSON.stringify(constructeur.exemple)) as Pipeline;
   let annule: Pipeline | null = null;
+  let selection: string | null = null;
 
   const palette = racine.querySelector<HTMLElement>('[data-palette]');
   const compositionEl = racine.querySelector<HTMLElement>('[data-composition]');
@@ -45,58 +45,76 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
   const composition = compositionEl;
   const schema = schemaEl;
   const code = codeEl;
+  const paletteEl = palette;
+
+  function jobParId(id: string) {
+    return modele.etapes.flatMap((e) => e.jobs).find((j) => j.id === id);
+  }
+
+  function etapeSecurite(): string {
+    return modele.etapes.find((e) => e.id === 'security')?.id ?? modele.etapes[0]?.id ?? '';
+  }
 
   // --- Rendu ---
 
-  function blocHtml(b: BlocPose): HTMLElement {
-    const bloc = blocParId(b.bloc);
-    const detail = bloc?.champs.map((c) => `${c.nom}=${b.options[c.nom] ?? ''}`).join(' ');
-    const li = el('li', { class: 'bloc', 'data-bloc': b.id });
-    li.append(el('span', { class: 'poignee', 'aria-hidden': 'true' }, ['⠿']));
-    const bouton = el('button', { type: 'button', 'data-action': 'options', 'data-id': b.id }, [bloc?.titre ?? b.bloc]);
-    if (detail) bouton.append(el('small', {}, [` · ${detail}`]));
-    li.append(bouton);
-    li.append(el('button', { type: 'button', 'data-action': 'retirer-bloc', 'data-id': b.id }, ['Retirer']));
-    return li;
-  }
-
-  function renduComposition(): void {
+  function renduPalette(): void {
     const frag = document.createDocumentFragment();
-    for (const e of modele.etapes) {
-      const section = el('section', { class: 'etape', 'data-etape': e.id });
-      section.append(el('h2', {}, [e.titre]));
-      const listeJobs = el('ul', { class: 'jobs', 'data-etape-list': e.id });
-      for (const j of e.jobs) {
-        const li = el('li', { class: 'job', 'data-job': j.id });
-        const titre = el('div', { class: 'job-titre' });
-        titre.append(el('strong', {}, [j.titre]));
-        titre.append(el('button', { type: 'button', 'data-action': 'retirer-job', 'data-id': j.id }, ['Retirer']));
-        li.append(titre);
-        const listeBlocs = el('ul', { class: 'blocs', 'data-job-list': j.id });
-        for (const b of j.blocs) listeBlocs.append(blocHtml(b));
-        li.append(listeBlocs);
-        listeJobs.append(li);
+    const barre = el('div', { class: 'bar' });
+    barre.append(el('strong', {}, ['Blocs']));
+    barre.append(el('button', { type: 'button', disabled: '' }, ['Annuler']));
+    frag.append(barre);
+
+    // Contrôles : les gates dans une invite repliable « Ajouter un security gate ».
+    frag.append(el('small', {}, ['Contrôles']));
+    const gates = el('details', { class: 'gate' });
+    gates.append(el('summary', { class: 'cta' }, ['Ajouter un security gate']));
+    for (const b of CATALOGUE.filter((x) => x.genre === 'gate')) {
+      const inutileIci = b.technos && !b.technos.includes(cible);
+      const attributs: Record<string, string> = { type: 'button', 'data-action': 'ajouter', 'data-id': b.id };
+      if (inutileIci) {
+        attributs.disabled = '';
+        attributs.title = b.remplace ? `CodeQL exige GitHub Actions. Utilise ${nomRemplacant(b.remplace)} ici.` : 'Non pris en charge ici.';
       }
-      section.append(listeJobs);
-      frag.append(section);
+      gates.append(el('button', attributs, [b.outil ?? b.titre]));
     }
-    composition.replaceChildren(frag);
+    frag.append(gates);
+
+    // Blocs « step » groupés par famille.
+    for (const fam of ['Projet', 'Vérification', 'Livraison']) {
+      frag.append(el('small', {}, [fam]));
+      for (const b of CATALOGUE.filter((x) => x.famille === fam && x.genre === 'step')) {
+        frag.append(el('button', { type: 'button', 'data-action': 'ajouter', 'data-id': b.id }, [b.titre]));
+      }
+    }
+    paletteEl.replaceChildren(frag);
   }
 
   function renduSchema(): void {
-    const g = graphe(modele);
+    const g = constructeur.graphe(modele);
+    const nbJobs = g.noeuds.length;
     const frag = document.createDocumentFragment();
+    const barre = el('div', { class: 'bar' });
+    barre.append(el('strong', {}, ['Schéma']));
+    barre.append(el('small', {}, [`${modele.etapes.length} étapes · ${nbJobs} jobs`]));
+    frag.append(barre);
+
     const conteneur = el('div', { class: 'graph' });
-    for (const gr of g.groupes) {
+    for (let i = 0; i < g.groupes.length; i++) {
+      const gr = g.groupes[i];
       const noeuds = g.noeuds.filter((n) => n.groupe === gr.id);
-      conteneur.append(el('div', { class: 'stage' }, [gr.titre + (noeuds.length > 1 ? ` · ${noeuds.length} jobs en parallèle` : '')]));
+      const libelle = `${gr.titre}${noeuds.length > 1 ? ` · ${noeuds.length} jobs en parallèle` : ''}`;
+      const stage = el('div', { class: 'stage', id: `s${i}` }, []);
+      if (i > 0) stage.append(el('span', { 'aria-hidden': 'true' }, ['↓ ']));
+      stage.append(document.createTextNode(libelle));
+      conteneur.append(stage);
       const jobs = el('div', { class: 'jobs', role: 'group', 'aria-label': gr.titre });
       for (const n of noeuds) {
         const b = el('button', {
           type: 'button',
           class: `node${n.genre === 'gate' ? ' gate' : ''}`,
-          'data-action': 'options-job',
+          'data-action': 'selectionner-job',
           'data-id': n.id,
+          'aria-pressed': String(selection === n.id),
         });
         b.append(el('strong', {}, [n.titre]));
         b.append(el('small', {}, [n.detail ?? '']));
@@ -105,7 +123,54 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       conteneur.append(jobs);
     }
     frag.append(conteneur);
+    const lecture = el('details', { class: 'dependances' });
+    lecture.append(el('summary', {}, ['Lire les dépendances']));
+    lecture.append(
+      document.createTextNode(
+        'Les jobs d’une même étape tournent en parallèle. Chaque étape attend la réussite de tous les jobs de l’étape précédente, ce qui donne à la fois le schéma et le code.',
+      ),
+    );
+    frag.append(lecture);
     schema.replaceChildren(frag);
+  }
+
+  function renduComposition(): void {
+    const details = el('details', { class: 'composition' });
+    details.append(el('summary', {}, [`Composition · ${modele.etapes.length} étapes`]));
+    const steps = el('div', { class: 'steps' });
+    for (const e of modele.etapes) {
+      const rangee = el('div', { class: 'step' });
+      rangee.append(el('span', {}, [e.titre]));
+      for (const j of e.jobs) {
+        rangee.append(
+          el('button', {
+            type: 'button',
+            'data-action': 'selectionner-job',
+            'data-id': j.id,
+            'aria-pressed': String(selection === j.id),
+          }, [j.titre]),
+        );
+      }
+      steps.append(rangee);
+    }
+    details.append(steps);
+    details.append(renduBarreActions());
+    composition.replaceChildren(details);
+  }
+
+  function renduBarreActions(): HTMLElement {
+    const barre = el('div', { class: 'ordre-actions' });
+    const job = selection ? jobParId(selection) : undefined;
+    if (!job) {
+      barre.append(el('p', {}, ['Sélectionne un job dans le schéma ou la composition pour le réordonner ou le retirer.']));
+      return barre;
+    }
+    barre.append(el('p', {}, [`Job : ${job.titre}`]));
+    barre.append(el('button', { type: 'button', 'data-action': 'options-job', 'data-id': job.id }, ['Options']));
+    barre.append(el('button', { type: 'button', 'data-action': 'monter', 'data-id': job.id }, ['Monter']));
+    barre.append(el('button', { type: 'button', 'data-action': 'descendre', 'data-id': job.id }, ['Descendre']));
+    barre.append(el('button', { type: 'button', 'data-action': 'retirer-job', 'data-id': job.id }, ['Retirer']));
+    return barre;
   }
 
   function renduCode(): void {
@@ -122,23 +187,24 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     barre.append(lien);
     frag.append(barre);
     const pre = el('pre', { tabindex: '0', 'aria-label': 'Code généré' });
-    pre.append(el('code', {}, [texte]));
+    const codeEl = el('code', {});
+    for (const ligne of texte.split('\n')) codeEl.append(el('span', {}, [ligne || ' ']));
+    pre.append(codeEl);
     frag.append(pre);
-    frag.append(el('p', {}, [`Versions relevées le ${VERSIONS.releve}. À régler chez toi : les secrets (jetons, KUBECONFIG), le registre de l'image et l'environnement de déploiement.`]));
+    frag.append(
+      el('p', {}, [`À régler chez toi : les secrets (jetons, KUBECONFIG), le registre de l’image et l’environnement de déploiement. Versions relevées le ${VERSIONS.releve}.`]),
+    );
     code.replaceChildren(frag);
   }
 
   function rendre(): void {
-    renduComposition();
+    renduPalette();
     renduSchema();
+    renduComposition();
     renduCode();
   }
 
-  // --- Actions (bouton, clavier, glisser-déposer : même Action) ---
-
-  function choisirEtapePourGate(): string {
-    return modele.etapes[0]?.id ?? '';
-  }
+  // --- Actions (bouton, clavier : même Action) ---
 
   function appliquerAction(action: Parameters<typeof appliquer>[1]): void {
     annule = JSON.parse(JSON.stringify(modele)) as Pipeline;
@@ -158,12 +224,33 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       case 'ajouter':
         return `Bloc ${blocParId(a.bloc)?.titre ?? a.bloc} ajouté.`;
       case 'retirer':
-        return 'Bloc retiré.';
+        return 'Job retiré.';
       case 'deplacer':
-        return 'Bloc déplacé.';
+        return 'Job déplacé.';
       case 'regler':
         return 'Options enregistrées.';
     }
+  }
+
+  function selectionnerJob(id: string): void {
+    selection = id;
+    const job = jobParId(id);
+    if (job && job.blocs[0]) montrerOptions(job.blocs[0].id);
+    else montrerOptions('');
+    renduSchema();
+    renduComposition();
+  }
+
+  function monterDescendre(id: string, sens: -1 | 1): void {
+    const etape = modele.etapes.find((e) => e.jobs.some((j) => j.id === id));
+    if (!etape) return;
+    const index = etape.jobs.findIndex((j) => j.id === id);
+    const cible = index + sens;
+    if (cible < 0 || cible >= etape.jobs.length) return;
+    annule = JSON.parse(JSON.stringify(modele)) as Pipeline;
+    [etape.jobs[index], etape.jobs[cible]] = [etape.jobs[cible], etape.jobs[index]];
+    rendre();
+    dire('Job déplacé.');
   }
 
   function montrerOptions(id: string): void {
@@ -176,7 +263,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     }
     const bloc = blocParId(pose.bloc);
     if (!bloc || bloc.champs.length === 0) {
-      optionsEl.replaceChildren(el('p', {}, ["Ce bloc n'a pas d'option."]));
+      optionsEl.replaceChildren(el('p', {}, ["Ce job n'a pas d'option."]));
       return;
     }
     const form = el('form', { 'data-options-form': '', 'data-id': id });
@@ -212,21 +299,30 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     const id = bouton.dataset.id ?? '';
 
     switch (action) {
-      case 'ajouter':
-        appliquerAction({ type: 'ajouter', bloc: id, ou: { etape: choisirEtapePourGate() } });
-        break;
-      case 'retirer-bloc':
-      case 'retirer-job':
-        appliquerAction({ type: 'retirer', id });
-        break;
-      case 'options':
-        montrerOptions(id);
-        break;
-      case 'options-job': {
-        const jobTrouve = modele.etapes.flatMap((e) => e.jobs).find((j) => j.id === id);
-        if (jobTrouve && jobTrouve.blocs[0]) montrerOptions(jobTrouve.blocs[0].id);
+      case 'ajouter': {
+        const bloc = blocParId(id);
+        const ou = bloc?.genre === 'gate'
+          ? { etape: etapeSecurite() }
+          : { etape: modele.etapes[0]?.id ?? '', job: modele.etapes[0]?.jobs[0]?.id ?? '' };
+        appliquerAction({ type: 'ajouter', bloc: id, ou });
         break;
       }
+      case 'selectionner-job':
+        selectionnerJob(id);
+        break;
+      case 'options-job':
+        selectionnerJob(id);
+        break;
+      case 'monter':
+        monterDescendre(id, -1);
+        break;
+      case 'descendre':
+        monterDescendre(id, 1);
+        break;
+      case 'retirer-job':
+        selection = null;
+        appliquerAction({ type: 'retirer', id });
+        break;
       case 'annuler-options':
         if (annule) {
           modele = JSON.parse(JSON.stringify(annule)) as Pipeline;
@@ -274,42 +370,12 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     montrerOptions('');
   });
 
-  // Palette : un bouton par bloc, groupé par famille.
-  const familles = familleBlocs(CATALOGUE)
-    .filter((f) => FAMILLES_ORDRE.includes(f))
-    .sort((a, b) => FAMILLES_ORDRE.indexOf(a) - FAMILLES_ORDRE.indexOf(b));
-  const paletteFrag = document.createDocumentFragment();
-  for (const fam of familles) {
-    paletteFrag.append(el('small', {}, [fam]));
-    const groupe = el('div', { class: 'palette-famille' });
-    for (const b of CATALOGUE.filter((x) => x.famille === fam)) {
-      const inutileIci = b.technos && !b.technos.includes(cible);
-      const attributs: Record<string, string> = { type: 'button', 'data-action': 'ajouter', 'data-id': b.id };
-      if (inutileIci) {
-        attributs.disabled = '';
-        attributs.title = b.remplace ? `Non pris en charge ici. Utilise ${nomRemplacant(b.remplace)}.` : 'Non pris en charge ici.';
-      }
-      groupe.append(el('button', attributs, [b.titre]));
-    }
-    paletteFrag.append(groupe);
-  }
-  palette.replaceChildren(paletteFrag);
-
-  // Glisser-déposer : produit la même Action que « monter/descendre ».
-  for (const liste of composition.querySelectorAll<HTMLElement>('[data-job-list]')) {
-    Sortable.create(liste, {
-      group: 'blocs',
-      animation: 120,
-      handle: '.poignee',
-      onEnd: (evt: { item: Element; to: Element }) => {
-        const item = evt.item as HTMLElement;
-        const blocId = item.dataset.bloc;
-        const dest = (evt.to as HTMLElement).dataset.jobList;
-        const destEtape = (evt.to as HTMLElement).closest('[data-etape]')?.getAttribute('data-etape') ?? '';
-        if (!blocId || !dest) return;
-        const apres = (item.nextElementSibling as HTMLElement | null)?.dataset.bloc;
-        appliquerAction({ type: 'deplacer', id: blocId, ou: { etape: destEtape, job: dest, apres } });
-      },
+  // Sélecteur de techno : navigue vers l'autre page du constructeur.
+  const select = racine.querySelector<HTMLSelectElement>('.top select');
+  if (select) {
+    select.addEventListener('change', () => {
+      const destination = select.selectedOptions[0]?.value;
+      if (destination) window.location.href = destination;
     });
   }
 

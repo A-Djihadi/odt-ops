@@ -1,9 +1,9 @@
 ---
-// Modèle de page. En-tête, pied de page et navigation dérivés du registre.
-// Le JSON-LD est passé en propriété (ADR-0012) ; il n'y a ni style ni script
-// en ligne : la CSP de l'ADR-0001 interdit unsafe-inline.
+// Modèle de page. En-tête, pied de page et navigation calqués sur la maquette
+// Relais (Outils, Pipeline, Cron). Le JSON-LD est passé en propriété
+// (ADR-0012) ; il n'y a ni style ni script en ligne : la CSP de l'ADR-0001
+// interdit unsafe-inline.
 import { SITE_NAME } from '../config.ts';
-import { outils, urlOutil } from '../outils/index.ts';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/constructeur.css';
@@ -16,6 +16,8 @@ interface Props {
 }
 
 const { title, description, canonical, jsonLd } = Astro.props;
+const chemin = Astro.url.pathname;
+const actif = (predicat: boolean) => (predicat ? 'page' : undefined);
 ---
 
 <!doctype html>
@@ -39,12 +41,14 @@ const { title, description, canonical, jsonLd } = Astro.props;
           <i aria-hidden="true"></i>{SITE_NAME}
         </a>
         <nav aria-label="Navigation principale">
-          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Outils</a>
-          {outils.map((o) => (
-            <a href={urlOutil(o.slug)} aria-current={Astro.url.pathname === urlOutil(o.slug) ? 'page' : undefined}>
-              {o.titre}
-            </a>
-          ))}
+          <a href="/" aria-current={actif(chemin === '/')}>Outils</a>
+          <a
+            href="/github-actions/"
+            aria-current={actif(chemin === '/github-actions/' || chemin === '/gitlab-ci/')}
+          >
+            Pipeline
+          </a>
+          <a href="/outils/cron-explique/" aria-current={actif(chemin === '/outils/cron-explique/')}>Cron</a>
         </nav>
         <small>Dans ton navigateur · Sans compte</small>
       </div>

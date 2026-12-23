@@ -33,7 +33,7 @@ const titre = `Constructeur ${def.titre}`;
         <option value="/gitlab-ci/">GitLab CI</option>
       </select>
     </div>
-    <p class="lead">{fiche.definition}</p>
+    <p class="lead">Assemble les jobs sans les exécuter. Ne colle aucun secret.</p>
 
     <div class="tabs" role="tablist">
       <a href="#palette">Blocs</a>
@@ -54,6 +54,7 @@ const titre = `Constructeur ${def.titre}`;
 
     <article>
       <h2>Comprendre</h2>
+      <p>{fiche.definition}</p>
       {fiche.faq.map((q) => (
         <>
           <h2>{q.question}</h2>
