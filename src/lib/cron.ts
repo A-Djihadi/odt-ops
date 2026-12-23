@@ -9,7 +9,7 @@ type NomChamp = 'minute' | 'heure' | 'jour' | 'mois' | 'semaine';
 
 const BORNES: Record<NomChamp, { min: number; max: number; noms: Record<string, number>; libelle: string }> = {
   minute: { min: 0, max: 59, noms: {}, libelle: 'la minute' },
-  heure: { min: 0, max: 23, noms: {}, libelle: "l'heure" },
+  heure: { min: 0, max: 23, noms: {}, libelle: "l’heure" },
   jour: { min: 1, max: 31, noms: {}, libelle: 'le jour du mois' },
   mois: { min: 1, max: 12, noms: NOMS_MOIS, libelle: 'le mois' },
   semaine: { min: 0, max: 7, noms: NOMS_JOURS, libelle: 'le jour de la semaine' },
@@ -33,13 +33,13 @@ function entiersDans(partie: string, nom: NomChamp): number[] {
   // Pas un nombre : valeur nommée inconnue ou caractère parasite.
   if (!/^\d+$/.test(texte)) {
     if (texte === '') throw new ErreurCron(`${BORNES[nom].libelle} est vide.`);
-    throw new ErreurCron(`${BORNES[nom].libelle} : « ${partie} » n'est pas une valeur reconnue.`);
+    throw new ErreurCron(`valeur inconnue pour ${BORNES[nom].libelle} : « ${partie} ».`);
   }
   const v = Number(texte);
   // Jour de la semaine : 7 est accepté comme dimanche (crontab(5)).
   const haut = nom === 'semaine' ? 7 : max;
   if (v < min || v > haut) {
-    throw new ErreurCron(`${BORNES[nom].libelle} doit être comprise entre ${min} et ${haut}.`);
+    throw new ErreurCron(`pour ${BORNES[nom].libelle}, choisis une valeur entre ${min} et ${haut}.`);
   }
   return [nom === 'semaine' && v === 7 ? 0 : v];
 }
@@ -59,7 +59,7 @@ function analyserChamp(brut: string, nom: NomChamp): ChampAnalyse {
     const pasMatch = t.match(/^(.*)\/(\d+)$/);
     const pas = pasMatch ? Number(pasMatch[2]) : 1;
     const base = pasMatch ? pasMatch[1] : t;
-    if (pas < 1) throw new ErreurCron(`Le pas de « ${nom} » doit être d'au moins 1.`);
+    if (pas < 1) throw new ErreurCron(`choisis un pas de 1 ou plus pour « ${nom} ».`);
 
     let debut: number;
     let fin: number;
@@ -212,7 +212,7 @@ function rendreJourMois(valeurs: number[]): string {
 
 function explicationChamp(nom: NomChamp, champ: ChampAnalyse): string {
   const v = champ.noms.map(Number);
-  if (!champ.restreint) return 'Tous';
+  if (!champ.restreint) return 'Toutes les valeurs';
   if (nom === 'semaine') return rendreJourSemaine(v);
   if (nom === 'mois') return v.map((m) => MOIS_FR[m - 1]).join(', ');
   if (nom === 'jour') return rendreJourMois(v);
@@ -298,7 +298,7 @@ function scannerJourTransition(
       if (heure.matche(sautee)) {
         alertes.push({
           niveau: 'attention',
-          message: `Heure sautée le ${label} : ${String(sautee).padStart(2, '0')}:${minuteLibelle} n'existe pas (passage à l'heure d'été). Cette exécution n'aura pas lieu.`,
+          message: `Le ${label}, ${String(sautee).padStart(2, '0')}:${minuteLibelle} tombe dans l’heure sautée au passage à l’heure d’été. La tâche ne démarrera pas à cette heure-là.`,
         });
       }
     } else if (decalages[h + 1] < decalages[h]) {
@@ -306,7 +306,7 @@ function scannerJourTransition(
       if (heure.matche(doublee)) {
         alertes.push({
           niveau: 'attention',
-          message: `Heure doublée le ${label} : ${String(doublee).padStart(2, '0')}:${minuteLibelle} se produit deux fois (retour à l'heure d'hiver).`,
+          message: `Le ${label}, il sera deux fois ${String(doublee).padStart(2, '0')}:${minuteLibelle} à cause du passage à l’heure d’hiver.`,
         });
       }
     }
@@ -318,14 +318,14 @@ function scannerJourTransition(
 export function analyserCron(expression: string, maintenant: Date, fuseau: string): ResultatAnalyse {
   const brut = expression.trim();
   if (brut === '') {
-    return { ok: false, erreur: "Expression Unix : saisie vide. Donne une expression à cinq champs, par exemple « 30 8 * * 1-5 »." };
+    return { ok: false, erreur: 'Expression Unix manquante. Essaie « 30 8 * * 1-5 ».' };
   }
   const champs = brut.split(/\s+/);
   if (champs.length === 6 || champs.length === 7) {
-    return { ok: false, erreur: 'Format Quartz : six ou sept champs (secondes, années) ne sont pas acceptés. Utilise cinq champs, sans les secondes.' };
+    return { ok: false, erreur: 'Format Quartz non pris en charge. Garde les cinq champs Unix, sans secondes ni année.' };
   }
   if (champs.length !== 5) {
-    return { ok: false, erreur: 'Expression Unix : il faut exactement cinq champs (minute, heure, jour du mois, mois, jour de la semaine).' };
+    return { ok: false, erreur: 'Expression Unix : vérifie les cinq champs dans cet ordre : minute, heure, jour du mois, mois, jour de la semaine.' };
   }
   let minute: ChampAnalyse, heure: ChampAnalyse, jour: ChampAnalyse, mois: ChampAnalyse, semaine: ChampAnalyse;
   try {
@@ -346,7 +346,7 @@ export function analyserCron(expression: string, maintenant: Date, fuseau: strin
     alertes.push({
       niveau: 'attention',
       message:
-        "Le jour du mois et le jour de la semaine sont fixés : l'un ou l'autre suffit, les deux conditions ne doivent pas forcément coïncider.",
+        "Tu as précisé le jour du mois et le jour de la semaine. Cron lance la tâche si l’un ou l’autre correspond.",
     });
   }
 
@@ -406,7 +406,7 @@ export function analyserCron(expression: string, maintenant: Date, fuseau: strin
         { nom: 'Heure', valeur: champs[1], explication: explicationChamp('heure', heure) },
         { nom: 'Jour du mois', valeur: champs[2], explication: explicationChamp('jour', jour) },
         { nom: 'Mois', valeur: champs[3], explication: explicationChamp('mois', mois) },
-        { nom: 'Jour de semaine', valeur: champs[4], explication: explicationChamp('semaine', semaine) },
+        { nom: 'Jour de la semaine', valeur: champs[4], explication: explicationChamp('semaine', semaine) },
       ],
       executions: executions.slice(0, 5),
       alertes,
@@ -421,5 +421,9 @@ export function formaterExecution(instant: Date, fuseau: string): { date: string
   const heureFmt = new Intl.DateTimeFormat('fr-FR', {
     timeZone: fuseau, hour: '2-digit', minute: '2-digit', hour12: false,
   });
-  return { date: dateFmt.format(instant), heure: heureFmt.format(instant) };
+  // WebKit (iOS) insère parfois U+202F (espace fine insécable) dans les dates
+  // et heures françaises. JetBrains Mono ne la contient pas ; on la remplace
+  // par U+00A0 (insécable, présente dans toutes les polices du site).
+  const normaliser = (s: string) => s.replace(/\u202F/g, '\u00A0');
+  return { date: normaliser(dateFmt.format(instant)), heure: normaliser(heureFmt.format(instant)) };
 }

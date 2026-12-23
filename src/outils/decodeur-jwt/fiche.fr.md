@@ -1,17 +1,18 @@
-Un jeton JWT (JSON Web Token) transporte des informations en trois parties séparées par des points : un en-tête, un contenu et une signature, tous encodés en base64url. Cet outil décode les deux premières parties pour que tu puisses les lire dans ton navigateur. La signature n'est jamais vérifiée ici : le contenu peut donc avoir été modifié.
+Un JWT (JSON Web Token) signé se reconnaît à ses trois parties en base64url, séparées par des points : l’en-tête, le contenu et la signature. Le décodeur affiche les deux premières dans ton navigateur. Il ne vérifie pas la signature. Le contenu a donc pu être modifié.
 
 ## FAQ
 
-### Pourquoi la signature n'est-elle pas vérifiée ?
-Vérifier la signature demande la clé secrète ou publique, qui ne doit jamais quitter le serveur. Ce décodeur lit seulement ce qui est déjà public dans le jeton.
+### Pourquoi le décodeur ne vérifie pas la signature ?
+Selon l’algorithme, il faut une clé publique de confiance ou un secret partagé. Ce décodeur ne demande ni l’un ni l’autre. Ne colle jamais de clé secrète ici.
 
-### Que veut dire « alg : none » ?
-L'en-tête annonce qu'aucun algorithme n'a été utilisé : le jeton n'est pas signé. Un serveur correctement configuré refuse ce type de jeton.
+### Que veut dire « alg: none » ?
+Le jeton n’est pas signé. Si ton serveur attend une signature, il doit le refuser.
 
-### Comment savoir si le jeton est expiré ?
-Le champ « exp » contient la date d'expiration en secondes. L'outil la compare à l'horloge du navigateur et signale un jeton expiré, ou l'absence de ce champ.
+### Comment savoir si mon jeton a expiré ?
+Le champ « exp » donne la date d’expiration en secondes depuis le 1er janvier 1970 à minuit UTC. Le décodeur la compare à l’heure de ton navigateur. Il te prévient si la date est passée ou si « exp » manque ou n’est pas un nombre.
 
 ## Sources
 
-- [RFC 7519 — JSON Web Token](https://datatracker.ietf.org/doc/html/rfc7519) — consulté le 22 décembre 2026.
-- [RFC 7515 — JSON Web Signature](https://datatracker.ietf.org/doc/html/rfc7515) — consulté le 22 décembre 2026.
+- [RFC 7519 : JSON Web Token](https://datatracker.ietf.org/doc/html/rfc7519)
+- [RFC 7515 : JSON Web Signature](https://datatracker.ietf.org/doc/html/rfc7515)
+- Consultation : 22 décembre 2026.

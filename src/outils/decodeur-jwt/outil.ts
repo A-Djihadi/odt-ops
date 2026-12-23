@@ -5,7 +5,7 @@ export const outil: Outil = {
   slug: 'decodeur-jwt',
   titre: 'Décodeur JWT (JWT decode)',
   resume:
-    'Lis l\u2019en-tête et le contenu d\u2019un jeton JWT dans ton navigateur, sans jamais en vérifier la signature ni l\u2019envoyer.',
+    'Lis l’en-tête et le contenu d’un JWT dans ton navigateur. Le décodeur ne vérifie pas la signature.',
   famille: 'devops',
   publics: ['P2'],
   champs: [
@@ -14,7 +14,7 @@ export const outil: Outil = {
       nom: 'jeton',
       libelle: 'Jeton JWT',
       exemple: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.abc',
-      avertissement: "Rien n'est envoyé ni enregistré. Par prudence, colle un exemple plutôt qu'un vrai secret de production.",
+      avertissement: "Utilise un jeton de test, pas un jeton de production. Ton jeton n'est envoyé ni enregistré.",
     },
   ],
   lies: ['calculateur-cidr'],

@@ -145,8 +145,8 @@ export function generer(p: Pipeline): Resultat {
     for (const pose of job.blocs) {
       const bloc = blocParId(pose.bloc);
       if (bloc?.technos && !bloc.technos.includes('gitlab')) {
-        const remplacant = bloc.remplace ? ` ; « Semgrep » fait la même analyse ici` : '';
-        alertes.push({ niveau: 'attention', message: `« ${bloc.titre} » n'est pas pris en charge par GitLab CI${remplacant}.` });
+        const remplacant = bloc.remplace ? ` Pour l’analyse statique, essaie Semgrep.` : '';
+        alertes.push({ niveau: 'attention', message: `Le constructeur ne génère pas « ${bloc.titre} » pour GitLab CI.${remplacant}` });
       }
     }
   }

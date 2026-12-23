@@ -26,8 +26,8 @@ test('pages légales servies : mentions légales, confidentialité, méthode', a
     expect(res?.status()).toBe(200);
     await expect(page.locator('main')).toContainText(attendu);
   }
-  // L'e-mail de l'éditeur est affiché, aucun téléphone.
+  // L'e-mail de l'éditeur et le téléphone de l'hébergeur sont affichés.
   await page.goto('/mentions-legales/');
   await expect(page.locator('main')).toContainText('djihadi.ahamdy@gmail.com');
-  expect(await page.locator('main').textContent()).not.toMatch(/téléphone|Téléphone/);
+  await expect(page.locator('main')).toContainText('+33 9 72 10 10 07');
 });

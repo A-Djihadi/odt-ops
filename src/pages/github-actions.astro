@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { SITE_URL } from '../config.ts';
 import { constructeur, generer } from '../outils/constructeur-pipeline/constructeur.ts';
 import { parserFiche } from '../lib/fiche.ts';
+import { jsonLdConstructeur } from '../lib/seo.ts';
 
 const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
   eager: true,
@@ -18,10 +19,14 @@ const fiche = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] 
 const resultat = generer(constructeur.exemple, cible);
 const code = resultat.ok ? (resultat.sorties.find((s) => s.type === 'code') as { texte: string; fichier?: string } | undefined) : undefined;
 const url = `${SITE_URL}/github-actions/`;
-const titre = `Constructeur ${def.titre}`;
+const titre = `${def.titre} : constructeur de pipeline · ODT Ops`;
+const nom = `${def.titre} : constructeur de pipeline`;
+const description =
+  'Prépare un workflow GitHub Actions pour Node.js. Le schéma montre les dépendances entre jobs et tu peux télécharger le YAML sans lancer le workflow.';
+const jsonLd = jsonLdConstructeur(nom, description, fiche, url);
 ---
 
-<Base title={titre} description={fiche.definition} canonical={url}>
+<Base title={titre} description={description} canonical={url} jsonLd={jsonLd}>
   <div class="constructeur" data-constructeur data-cible={cible}>
     <div class="top">
       <div>
@@ -53,7 +58,7 @@ const titre = `Constructeur ${def.titre}`;
     <p data-annonce class="visually-hidden" role="status"></p>
 
     <article>
-      <h2>Comprendre</h2>
+      <h2>Comprendre le pipeline</h2>
       <p>{fiche.definition}</p>
       {fiche.faq.map((q) => (
         <>

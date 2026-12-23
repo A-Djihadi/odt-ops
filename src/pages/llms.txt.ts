@@ -12,7 +12,7 @@ export function GET() {
   const lignes = [
     '# ODT Ops',
     '',
-    '> Boîte à outils DevOps, IA et automatisation, gratuite et en français. Tout se passe dans le navigateur : rien n\u2019est envoyé.',
+    '> ODT Ops propose des outils DevOps gratuits en français. Le navigateur traite les saisies sans les envoyer au serveur.',
     '',
   ];
   for (const o of outils) {

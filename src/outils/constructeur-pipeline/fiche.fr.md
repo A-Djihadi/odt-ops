@@ -1,21 +1,22 @@
-Un constructeur de pipeline CI/CD assemble des étapes, des jobs et des blocs pour produire un fichier d'intégration continue prêt à coller dans ton dépôt, sans rien exécuter. Chaque bloc correspond à une brique réelle — préparation, cache, lint, tests, contrôles de sécurité, build, image Docker, approbation, déploiement — et le code est régénéré à chaque changement depuis le même modèle. Aucun secret n'est demandé ni conservé.
+Un constructeur de pipeline CI/CD transforme tes choix en fichier YAML. Tu peux par exemple ajouter un contrôle de sécurité avant la compilation. Le schéma et le code se mettent à jour ensemble. Le constructeur ne lance aucun job et ne demande aucun secret.
 
 ## FAQ
 
-### Pourquoi le code change-t-il quand je change de techno ?
-Le modèle reste identique : seuls le générateur et ses règles changent. Chaque techno a sa façon d'exprimer le cache, la matrice de versions ou l'approbation. Le schéma, lui, ne bouge pas.
+### Si je passe de GitHub Actions à GitLab CI ou l’inverse, est-ce que je garde mes modifications ?
+Non. Copie ou télécharge ton YAML avant de changer de plateforme. L’autre page repart du même exemple Node.js, avec une syntaxe différente pour le cache, les matrices de versions et les approbations.
 
-### Les contrôles de sécurité sont-ils exécutés ici ?
-Non. L'outil génère seulement le code qui les exécutera chez toi. Les snippets de référence ont été passés dans les validateurs de chaque techno, mais aucun pipeline n'a été lancé.
+### Est-ce que le constructeur lance les contrôles de sécurité ?
+Non. Les contrôles s’exécutent quand tu lances le pipeline sur ta plateforme. Seule la syntaxe des exemples de référence a été vérifiée.
 
-### Puis-je importer mon pipeline existant ?
-Non, pas en v1. Revenir du code aux blocs perdrait tout ce que le modèle ne connaît pas. Le schéma peut toutefois être lu à partir d'un fichier dans d'autres outils du site.
+### Je peux importer mon fichier YAML ?
+Non. Tu pars de l’exemple Node.js. Les blocs ne couvrent pas toutes les options d’un fichier YAML existant.
 
-### Que deviennent mes saisies ?
-Elles disparaissent au rechargement : tout se passe dans ton navigateur, sans compte ni stockage.
+### Comment garder mon travail ?
+Copie ou télécharge le YAML avant de recharger la page. Le constructeur ne sauvegarde pas tes modifications.
 
 ## Sources
 
-- [Syntaxe GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) — consulté le 22 décembre 2026.
-- [Syntaxe GitLab CI](https://docs.gitlab.com/ci/yaml/) — consulté le 22 décembre 2026.
-- [Environnements GitHub Actions](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — consulté le 22 décembre 2026.
+- [Syntaxe GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+- [Syntaxe GitLab CI](https://docs.gitlab.com/ci/yaml/)
+- [Environnements GitHub Actions](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+- Consultation : 22 décembre 2026.

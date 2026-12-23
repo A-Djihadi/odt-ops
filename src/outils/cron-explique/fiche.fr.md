@@ -1,17 +1,16 @@
-Une expression cron indique quand lancer une tâche. Ses cinq champs fixent la minute, l'heure, le jour du mois, le mois et le jour de la semaine. Saisis une expression Unix pour lire son sens en français et vérifier les cinq prochaines exécutions dans ton fuseau horaire.
+Une expression cron indique quand lancer une tâche. Par exemple, « 30 8 * * 1-5 » veut dire « du lundi au vendredi à 8 h 30 ». Ici, tu peux lire les cinq champs du cron Unix en français et voir les cinq prochaines exécutions dans le fuseau choisi.
 
 ## FAQ
 
-### Que signifie l'astérisque ?
-L'astérisque accepte toutes les valeurs du champ. Dans « 30 8 * * 1-5 », le champ des mois est « * » : tous les mois sont inclus.
+### Que veut dire « * » ?
+« * » veut dire « toutes les valeurs ». À la place du mois, ça veut dire « tous les mois ».
 
-### Et si je précise aussi le jour du mois ?
-Avec le cron Unix de référence, l'un ou l'autre suffit : « 30 8 1 * 1 » vise chaque lundi et chaque premier du mois, sans exiger que les deux coïncident.
+### Comment programmer le lundi et le 1er du mois ?
+Avec « 30 8 1 * 1 », la tâche démarre à 8 h 30 tous les lundis et tous les 1ers du mois. Si le 1er tombe un lundi, elle ne démarre qu’une fois.
 
-### Les expressions Quartz sont-elles acceptées ?
-Non. Utilise cinq champs, sans les secondes. Une expression à six champs, ou avec « ? », « L », « W » ou « # », est refusée avec un message clair.
+### Je peux utiliser le format Quartz ?
+Non. Ici, cron attend cinq champs, sans secondes ni année. Il ne reconnaît pas les opérateurs « ? », « L », « W » et « # ».
 
 ## Sources
 
-- [crontab(5)](https://man7.org/linux/man-pages/man5/crontab.5.html) — consulté le 22 décembre 2026.
-- Exemple relu le 22 décembre 2026.
+- [crontab(5) (consultation et relecture de l’exemple : 22 décembre 2026)](https://man7.org/linux/man-pages/man5/crontab.5.html)

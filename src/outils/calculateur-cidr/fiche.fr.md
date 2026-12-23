@@ -1,17 +1,18 @@
-Une adresse IPv4 en notation CIDR combine une adresse et un préfixe, par exemple « 192.168.1.10/26 ». Le préfixe indique combien de bits forment la partie réseau. L'outil en déduit l'adresse du réseau, le masque, la diffusion, la plage d'adresses utilisables et le nombre d'hôtes, puis peut découper le réseau en sous-réseaux plus petits.
+En notation CIDR, le nombre après la barre indique combien de bits identifient le réseau. Dans 192.168.1.10/26, ce sont les 26 premiers bits de l’adresse IPv4. Le calculateur affiche le réseau, le masque, l’adresse de diffusion et la plage disponible. Tu peux aussi découper ce réseau en sous-réseaux.
 
 ## FAQ
 
 ### À quoi sert la diffusion ?
-C'est l'adresse la plus haute du réseau, réservée pour s'adresser à toutes les machines d'un coup. Elle ne peut pas être attribuée à un hôte.
+L’adresse de diffusion permet d’envoyer un paquet à tous les hôtes du sous-réseau. Dans un /26, c’est la dernière adresse. Tu ne peux pas l’attribuer à une machine.
 
-### Pourquoi deux adresses sont-elles perdues ?
-Une adresse pour le réseau lui-même et une pour la diffusion. Avec un /31 (RFC 3021), ces deux adresses deviennent utilisables, notamment pour les liaisons point à point ; un /32 désigne un hôte unique.
+### Pourquoi je ne peux pas utiliser les 64 adresses d’un /26 ?
+La première identifie le réseau et la dernière sert à la diffusion. Il en reste 62 pour tes machines. Sur une liaison point à point en /31, tu peux utiliser les deux adresses (RFC 3021). Un /32 désigne une seule adresse.
 
 ### Comment lire « /26 » ?
-Le /26 fixe les 26 premiers bits : il reste 6 bits pour les hôtes, soit 64 adresses, dont 62 attribuables. Plus le préfixe est grand, plus le réseau est petit.
+Sur les 32 bits d’une adresse IPv4, 26 identifient le réseau. Les 6 autres donnent 64 adresses. Plus le préfixe est long, moins tu as d’adresses.
 
 ## Sources
 
-- [RFC 4632 — Classless Inter-domain Routing](https://datatracker.ietf.org/doc/html/rfc4632) — consulté le 22 décembre 2026.
-- [RFC 3021 — Using 31-Bit Prefixes](https://datatracker.ietf.org/doc/html/rfc3021) — consulté le 22 décembre 2026.
+- [RFC 4632 : Classless Inter-domain Routing](https://datatracker.ietf.org/doc/html/rfc4632)
+- [RFC 3021 : Using 31-Bit Prefixes](https://datatracker.ietf.org/doc/html/rfc3021)
+- Consultation : 22 décembre 2026.

@@ -44,30 +44,30 @@ export function analyserCidr(entree: string, decouper: string): ResultatCidr {
   if (brut === '') {
     return {
       ok: false,
-      erreur: 'Adresse CIDR : saisie vide. Donne une adresse IPv4 avec son préfixe, par exemple « 192.168.1.10/26 ».',
+      erreur: 'Adresse CIDR manquante. Essaie 192.168.1.10/26.',
     };
   }
   if (brut.includes(':')) {
-    return { ok: false, erreur: 'IPv6 non prise en charge : cet outil traite les adresses IPv4 uniquement.' };
+    return { ok: false, erreur: 'IPv6 non prise en charge. Utilise une adresse IPv4.' };
   }
   const morceaux = brut.split('/');
   if (morceaux.length !== 2) {
     return {
       ok: false,
-      erreur: 'Adresse CIDR : il faut une adresse IPv4 suivie de « /préfixe », par exemple « 192.168.1.10/26 ».',
+      erreur: 'Écris l’adresse IPv4 et son préfixe comme ceci : 192.168.1.10/26.',
     };
   }
   const [ipBrut, prefixeBrut] = morceaux;
   const octetsBruts = ipBrut.split('.');
   if (octetsBruts.length !== 4 || octetsBruts.some((o) => !/^\d+$/.test(o))) {
-    return { ok: false, erreur: `Adresse IPv4 invalide : « ${ipBrut} ». Chaque octet doit être entre 0 et 255.` };
+    return { ok: false, erreur: `Adresse IPv4 invalide : « ${ipBrut} ». Vérifie les quatre octets : chacun doit aller de 0 à 255.` };
   }
   const octets = octetsBruts.map(Number);
   if (octets.some((o) => o < 0 || o > 255)) {
-    return { ok: false, erreur: `Adresse IPv4 invalide : « ${ipBrut} ». Chaque octet doit être entre 0 et 255.` };
+    return { ok: false, erreur: `Adresse IPv4 invalide : « ${ipBrut} ». Vérifie les quatre octets : chacun doit aller de 0 à 255.` };
   }
   if (!/^\d+$/.test(prefixeBrut)) {
-    return { ok: false, erreur: `Préfixe invalide : « ${prefixeBrut} ».` };
+    return { ok: false, erreur: `Préfixe invalide : « ${prefixeBrut} ». Après le /, écris un entier de 0 à 32.` };
   }
   const prefixe = Number(prefixeBrut);
   if (prefixe < 0 || prefixe > 32) {
@@ -87,12 +87,12 @@ export function analyserCidr(entree: string, decouper: string): ResultatCidr {
     premiere = entierVersIp(reseau);
     derniere = premiere;
     utilisables = '1';
-    alertes.push({ niveau: 'info', message: 'Préfixe /32 : une seule adresse (l\u2019hôte lui-même).' });
+    alertes.push({ niveau: 'info', message: 'Un /32 désigne une seule adresse.' });
   } else if (prefixe === 31) {
     premiere = entierVersIp(reseau);
     derniere = entierVersIp(diffusion);
     utilisables = '2';
-    alertes.push({ niveau: 'info', message: 'Préfixe /31 : les deux adresses sont utilisables (RFC 3021).' });
+    alertes.push({ niveau: 'info', message: 'Sur une liaison point à point en /31, tu peux utiliser les deux adresses (RFC 3021).' });
   } else {
     premiere = entierVersIp((reseau + 1) >>> 0);
     derniere = entierVersIp((diffusion - 1) >>> 0);
@@ -114,7 +114,7 @@ export function analyserCidr(entree: string, decouper: string): ResultatCidr {
   const brutDecouper = decouper.trim();
   if (brutDecouper !== '') {
     if (!/^\d+$/.test(brutDecouper)) {
-      return { ok: false, erreur: `Préfixe de découpage invalide : « ${brutDecouper} ».` };
+      return { ok: false, erreur: `Préfixe de découpage invalide : « ${brutDecouper} ». Écris le nombre sans le /.` };
     }
     const q = Number(brutDecouper);
     if (q < 0 || q > 32) {

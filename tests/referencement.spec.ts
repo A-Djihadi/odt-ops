@@ -13,14 +13,16 @@ async function jsonLd(page: import('@playwright/test').Page): Promise<any[]> {
   return scripts.map((s) => JSON.parse(s));
 }
 
-test('métadonnées uniques et conformes sur chaque URL du sitemap', async ({ page }) => {
-  const urls = (await urlsSitemap(page)).filter((u) => u.startsWith('/outils/'));
+test('titre suffixé, description, canonical et JSON-LD valides sur chaque URL du sitemap', async ({ page }) => {
+  const urls = await urlsSitemap(page);
+  expect(urls.length).toBeGreaterThan(0);
   const titres: string[] = [];
   const descriptions: string[] = [];
   for (const url of urls) {
     await page.goto(url);
     const titre = await page.title();
     titres.push(titre);
+    expect(titre.endsWith('· ODT Ops'), `titre non suffixé sur ${url}`).toBe(true);
     expect(titre.length).toBeLessThanOrEqual(60);
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(desc).toBeTruthy();
@@ -31,9 +33,26 @@ test('métadonnées uniques et conformes sur chaque URL du sitemap', async ({ pa
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe(`${SITE_URL}${url}`);
     expect(await page.locator('link[rel="alternate"][hreflang]').count()).toBe(0);
+    // JSON-LD présent et syntaxiquement valide (JSON.parse lève sinon).
+    expect((await jsonLd(page)).length, `JSON-LD absent sur ${url}`).toBeGreaterThan(0);
   }
   expect(new Set(titres).size).toBe(titres.length);
   expect(new Set(descriptions).size).toBe(descriptions.length);
+});
+
+test('les constructeurs portent les mêmes types JSON-LD que les outils', async ({ page }) => {
+  for (const url of ['/github-actions/', '/gitlab-ci/']) {
+    await page.goto(url);
+    const graphes = await jsonLd(page);
+    expect(graphes.length).toBeGreaterThan(0);
+    const graphe = graphes[0]['@graph'];
+    const types = graphe.map((n: any) => n['@type']).flat();
+    expect(types).toContain('SoftwareApplication');
+    expect(types).toContain('BreadcrumbList');
+    expect(types).toContain('FAQPage');
+    const faq = graphe.find((n: any) => n['@type'] === 'FAQPage');
+    expect(faq.mainEntity.length).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test('sans JavaScript : définition 40-60 mots, exemple, 3 à 5 questions, sources', async ({ browser }) => {

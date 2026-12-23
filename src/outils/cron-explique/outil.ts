@@ -7,7 +7,7 @@ export const outil: Outil = {
   slug: 'cron-explique',
   titre: 'Cron expliqué',
   resume:
-    'Traduis une expression cron Unix en français et vérifie les cinq prochaines exécutions dans ton fuseau horaire.',
+    'À quelle heure tourne ton cron Unix ? Lis son horaire en français et les cinq prochaines dates dans le fuseau de ton choix.',
   famille: 'devops',
   publics: ['P1', 'P2'],
   champs: [

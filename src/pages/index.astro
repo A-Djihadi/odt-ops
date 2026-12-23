@@ -4,9 +4,9 @@ import { SITE_URL } from '../config.ts';
 import { outils, urlOutil, FAMILLES, outilsParFamille, type NomFamille } from '../outils/index.ts';
 import { jsonLdAccueil } from '../lib/seo.ts';
 
-const title = 'Outils DevOps et IA · ODT Ops';
+const title = 'Outils DevOps : cron, CIDR et JWT · ODT Ops';
 const description =
-  'Outils gratuits de configuration, de calcul et d\u2019automatisation qui fonctionnent dans ton navigateur, sans compte ni envoi de données.';
+  'Outils DevOps gratuits en français. Vérifie les horaires d’un cron, calcule une plage IPv4 ou lis un JWT sans l’envoyer au serveur.';
 const familles = Object.keys(FAMILLES) as NomFamille[];
 ---
 
@@ -14,10 +14,10 @@ const familles = Object.keys(FAMILLES) as NomFamille[];
   <div class="accueil">
     <div class="intro">
       <small>Catalogue / {outils.length} outil{outils.length > 1 ? 's' : ''}</small>
-      <h1>Outils DevOps et IA</h1>
-      <p>Vérifie une configuration, explique un cron ou estime le coût d'un agent.</p>
+      <h1>Outils DevOps</h1>
+      <p>Tu peux utiliser ces outils sans compte. Tes saisies restent dans ton navigateur.</p>
     </div>
-    <label class="search">Rechercher un outil<input type="search" placeholder="Cron, YAML, coût d'un appel…" /></label>
+    <label class="search">Rechercher un outil<input type="search" placeholder="Cron, CIDR, JWT" /></label>
     <div class="directory">
       {
         familles.map((famille) => {
