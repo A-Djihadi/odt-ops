@@ -180,16 +180,30 @@ function artefactConsomme(b: BlocPose): string | undefined {
 }
 
 // Graphe du modèle : un nœud par job, groupé par étape ; un job attend tous les
-// jobs de l'étape précédente (ADR-0009).
+// jobs de l'étape précédente (ADR-0009). Un gate s'affiche par son nom d'outil
+// et son domaine (« Gitleaks · Gate · secrets ») ; un job composé par son titre
+// et la liste de ses blocs (sans le bloc implicite « Préparer »).
 export function graphe(p: Pipeline): Graphe {
   const noeuds = p.etapes.flatMap((e) =>
-    e.jobs.map((j) => ({
-      id: j.id,
-      titre: j.titre,
-      genre: j.blocs.some((b) => blocParId(b.bloc)?.genre === 'gate') ? 'gate' : 'noeud',
-      groupe: e.id,
-      detail: j.blocs.map((b) => blocParId(b.bloc)?.titre ?? b.bloc).join(', '),
-    })),
+    e.jobs.map((j) => {
+      const blocs = j.blocs.map((b) => blocParId(b.bloc)).filter((b): b is NonNullable<typeof b> => Boolean(b));
+      const gate = j.blocs.length === 1 ? blocParId(j.blocs[0].bloc) : undefined;
+      const estGate = gate?.genre === 'gate';
+      const titre = estGate ? (gate.outil ?? gate.titre) : j.titre;
+      const detail = estGate
+        ? `Gate · ${gate.domaine ?? gate.titre}`
+        : blocs
+            .filter((b) => b.id !== 'preparer')
+            .map((b) => b.titre)
+            .join(' + ');
+      return {
+        id: j.id,
+        titre,
+        genre: estGate ? 'gate' : 'noeud',
+        groupe: e.id,
+        detail,
+      };
+    }),
   );
   const liens = [];
   for (let i = 0; i + 1 < p.etapes.length; i++) {

@@ -16,6 +16,10 @@ export interface Bloc {
   technos?: string[];
   // Bloc proposé en remplacement quand la techno ne le prend pas en charge.
   remplace?: string;
+  // Nom d'outil officiel (pour le schéma : « Gitleaks ») et domaine court
+  // (« secrets ») affichés en « Gate · secrets ». Gates uniquement.
+  outil?: string;
+  domaine?: string;
 }
 
 export const CATALOGUE: Bloc[] = [
@@ -75,12 +79,14 @@ export const CATALOGUE: Bloc[] = [
       { type: 'texte', nom: 'nom', libelle: 'Nom de l’image', exemple: 'my-app' },
     ],
   },
-  { id: 'gitleaks', titre: 'Détection de secrets', famille: 'Sécurité', genre: 'gate', champs: [] },
+  { id: 'gitleaks', titre: 'Détection de secrets', famille: 'Sécurité', genre: 'gate', outil: 'Gitleaks', domaine: 'secrets', champs: [] },
   {
     id: 'trivy',
     titre: 'Vulnérabilités et configurations',
     famille: 'Sécurité',
     genre: 'gate',
+    outil: 'Trivy',
+    domaine: 'dépendances',
     champs: [{ type: 'choix', nom: 'gravite', libelle: 'Gravité minimale', options: ['HIGH,CRITICAL', 'CRITICAL'], exemple: 'HIGH,CRITICAL' }],
   },
   {
@@ -88,6 +94,8 @@ export const CATALOGUE: Bloc[] = [
     titre: 'Analyse statique du code',
     famille: 'Sécurité',
     genre: 'gate',
+    outil: 'Semgrep',
+    domaine: 'code',
     champs: [{ type: 'texte', nom: 'regles', libelle: 'Jeu de règles', exemple: 'p/default' }],
   },
   {
@@ -95,6 +103,8 @@ export const CATALOGUE: Bloc[] = [
     titre: 'Analyse du Dockerfile',
     famille: 'Sécurité',
     genre: 'gate',
+    outil: 'Hadolint',
+    domaine: 'Dockerfile',
     champs: [{ type: 'texte', nom: 'chemin', libelle: 'Chemin du Dockerfile', exemple: 'Dockerfile' }],
   },
   {
@@ -104,6 +114,8 @@ export const CATALOGUE: Bloc[] = [
     genre: 'gate',
     technos: ['github'],
     remplace: 'semgrep',
+    outil: 'CodeQL',
+    domaine: 'code',
     champs: [{ type: 'texte', nom: 'langage', libelle: 'Langage', exemple: 'javascript-typescript' }],
   },
   {

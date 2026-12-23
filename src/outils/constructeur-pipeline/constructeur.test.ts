@@ -53,9 +53,9 @@ describe('constructeur-pipeline : actions', () => {
     return r.modele;
   }
 
-  it('ajouter gitleaks : un job de plus à la vérification, fetch-depth 0, needs du build mis à jour', () => {
+  it('ajouter gitleaks : un job de sécurité de plus, fetch-depth 0, needs du build mis à jour', () => {
     const base = exempleSansGitleaks();
-    const r = appliquer(base, { type: 'ajouter', bloc: 'gitleaks', ou: { etape: 'verify' } });
+    const r = appliquer(base, { type: 'ajouter', bloc: 'gitleaks', ou: { etape: 'security' } });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const code = generer(r.modele, 'github');
@@ -134,12 +134,16 @@ describe('constructeur-pipeline : GitLab', () => {
   });
 
   it('CodeQL sous GitLab : alerte, Semgrep proposé, bloc conservé', () => {
-    const r = generer(constructeur.exemple, 'gitlab');
+    // CodeQL n'est pas dans l'exemple : on l'ajoute à l'étape Sécurité.
+    const m: Pipeline = JSON.parse(JSON.stringify(constructeur.exemple)) as Pipeline;
+    const ajout = appliquer(m, { type: 'ajouter', bloc: 'codeql', ou: { etape: 'security' } });
+    if (!ajout.ok) throw new Error(ajout.raison);
+    const r = generer(ajout.modele, 'gitlab');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.alertes.some((a) => /CodeQL/.test(a.message) && /Semgrep/.test(a.message))).toBe(true);
     // Le bloc codeql reste dans le modèle (jamais retiré en silence).
-    const present = constructeur.exemple.etapes.some((e) => e.jobs.some((j) => j.blocs.some((b) => b.bloc === 'codeql')));
+    const present = ajout.modele.etapes.some((e) => e.jobs.some((j) => j.blocs.some((b) => b.bloc === 'codeql')));
     expect(present).toBe(true);
     const yml = yaml(texteCode(r)) as Record<string, unknown>;
     expect(yml.codeql).toBeUndefined();

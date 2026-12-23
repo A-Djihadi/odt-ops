@@ -1,5 +1,6 @@
-# Reference output, GitLab CI. CodeQL has no GitLab template: the generator refuses that block.
-stages: [verify, build, image, deploy]
+# Reference output, GitLab CI. Matches the Relais mock (design/relais/pipeline.yml):
+# 5 stages, 7 jobs, 2 gates.
+stages: [verify, security, build, image, deploy]
 
 workflow:
   rules:
@@ -32,7 +33,7 @@ tests:
     - npm test
 
 gitleaks:
-  stage: verify
+  stage: security
   image:
     name: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
     entrypoint: [""]
@@ -42,24 +43,12 @@ gitleaks:
     - gitleaks git . --redact
 
 trivy:
-  stage: verify
+  stage: security
   image:
     name: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     entrypoint: [""]
   script:
     - trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .
-
-semgrep:
-  stage: verify
-  image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
-  script:
-    - semgrep scan --config p/default --error --metrics=off .
-
-hadolint:
-  stage: verify
-  image: hadolint/hadolint:v2.17.0-alpine@sha256:4bddb3dfc0f5183dfd32ddd0d63b4371a472b1845dd967aef63bc2cd7a89a480
-  script:
-    - hadolint Dockerfile
 
 build:
   stage: build
@@ -101,11 +90,9 @@ deploy:
     entrypoint: [""]
   environment: production
   rules:
-    # Manual approval: the pipeline waits for a click on this job.
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: false
   script:
-    # KUBECONFIG is a protected CI/CD variable of type "File".
     - kubectl set image deployment/my-app my-app="$(cat image.txt)"
     - kubectl rollout status deployment/my-app --timeout=120s
