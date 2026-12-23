@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Constructeur de pipeline CI/CD · ODT Ops</title><meta name="description" content="Assemble les étapes de ton pipeline et compare le code GitLab CI au schéma des jobs et des contrôles de sécurité."><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="../ui.css"></head>
+<body class="registre pipeline"><header><div><a class="brand" href="accueil.html"><i aria-hidden="true"></i>ODT Ops</a><nav><a href="accueil.html">Outils</a><a href="pipeline.html" aria-current="page">Pipeline</a><a href="cron.html">Cron</a></nav><small>Dans ton navigateur · Sans compte</small></div></header>
+<main><div class="top"><div><small>Automatisation / Node.js</small><h1>Constructeur de pipeline</h1></div><select aria-label="Cible"><option>GitLab CI</option><option>GitHub Actions</option><option>Azure Pipelines</option><option>Jenkins</option><option>Jenkins shared library</option></select></div><p class="lead">Un pipeline CI/CD enchaîne les contrôles, la compilation et le déploiement d’un projet. Ajoute des blocs pour générer le code et son schéma. Les jobs d’une même étape tournent en parallèle. Le navigateur n’exécute pas le pipeline. Ne colle aucun secret.</p><div class="tabs"><a href="#palette">Blocs</a><a href="#ordre">Ordre</a><a href="#schema">Schéma</a><a href="#code">Code</a></div><div class="bench"><section id="palette"><div class="bar"><strong>Blocs</strong><button disabled>Annuler</button></div><small>Contrôles</small><details><summary class="cta">Ajouter un security gate</summary><button>Gitleaks</button><button>Trivy</button><button>Semgrep</button><button>Hadolint</button><p>CodeQL exige GitHub Actions. Utilise Semgrep ici.</p></details><small>Projet</small><button>Préparer</button><button>Cache</button><button>Lint</button><button>Tests</button><button>Matrice de versions</button><small>Livraison</small><button>Build</button><button>Artefact</button><button>Image Docker</button><button>Approbation manuelle</button><button>Déployer sur Kubernetes</button></section><section id="ordre"><details><summary>Composition · 5 étapes</summary><div class="steps"><div>Vérifier<button>Lint</button><button>Tests</button></div><div>Sécurité<button>Gitleaks</button><button>Trivy</button></div><div>Compiler<button>Build</button><button>Artefact</button></div><div>Publier<button>Image Docker</button></div><div>Déployer<button>Approbation</button><button>Déploiement</button></div></div><p>Bloc : Gitleaks</p><button>Monter</button><button>Descendre</button><button>Changer de job</button><button>Retirer</button></details></section><section id="schema"><div class="bar"><strong>Schéma</strong><small>9 blocs · 2 gates</small></div><svg class="graph" viewBox="0 0 340 476" role="img" aria-label="Pipeline en cinq étapes, description sous le schéma"><defs><marker id="end" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs><text x="8" y="15" class="stage">01   VÉRIFIER</text><text x="8" y="110" class="stage">02   SÉCURITÉ</text><text x="8" y="205" class="stage">03   COMPILER</text><text x="8" y="300" class="stage">04   PUBLIER</text><text x="8" y="395" class="stage">05   DÉPLOYER</text><path class="edge" d="M85 78V86H255V78"/><path class="edge" d="M170 86V110Q170 114 165 114H117V119" marker-end="url(#end)"/><path class="edge" d="M170 110Q170 114 175 114H255V119" marker-end="url(#end)"/><path class="edge" d="M85 173V181H255V173"/><path class="edge" d="M170 181V204Q170 209 165 209H117V214" marker-end="url(#end)"/><path class="edge" d="M162 241H178" marker-end="url(#end)"/><path class="edge" d="M255 268V278H170V309" marker-end="url(#end)"/><path class="edge" d="M170 363V393Q170 399 164 399H117V404" marker-end="url(#end)"/><path class="edge" d="M162 431H178" marker-end="url(#end)"/><g transform="translate(8 24)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Lint</text><text x="12" y="41" class="detail">npm run lint</text></g><g transform="translate(178 24)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Tests</text><text x="12" y="41" class="detail">Node 24 / 26</text></g><g transform="translate(8 119)" class="node gate"><rect width="154" height="54" rx="1"/><text x="12" y="22">Gitleaks</text><text x="12" y="41" class="detail">Gate · secrets</text></g><g transform="translate(178 119)" class="node gate"><rect width="154" height="54" rx="1"/><text x="12" y="22">Trivy</text><text x="12" y="41" class="detail">Gate · dépendances</text></g><g transform="translate(8 214)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Build</text><text x="12" y="41" class="detail">npm run build</text></g><g transform="translate(178 214)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Artefact</text><text x="12" y="41" class="detail">dist/</text></g><g transform="translate(93 309)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Image Docker</text><text x="12" y="41" class="detail">Branche principale</text></g><g transform="translate(8 404)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Approbation</text><text x="12" y="41" class="detail">Manuelle</text></g><g transform="translate(178 404)" class="node "><rect width="154" height="54" rx="1"/><text x="12" y="22">Déploiement</text><text x="12" y="41" class="detail">Kubernetes</text></g></svg><details><summary>Lire les dépendances</summary>Lint et tests en parallèle, puis Gitleaks et Trivy en parallèle. Après ces deux contrôles : build puis artefact. Sur la branche principale : image Docker, approbation manuelle puis déploiement Kubernetes.</details></section><section class="code" id="code"><div class="bar"><strong>.gitlab-ci.yml</strong><button>Copier</button><a download=".gitlab-ci.yml" href="pipeline.yml">Télécharger</a></div><pre tabindex="0" aria-label="Code GitLab CI"><code><span><b>stages:</b> [verify, security, build, image, deploy]</span>
+<span></span>
+<span><b>workflow:</b></span>
+<span><b>  rules:</b></span>
+<span>    - if: $CI_PIPELINE_SOURCE == &quot;merge_request_event&quot;</span>
+<span>    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH</span>
+<span></span>
+<span><b>lint:</b></span>
+<span><b>  stage:</b> verify</span>
+<span><b>  image:</b> node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f</span>
+<span><b>  cache:</b></span>
+<span><b>    key:</b></span>
+<span><b>      files:</b> [package-lock.json]</span>
+<span><b>    paths:</b> [.npm/]</span>
+<span><b>  script:</b></span>
+<span>    - npm ci --cache .npm --prefer-offline</span>
+<span>    - npm run lint</span>
+<span></span>
+<span><b>tests:</b></span>
+<span><b>  stage:</b> verify</span>
+<span><b>  image:</b> node:${VERSION}-alpine</span>
+<span><b>  parallel:</b></span>
+<span><b>    matrix:</b></span>
+<span>      - VERSION: [&quot;24&quot;, &quot;26&quot;]</span>
+<span><b>  cache:</b></span>
+<span><b>    key:</b></span>
+<span><b>      files:</b> [package-lock.json]</span>
+<span><b>    paths:</b> [.npm/]</span>
+<span><b>  script:</b></span>
+<span>    - npm ci --cache .npm --prefer-offline</span>
+<span>    - npm test</span>
+<span></span>
+<span><b>gitleaks:</b></span>
+<span><b>  stage:</b> security</span>
+<span><b>  image:</b></span>
+<span><b>    name:</b> zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f</span>
+<span><b>    entrypoint:</b> [&quot;&quot;]</span>
+<span><b>  variables:</b></span>
+<span><b>    GIT_DEPTH:</b> &quot;0&quot;</span>
+<span><b>  script:</b></span>
+<span>    - gitleaks git . --redact</span>
+<span></span>
+<span><b>trivy:</b></span>
+<span><b>  stage:</b> security</span>
+<span><b>  image:</b></span>
+<span><b>    name:</b> aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36</span>
+<span><b>    entrypoint:</b> [&quot;&quot;]</span>
+<span><b>  script:</b></span>
+<span>    - trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .</span>
+<span></span>
+<span><b>build:</b></span>
+<span><b>  stage:</b> build</span>
+<span><b>  image:</b> node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f</span>
+<span><b>  cache:</b></span>
+<span><b>    key:</b></span>
+<span><b>      files:</b> [package-lock.json]</span>
+<span><b>    paths:</b> [.npm/]</span>
+<span><b>  script:</b></span>
+<span>    - npm ci --cache .npm --prefer-offline</span>
+<span>    - npm run build</span>
+<span><b>  artifacts:</b></span>
+<span><b>    name:</b> dist</span>
+<span><b>    paths:</b> [dist/]</span>
+<span></span>
+<span><b>container-image:</b></span>
+<span><b>  stage:</b> image</span>
+<span><b>  image:</b> docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439</span>
+<span><b>  services:</b></span>
+<span>    - docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c</span>
+<span><b>  variables:</b></span>
+<span><b>    DOCKER_TLS_CERTDIR:</b> &quot;/certs&quot;</span>
+<span><b>    IMAGE:</b> $CI_REGISTRY_IMAGE</span>
+<span><b>  rules:</b></span>
+<span>    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH</span>
+<span><b>  script:</b></span>
+<span>    - echo &quot;$CI_REGISTRY_PASSWORD&quot; | docker login &quot;$CI_REGISTRY&quot; -u &quot;$CI_REGISTRY_USER&quot; --password-stdin</span>
+<span>    - docker build -t &quot;$IMAGE:$CI_COMMIT_SHA&quot; .</span>
+<span>    - docker push &quot;$IMAGE:$CI_COMMIT_SHA&quot;</span>
+<span>    - docker inspect --format &#x27;{{index .RepoDigests 0}}&#x27; &quot;$IMAGE:$CI_COMMIT_SHA&quot; &gt; image.txt</span>
+<span><b>  artifacts:</b></span>
+<span><b>    paths:</b> [image.txt]</span>
+<span></span>
+<span><b>deploy:</b></span>
+<span><b>  stage:</b> deploy</span>
+<span><b>  image:</b></span>
+<span><b>    name:</b> alpine/kubectl:1.38.0</span>
+<span><b>    entrypoint:</b> [&quot;&quot;]</span>
+<span><b>  environment:</b> production</span>
+<span><b>  rules:</b></span>
+<span>    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH</span>
+<span><b>      when:</b> manual</span>
+<span><b>      allow_failure:</b> false</span>
+<span><b>  script:</b></span>
+<span>    - kubectl set image deployment/my-app my-app=&quot;$(cat image.txt)&quot;</span>
+<span>    - kubectl rollout status deployment/my-app --timeout=120s</span></code></pre><p>À régler chez toi : registre, accès au cluster et variable protégée KUBECONFIG.</p></section></div><article><h2>Que bloque Trivy ?</h2>Dans cet exemple, les vulnérabilités et erreurs de configuration de gravité haute ou critique. L’image produite ensuite n’est pas analysée.<h2>Quand démarre le build ?</h2>Après la réussite des deux contrôles de sécurité.<h2>Le déploiement est-il automatique ?</h2>Non. Il attend une approbation sur la branche principale.<p>Source : référence GitLab CI du catalogue du 22 décembre 2026 · À découvrir : validateur YAML et analyse de Dockerfile.</p></article></main><footer>ODT Ops · Djihadi Ahamdy <span>Les saisies disparaissent au rechargement.</span></footer></body></html>
