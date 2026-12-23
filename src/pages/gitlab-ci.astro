@@ -1,0 +1,79 @@
+---
+// Page du constructeur GitLab CI (ticket 7). L'exemple est rendu au build sans
+// JavaScript ; le script ajoute l'interactivité.
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+import { constructeur, generer } from '../outils/constructeur-pipeline/constructeur.ts';
+import { parserFiche } from '../lib/fiche.ts';
+
+const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+
+const cible = 'gitlab';
+const def = constructeur.cibles.find((c) => c.id === cible)!;
+const fiche = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] ?? '');
+const resultat = generer(constructeur.exemple, cible);
+const code = resultat.ok ? (resultat.sorties.find((s) => s.type === 'code') as { texte: string; fichier?: string } | undefined) : undefined;
+const url = `${SITE_URL}/gitlab-ci/`;
+const titre = `Constructeur ${def.titre}`;
+---
+
+<Base title={titre} description={fiche.definition} canonical={url}>
+  <div class="constructeur" data-constructeur data-cible={cible}>
+    <div class="top">
+      <div>
+        <small>Automatisation / Node.js</small>
+        <h1>Constructeur de pipeline</h1>
+      </div>
+      <select aria-label="Cible">
+        <option value="/github-actions/">GitHub Actions</option>
+        <option selected>GitLab CI</option>
+      </select>
+    </div>
+    <p class="lead">{fiche.definition}</p>
+
+    <div class="tabs" role="tablist">
+      <a href="#palette">Blocs</a>
+      <a href="#ordre">Ordre</a>
+      <a href="#schema">Schéma</a>
+      <a href="#code">Code</a>
+    </div>
+
+    <div class="bench">
+      <section id="palette" data-palette></section>
+      <section id="ordre" data-composition></section>
+      <section id="schema" data-schema></section>
+      <section id="code" class="code" data-code></section>
+    </div>
+
+    <div data-options class="options"></div>
+    <p data-annonce class="visually-hidden" role="status"></p>
+
+    <article>
+      <h2>Comprendre</h2>
+      {fiche.faq.map((q) => (
+        <>
+          <h2>{q.question}</h2>
+          <p>{q.reponse}</p>
+        </>
+      ))}
+      {
+        fiche.sources.length > 0 && (
+          <p>
+            Références :
+            {fiche.sources.map((s) => (s.url ? <a href={s.url}>{s.texte}</a> : <span>{s.texte}</span>))}
+          </p>
+        )
+      }
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { demarrerConstructeur } from '../ui/constructeur.ts';
+  const racine = document.querySelector<HTMLElement>('[data-constructeur]');
+  if (racine) demarrerConstructeur(racine, 'gitlab');
+</script>

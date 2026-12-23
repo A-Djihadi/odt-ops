@@ -1,0 +1,122 @@
+/* Constructeur de pipeline (ADR-0008). Quatre zones : palette, composition,
+   schéma et code. En dessous de 800 px, ces zones deviennent des onglets
+   (les boutons remplacent le glisser-déposer, à 360 px tout est atteignable). */
+
+.constructeur .bench {
+  display: grid;
+  grid-template-columns: var(--bench-grid);
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.constructeur section {
+  background: var(--panel);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-16);
+}
+
+.constructeur .palette-famille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 var(--space-16);
+}
+
+.constructeur .etape h2 {
+  font-size: var(--text-md);
+  margin: var(--space-16) 0 var(--space-8);
+}
+
+.constructeur .jobs, .constructeur .blocs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.constructeur .job {
+  border-top: var(--hair) solid var(--line);
+  padding: var(--space-8) 0;
+}
+
+.constructeur .job-titre {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-4);
+}
+
+.constructeur .bloc {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--hit);
+  padding: var(--space-4) 0;
+}
+
+.constructeur .poignee {
+  cursor: grab;
+  color: var(--muted);
+  user-select: none;
+}
+
+.constructeur .graph .stage {
+  font-weight: var(--weight-bold);
+  margin-top: var(--space-16);
+}
+
+.constructeur .graph .jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.constructeur .node {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.constructeur .node.gate {
+  border-color: var(--accent);
+}
+
+.constructeur .code .bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-8);
+}
+
+.constructeur .options {
+  margin-top: var(--space-16);
+}
+
+.constructeur .options form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: var(--article);
+}
+
+/* Onglets sur petit écran : une seule zone visible à la fois. */
+@media (max-width: 800px) {
+  .constructeur .bench {
+    display: block;
+  }
+  .constructeur .bench > section {
+    display: none;
+  }
+  .constructeur .bench > section:target {
+    display: block;
+  }
+  /* Sans :target, la première zone est visible. */
+  .constructeur .bench > section:first-of-type {
+    display: block;
+  }
+  .constructeur .bench > section:first-of-type:has(~ section:target) {
+    display: none;
+  }
+}
