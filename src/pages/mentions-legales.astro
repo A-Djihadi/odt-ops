@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+---
+
+<Base
+  title="Mentions légales · ODT Ops"
+  description="Éditeur, hébergeur, crédits et licences du site ODT Ops."
+  canonical={`${SITE_URL}/mentions-legales/`}
+>
+  <article>
+    <h1>Mentions légales</h1>
+
+    <h2>Éditeur</h2>
+    <p>
+      Jdihadi Ahamdy, micro-entrepreneur<br />
+      SIREN : 100 428 135<br />
+      59 rue de Ponthieu, Bureau 326, 75008 Paris<br />
+      E-mail : <a href="mailto:djihadi.ahamdy@gmail.com">djihadi.ahamdy@gmail.com</a>
+    </p>
+
+    <h2>Hébergeur</h2>
+    <p>
+      OVH SAS<br />
+      2 rue Kellermann, 59100 Roubaix, France<br />
+      RCS Lille Métropole 424 761 419 00045<br />
+      Serveur situé à Gravelines, France
+    </p>
+
+    <h2>Crédits et licences</h2>
+    <p>
+      Conception et réalisation : Djihadi Ahamdy.<br />
+      Code sous licence <a href="/LICENSE">Apache-2.0</a>. Textes, guides et mise en forme des données
+      sous licence <a href="/LICENSE-CONTENT">CC-BY-4.0</a>, à créditer « Djihadi Ahamdy ». Les données
+      et bibliothèques tierces gardent leur licence (<a href="/third-party-notices.txt">notices tierces</a>).
+    </p>
+  </article>
+</Base>
