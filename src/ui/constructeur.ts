@@ -370,12 +370,14 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     montrerOptions('');
   });
 
-  // Sélecteur de techno : navigue vers l'autre page du constructeur.
+  // Sélecteur de techno : navigue vers l'autre page du constructeur. Les
+  // destinations sont des littéraux fixes (aucune valeur du DOM n'atteint
+  // location.href).
   const select = racine.querySelector<HTMLSelectElement>('.top select');
   if (select) {
     select.addEventListener('change', () => {
-      const destination = select.selectedOptions[0]?.value;
-      if (destination) window.location.href = destination;
+      if (select.value === 'github') window.location.href = '/github-actions/';
+      else if (select.value === 'gitlab') window.location.href = '/gitlab-ci/';
     });
   }
 
