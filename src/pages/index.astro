@@ -17,6 +17,7 @@ const familles = Object.keys(FAMILLES) as NomFamille[];
       <h1>Outils DevOps et IA</h1>
       <p>Vérifie une configuration, explique un cron ou estime le coût d'un agent.</p>
     </div>
+    <label class="search">Rechercher un outil<input type="search" placeholder="Cron, YAML, coût d'un appel…" /></label>
     <div class="directory">
       {
         familles.map((famille) => {
@@ -39,3 +40,8 @@ const familles = Object.keys(FAMILLES) as NomFamille[];
     </div>
   </div>
 </Base>
+
+<script>
+  import { brancherRecherche } from '../ui/recherche.ts';
+  brancherRecherche();
+</script>

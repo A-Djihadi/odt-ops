@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+---
+
+<Base
+  title="Confidentialité · ODT Ops"
+  description="Ce que le site enregistre et ce qu'il n'enregistre pas : aucun compte, aucun traceur, aucun envoi de données."
+  canonical={`${SITE_URL}/confidentialite/`}
+>
+  <article>
+    <h1>Confidentialité</h1>
+
+    <p class="lead">ODT Ops fonctionne entièrement dans ton navigateur : aucune saisie n'est envoyée, conservée ni placée dans l'URL.</p>
+
+    <h2>Aucun compte, aucun traceur</h2>
+    <p>
+      Le site ne crée pas de compte, ne pose aucun cookie, n'utilise aucun script de mesure
+      et n'enregistre rien dans ton navigateur (ni <code>localStorage</code>, ni
+      <code>sessionStorage</code>). Il n'y a donc pas de bandeau de consentement.
+    </p>
+
+    <h2>Ce que lisent les journaux du serveur</h2>
+    <p>
+      Le serveur tient un journal d'accès réduit à quatre informations : la date, le chemin
+      demandé (sans les paramètres), le code de réponse et la taille de la réponse.
+      <strong>Ni adresse IP ni navigateur</strong> n'y figurent. Les visites issues d'un moteur
+      de recherche ou d'une IA ne sont pas identifiables, puisque la page d'origine n'est pas
+      journalisée.
+    </p>
+
+    <h2>À propos de Traefik</h2>
+    <p>
+      Le reverse proxy d'hébergement (Traefik) peut tenir ses propres journaux. Leur contenu
+      est vérifié et documenté côté serveur avant la mise en ligne.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Pour toute question : <a href="mailto:djihadi.ahamdy@gmail.com">djihadi.ahamdy@gmail.com</a>
+      (voir les <a href="/mentions-legales/">mentions légales</a>).
+    </p>
+  </article>
+</Base>
