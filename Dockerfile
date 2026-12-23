@@ -9,8 +9,11 @@ COPY . .
 RUN npm run build
 
 # Serve — nginx sans privilège, port 8080, base épinglée par digest.
-FROM nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0
+# mainline-alpine + apk upgrade : 0 HIGH/CRITICAL sous Trivy (recette testée le 23/12).
+FROM nginxinc/nginx-unprivileged:mainline-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-USER 101
 EXPOSE 8080
