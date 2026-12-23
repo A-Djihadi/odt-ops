@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.git/
+.gitignore
+playwright-report/
+test-results/
+docs/
+design/archive/
+design/captures/
+README.md
+SECURITY.md
+LICENSE
+LICENSE-CONTENT
+NOTICE
