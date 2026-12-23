@@ -114,6 +114,11 @@ test('chaque URL du sitemap ne charge aucune ressource d\u2019un autre domaine',
   }
 });
 
+test('l\u2019avertissement sur les secrets est visible sur le décodeur JWT', async ({ page }) => {
+  await page.goto('/outils/decodeur-jwt/');
+  await expect(page.locator('form .notice')).toContainText("n'est envoyé ni enregistré");
+});
+
 test('le contrôle des ressources externes sait échouer', async ({ page }) => {
   // Preuve que le contrôle ci-dessus détecte bien une ressource externe.
   const externes: string[] = [];

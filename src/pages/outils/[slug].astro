@@ -46,17 +46,20 @@ const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o>
           outil.champs.map((champ, i) => {
             if (champ.type === 'texte') {
               return (
-                <label>
-                  {champ.libelle}
-                  <input
-                    type="text"
-                    name={champ.nom}
-                    value={champ.exemple}
-                    spellcheck="false"
-                    data-champ-principal={i === 0 ? '' : undefined}
-                    aria-describedby="erreur-champ"
-                  />
-                </label>
+                <>
+                  <label>
+                    {champ.libelle}
+                    <input
+                      type="text"
+                      name={champ.nom}
+                      value={champ.exemple}
+                      spellcheck="false"
+                      data-champ-principal={i === 0 ? '' : undefined}
+                      aria-describedby="erreur-champ"
+                    />
+                  </label>
+                  {champ.avertissement && <p class="notice">{champ.avertissement}</p>}
+                </>
               );
             }
             return (
