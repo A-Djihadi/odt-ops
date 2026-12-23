@@ -10,4 +10,11 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   trailingSlash: 'always',
+  vite: {
+    build: {
+      // La CSP interdit tout script en ligne : ne jamais insérer de JS dans le
+      // HTML (Astro insère par défaut les petits scripts en ligne).
+      assetsInlineLimit: 0,
+    },
+  },
 });
