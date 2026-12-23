@@ -102,11 +102,11 @@ test('les trois polices viennent de notre origine, au plus 120 Ko, sans violatio
     if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) violations.push(m.text());
   });
   await page.goto('/outils/cron-explique/');
-  // Charger explicitement chaque famille : document.fonts.ready peut se
-  // résoudre avant que le navigateur n'ait demandé les sources @font-face
-  // (font-display: swap), surtout sur une machine de CI rapide. document.fonts.load
-  // force la requête et n'aboutit que lorsque la police est réellement chargée,
-  // ce qui prouve aussi que la CSP n'a pas bloqué la ressource.
+  // Vérifier que le navigateur peut réellement charger les trois familles :
+  // document.fonts.load force la requête et n'aboutit qu'une fois la police
+  // chargée, ce qui échoue si le fichier manque (404) ou si la CSP la bloque.
+  // On mesure ensuite les tailles directement sur les fichiers servis par notre
+  // origine, sans dépendre du moment où le navigateur choisit de les demander.
   const familles = [
     { famille: 'ODT Sans', poids: '400' },
     { famille: 'ODT Sans', poids: '700' },
