@@ -1,4 +1,33 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cron expliqué · ODT Ops</title><meta name="description" content="Traduis une expression cron Unix en français et consulte les cinq prochaines exécutions dans le fuseau horaire de ton choix."><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="../ui.css"></head>
-<body class="relais cron"><header><div><a class="brand" href="accueil.html"><i aria-hidden="true"></i>ODT Ops</a><nav><a href="accueil.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="cron.html" aria-current="page">Cron</a></nav><small>Dans ton navigateur · Sans compte</small></div></header>
-<main><small>DevOps / Planification</small><h1>Cron expliqué</h1><p class="lead">Une expression cron indique quand lancer une tâche. Ses cinq champs fixent la minute, l’heure, le jour du mois, le mois et le jour de la semaine. Saisis une expression Unix pour lire son sens et vérifier les cinq prochaines exécutions dans ton fuseau.</p><div class="fields"><label>Expression Unix<input value="30 8 * * 1-5" spellcheck="false"></label><label>Fuseau horaire<select><option>Europe/Paris</option><option>UTC</option></select></label></div><div class="result"><small>Lecture</small><h2>Du lundi au vendredi à 8 h 30.</h2><button>Copier la phrase</button></div><div class="pair"><section><h2>Les cinq champs</h2><div class="row"><code>30</code>Minute<samp>30</samp></div><div class="row"><code>8</code>Heure<samp>08</samp></div><div class="row"><code>*</code>Jour du mois<samp>Tous</samp></div><div class="row"><code>*</code>Mois<samp>Tous</samp></div><div class="row"><code>1-5</code>Jour de semaine<samp>Lun. à ven.</samp></div></section><section><h2>Prochaines exécutions</h2><small>Au 23 déc. 2026 à midi · Paris</small><div class="row">Jeudi 24 décembre<samp>08:30</samp></div><div class="row">Vendredi 25 décembre<samp>08:30</samp></div><div class="row">Lundi 28 décembre<samp>08:30</samp></div><div class="row">Mardi 29 décembre<samp>08:30</samp></div><div class="row">Mercredi 30 décembre<samp>08:30</samp></div><button>Copier les dates</button></section></div><article><h2>Que signifie l’astérisque ?</h2>Il accepte toutes les valeurs du champ. Ici, tous les mois sont inclus.<h2>Et si je précise aussi le jour du mois ?</h2>Avec le cron Unix de référence, l’un ou l’autre suffit : <code>30 8 1 * 1</code> vise chaque lundi et chaque premier du mois.<h2>Les expressions Quartz sont-elles acceptées ?</h2>Non. Utilise cinq champs, sans les secondes.<p>Référence : crontab(5), Cronie · Exemple du 23 décembre 2026.</p>À découvrir : cron vers timer systemd et constructeur de pipeline.</article></main><footer>ODT Ops · Djihadi Ahamdy <span>Les saisies disparaissent au rechargement.</span></footer></body></html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cron expliqué · ODT Ops</title><meta name="description" content="Traduis une expression cron Unix en français et consulte les cinq prochaines exécutions dans le fuseau horaire de ton choix."><link rel="stylesheet" href="tokens.css"><script defer src="demo.js"></script></head>
+<body class="relais cron">
+<header>
+<div><a class="brand" href="accueil.html"><i aria-hidden="true"></i>ODT Ops</a>
+<nav><a href="accueil.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="cron.html" aria-current="page">Cron</a></nav><small>Dans ton navigateur · Sans compte</small></div></header>
+
+<main><small>DevOps / Planification</small>
+<h1>Cron expliqué</h1><p class="lead">Une expression cron indique quand lancer une tâche. Ses cinq champs fixent la minute, l’heure, le jour du mois, le mois et le jour de la semaine. Saisis une expression Unix pour lire son sens et vérifier les cinq prochaines exécutions dans ton fuseau.</p>
+<div class="fields"><label>Expression Unix<input value="30 8 * * 1-5" spellcheck="false"></label><label>Fuseau horaire<select><option>Europe/Paris</option><option>UTC</option></select></label></div>
+<div class="result" id="lecture"><small>Lecture</small>
+<h2>Du lundi au vendredi à 8 h 30.</h2><button data-copy="#lecture h2" data-label="Copier la phrase"><span aria-live="polite">Copier la phrase</span></button></div>
+<div class="pair">
+<section>
+<h2>Les cinq champs</h2>
+<div class="row"><code>30</code>Minute<samp>30</samp></div>
+<div class="row"><code>8</code>Heure<samp>08</samp></div>
+<div class="row"><code>*</code>Jour du mois<samp>Tous</samp></div>
+<div class="row"><code>*</code>Mois<samp>Tous</samp></div>
+<div class="row"><code>1-5</code>Jour de semaine<samp>Lun. à ven.</samp></div></section>
+<section>
+<h2>Prochaines exécutions</h2><small>Au 23 déc. 2026 à midi · Paris</small>
+<div id="dates">
+<div class="row">Jeudi 24 décembre<samp>08:30</samp></div>
+<div class="row">Vendredi 25 décembre<samp>08:30</samp></div>
+<div class="row">Lundi 28 décembre<samp>08:30</samp></div>
+<div class="row">Mardi 29 décembre<samp>08:30</samp></div>
+<div class="row">Mercredi 30 décembre<samp>08:30</samp></div></div><button data-copy="#dates" data-label="Copier les dates"><span aria-live="polite">Copier les dates</span></button></section></div><p role="alert" id="copy-error" class="error" hidden>Copie refusée. Sélectionne le texte pour le copier manuellement.</p>
+<article>
+<h2>Que signifie l’astérisque ?</h2>Il accepte toutes les valeurs du champ. Ici, tous les mois sont inclus.
+<h2>Et si je précise aussi le jour du mois ?</h2>Avec le cron Unix de référence, l’un ou l’autre suffit : <code>30 8 1 * 1</code> vise chaque lundi et chaque premier du mois.
+<h2>Les expressions Quartz sont-elles acceptées ?</h2>Non. Utilise cinq champs, sans les secondes.<p>Référence : crontab(5), Cronie · Exemple du 23 décembre 2026.</p>À découvrir : cron vers timer systemd et constructeur de pipeline.</article></main>
+<footer>ODT Ops · Djihadi Ahamdy <span>Les saisies disparaissent au rechargement.</span></footer></body></html>

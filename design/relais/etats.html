@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>États de l’interface · ODT Ops</title><link rel="stylesheet" href="tokens.css"><script defer src="demo.js"></script></head>
+<body class="relais states">
+<header>
+<div><a class="brand" href="accueil.html"><i aria-hidden="true"></i>ODT Ops</a>
+<nav><a href="accueil.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="cron.html">Cron</a></nav><small>Dans ton navigateur · Sans compte</small></div></header>
+
+<main>
+<h1>États de l’interface</h1>
+<section>
+<h2>Cron expliqué</h2><label>Expression Unix<input value="0 3 1 * 1"></label>
+
+<div class="notice warning"><strong>Attention</strong>À 3 h, chaque lundi et chaque premier du mois. Les deux conditions ne doivent pas forcément coïncider.</div>
+<label>Expression Unix<input value="60 3 * * *" aria-invalid="true" aria-describedby="minute"></label><p class="error" id="minute">Expression Unix : la minute doit être comprise entre 0 et 59.</p></section>
+
+<section>
+<h2>Résultat</h2>
+<div class="notice danger"><strong>Danger</strong>La signature du JWT n’a pas été vérifiée. Ne te fie pas à son contenu.</div>
+
+<div class="notice"><strong>Info</strong>CodeQL exige GitHub Actions. Pour GitLab CI, utilise Semgrep.</div>
+
+<div class="notice success" role="status"><strong>Succès</strong>La phrase a été copiée.</div>
+
+<div class="actions"><button data-label="Copier la phrase" data-copy="#phrase"><span aria-live="polite">Copié</span></button><button disabled>Annuler</button><small role="status" aria-busy="true">Chargement du catalogue…</small></div><p id="phrase">Du lundi au vendredi à 8 h 30.</p><p role="alert" id="copy-error" class="error" hidden>Copie refusée. Sélectionne le texte pour le copier manuellement.</p></section>
+<section>
+<h2>Comparaison</h2>
+<div class="segments"><code><del>− 30 8 * * 1-5</del></code><code><ins>+ 30 9 * * 1-5</ins></code><code>Minute trouvée : <mark>30</mark></code></div></section>
+
+<section>
+<h2>Job sélectionné</h2>
+<div class="jobs"><button class="node gate" aria-pressed="true" data-blocks="Détection de secrets"><strong>Gitleaks</strong><small>Gate · secrets</small></button><button class="node gate" aria-pressed="false" data-blocks="Vulnérabilités et configurations"><strong>Trivy</strong><small>Gate · dépendances</small></button></div><p id="blocs" role="status">Gitleaks : détection de secrets</p>
+<div class="broken">Lien cassé · job introuvable</div></section></main></body></html>

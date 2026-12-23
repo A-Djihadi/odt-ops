@@ -1,0 +1,3 @@
+.art { width:var(--compact-art); }
+.index a { gap:var(--space-4); }
+nav { gap:var(--space-8); }
