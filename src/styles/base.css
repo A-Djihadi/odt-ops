@@ -45,11 +45,9 @@ small, samp, p, footer { color: var(--muted); }
 small { font: var(--text-sm) / var(--leading-body) var(--ui); }
 
 main { padding: var(--space-40) 0 var(--space-64); }
-footer { border-top: var(--hair) solid var(--line); padding: var(--space-24) 0; font-size: var(--text-sm); flex-wrap: wrap; gap: var(--space-8); }
-/* Le « · » est collé au lien qui suit (::before), jamais orphelin en début ou
-   fin de ligne : le lien entier passe à la ligne d'un bloc. */
-footer a { gap: 0; white-space: nowrap; }
-footer > :not(:first-child)::before { content: '·'; color: var(--muted); margin-right: var(--space-8); }
+footer { border-top: var(--hair) solid var(--line); padding: var(--space-24) 0; font-size: var(--text-sm); flex-wrap: wrap; gap: var(--space-16); }
+/* Chaque lien du pied de page reste d'un bloc (jamais coupé en deux lignes). */
+footer a { white-space: nowrap; }
 
 h1, h2 { font-family: var(--display); line-height: var(--leading-tight); margin: var(--space-8) 0 var(--space-12); }
 h1 { font-size: var(--text-3xl); }
@@ -57,8 +55,7 @@ h2 { font-size: var(--text-xl); }
 p { margin: var(--space-8) 0 var(--space-20); }
 .lead { max-width: var(--intro); margin-bottom: var(--space-24); }
 
-.accueil main, .cron main { max-width: var(--reading); }
-.accueil main { display: grid; grid-template-columns: var(--main-grid); align-items: center; gap: var(--space-24); }
+.accueil { max-width: var(--reading); margin-inline: auto; display: grid; grid-template-columns: var(--main-grid); align-items: center; gap: var(--space-24); }
 .directory { display: grid; grid-template-columns: var(--index-grid); gap: var(--space-40); grid-column: 1 / -1; }
 .directory section { margin-top: var(--space-32); }
 
@@ -138,7 +135,8 @@ mark { text-decoration: underline; }
   .brand { font-size: var(--text-lg); gap: var(--space-8); }
   .brand i { width: var(--mark); height: var(--mark); border-width: var(--mark-edge); }
   main { padding-top: var(--space-20); }
-  .accueil main, .directory, .fields, .result { display: block; }
+  .accueil { grid-template-columns: 1fr; }
+  .directory, .fields, .result { display: block; }
   h1 { font-size: var(--text-2xl); }
   .lead { font-size: var(--text-md); line-height: var(--leading-body); margin: var(--space-8) 0 var(--space-16); }
   .index { display: flex; justify-content: space-between; margin: var(--space-12) 0; }
