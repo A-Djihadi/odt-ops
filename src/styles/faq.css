@@ -1,0 +1,51 @@
+/* FAQ en menu dépliant (composant src/ui/Faq.astro) : <details>/<summary>
+   natifs, sans JavaScript. La ligne entière est cliquable, d'au moins 44 px,
+   séparée des autres questions par un filet ; un repère à droite (+ / −)
+   indique l'ouverture. Le triangle natif est masqué (Safari compris). */
+details.faq {
+  border-top: var(--hair) solid var(--line);
+}
+
+details.faq:last-of-type {
+  border-bottom: var(--hair) solid var(--line);
+}
+
+details.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: var(--hit);
+  padding: var(--space-8) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Safari affiche son propre marqueur ; le triangle natif est masqué partout. */
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+details.faq summary h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* Repère d'ouverture : + fermé, − ouvert (glyphes couverts par les polices). */
+details.faq summary::after {
+  content: '+';
+  flex: none;
+  font: var(--text-lg) var(--mono);
+  color: var(--accent);
+  text-align: center;
+  min-width: var(--space-24);
+}
+
+details.faq[open] summary::after {
+  content: '−';
+}
+
+details.faq > p {
+  margin: 0;
+  padding: 0 0 var(--space-16);
+}

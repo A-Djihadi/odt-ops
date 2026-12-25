@@ -7,6 +7,7 @@ import { outils, outilParSlug, urlOutil, FAMILLES } from '../../outils/index.ts'
 import { parserFiche } from '../../lib/fiche.ts';
 import { titrePage, jsonLdOutil } from '../../lib/seo.ts';
 import { resultatVersNœuds, nœudVersHtml } from '../../ui/rendu.ts';
+import Faq from '../../ui/Faq.astro';
 import type { Entree } from '../../lib/types.ts';
 
 export function getStaticPaths() {
@@ -82,12 +83,7 @@ const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o>
 
     <article>
       <h2>Comprendre</h2>
-      {fiche.faq.map((q) => (
-        <>
-          <h2>{q.question}</h2>
-          <p>{q.reponse}</p>
-        </>
-      ))}
+      <Faq faq={fiche.faq} />
       {
         fiche.sources.length > 0 && (
           <p>

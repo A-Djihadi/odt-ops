@@ -1,0 +1,23 @@
+---
+// Questions de la fiche, en menu dépliant natif (<details>/<summary>), sans
+// JavaScript : clavier, lecteur d'écran et recherche dans la page restent
+// assurés par le navigateur. La question reste un <h2> dans le <summary> pour
+// le plan de la page et les données structurées FAQPage. Les réponses restent
+// dans le HTML servi, fermées par défaut, plusieurs peuvent rester ouvertes.
+interface Props {
+  faq: { question: string; reponse: string }[];
+}
+
+const { faq } = Astro.props;
+---
+
+{
+  faq.map((q) => (
+    <details class="faq">
+      <summary>
+        <h2>{q.question}</h2>
+      </summary>
+      <p>{q.reponse}</p>
+    </details>
+  ))
+}
