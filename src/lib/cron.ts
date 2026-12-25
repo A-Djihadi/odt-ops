@@ -197,7 +197,7 @@ function rendreJourSemaine(valeurs: number[]): string {
   if (valeurs.length === 7) return 'chaque jour';
   if (valeurs.length === 1) return `le ${noms[0]}`;
   if (consecutive(valeurs)) return `du ${noms[0]} au ${noms[noms.length - 1]}`;
-  return `le ${listeFrancaise(noms)}`;
+  return listeFrancaise(noms.map((n) => `le ${n}`));
 }
 
 function ordinal(n: number): string {
@@ -214,40 +214,103 @@ function explicationChamp(nom: NomChamp, champ: ChampAnalyse): string {
   const v = champ.noms.map(Number);
   if (!champ.restreint) return 'Toutes les valeurs';
   if (nom === 'semaine') return rendreJourSemaine(v);
-  if (nom === 'mois') return v.map((m) => MOIS_FR[m - 1]).join(', ');
+  if (nom === 'mois') return listeFrancaise(v.map((m) => MOIS_FR[m - 1]));
   if (nom === 'jour') return rendreJourMois(v);
   return v.join(', ');
+}
+
+// Espace insécable (U+00A0) dans « 8 h » et « 8 h 30 » : sur iPhone, une
+// espace normale laisse « 18 / h. » se couper en fin de ligne. Le bouton
+// « Copier la phrase » normalise ces espaces en espaces normales (voir
+// src/ui/client.ts, brancherCopie).
+const NBSP = '\u00A0';
+
+function fmtHeure(h: number): string {
+  return `${h}${NBSP}h`;
+}
+
+function fmtHeureMinute(h: number, m: number): string {
+  return `${h}${NBSP}h${NBSP}${String(m).padStart(2, '0')}`;
+}
+
+// Heure avec minute, mais « 8 h » tout court quand la minute est 0 (l'heure
+// pile n'a pas besoin de « 00 »).
+function fmtHeureMinuteSi(h: number, m: number): string {
+  return m === 0 ? fmtHeure(h) : fmtHeureMinute(h, m);
 }
 
 function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
   const mn = minutes.noms.map(Number);
   const hh = heures.noms.map(Number);
-  if (!minutes.restreint && !heures.restreint) return 'chaque minute';
-  const hTous = !heures.restreint;
   const mTous = !minutes.restreint;
+  const hTous = !heures.restreint;
+  const pas = minutes.pas;
+  // « toutes les N minutes » : champ minute = */N (part de 0, couvre 0..59).
+  // N doit diviser 60, sinon la dernière exécution (ex. 56 pour */7) est suivie
+  // d'un trou avant le retour à 0 : on énumère alors les minutes plus bas.
+  const pasComplet = pas !== null && mn[0] === 0 && 60 % pas === 0 && mn.length === 60 / pas;
 
-  // « toutes les N minutes »
-  if (minutes.pas && mn.length === Math.ceil(60 / minutes.pas)) {
-    if (!hTous && hh.length === 1) return `toutes les ${minutes.pas} minutes à ${hh[0]} h`;
-    if (!hTous && hh.length > 1 && consecutive(hh)) {
-      return `toutes les ${minutes.pas} minutes, entre ${hh[0]} h et ${hh[hh.length - 1]} h`;
+  if (mTous && hTous) return 'chaque minute';
+
+  // Minutes régulières qui défilent (« toutes les N minutes »).
+  if (pasComplet) {
+    if (hTous) return `toutes les ${pas} minutes`;
+    if (hh.length === 1) return `toutes les ${pas} minutes à ${fmtHeure(hh[0])}`;
+    if (consecutive(hh)) {
+      // Dernière exécution réelle dans la plage d'heures (ex. 18 h 50).
+      return `toutes les ${pas} minutes, de ${fmtHeure(hh[0])} à ${fmtHeureMinute(hh[hh.length - 1], mn[mn.length - 1])}`;
     }
-    if (hTous) return `toutes les ${minutes.pas} minutes`;
+    return `toutes les ${pas} minutes à ${listeFrancaise(hh.map(fmtHeure))}`;
   }
 
-  if (hh.length === 1 && !hTous) {
-    const h = hh[0];
+  // Minutes libres (« * ») : chaque minute des heures visées.
+  if (mTous) {
+    if (hh.length === 1) return `chaque minute à ${fmtHeure(hh[0])}`;
+    if (consecutive(hh)) return `chaque minute de ${fmtHeure(hh[0])} à ${fmtHeure(hh[hh.length - 1])}`;
+    return `chaque minute à ${listeFrancaise(hh.map(fmtHeure))}`;
+  }
+
+  // Heures régulières (« toutes les N heures ») : champ heure = */N. N doit
+  // diviser 24, sinon (ex. */5) la dernière exécution (20 h) précède 0 h et on
+  // énumère les heures plus bas au lieu de prétendre un pas régulier.
+  const pasHeures = heures.pas;
+  const heuresRegulieres = pasHeures !== null && hh[0] === 0 && 24 % pasHeures === 0 && hh.length === 24 / pasHeures;
+  if (heuresRegulieres) {
     if (mn.length === 1) {
-      if (h === 0 && mn[0] === 0) return 'à minuit';
-      if (h === 12 && mn[0] === 0) return 'à midi';
-      return mn[0] === 0 ? `à ${h} h` : `à ${h} h ${String(mn[0]).padStart(2, '0')}`;
+      const m = mn[0];
+      if (m === 0) return `toutes les ${pasHeures} heures`;
+      return `toutes les ${pasHeures} heures, à la minute ${m}`;
     }
-    return `à ${h} h, minutes ${listeFrancaise(mn.map(String))}`;
+    return `toutes les ${pasHeures} heures, aux minutes ${listeFrancaise(mn.map(String))}`;
   }
-  if (hh.length > 1 && consecutive(hh)) return `entre ${hh[0]} h et ${hh[hh.length - 1]} h`;
-  if (!hTous) return `à ${listeFrancaise(hh.map((h) => `${h} h`))}`;
-  if (mTous) return 'chaque heure';
-  return `minutes ${listeFrancaise(mn.map(String))} de chaque heure`;
+
+  // Une seule minute.
+  if (mn.length === 1) {
+    const m = mn[0];
+    if (m === 0) {
+      if (hTous) return 'chaque heure';
+      if (hh.length === 1) return hh[0] === 0 ? 'à minuit' : hh[0] === 12 ? 'à midi' : `à ${fmtHeure(hh[0])}`;
+      if (consecutive(hh)) return `chaque heure, de ${fmtHeure(hh[0])} à ${fmtHeure(hh[hh.length - 1])}`;
+      return `à ${listeFrancaise(hh.map(fmtHeure))}`;
+    }
+    if (hTous) return `à la minute ${m} de chaque heure`;
+    if (hh.length === 1) return `à ${fmtHeureMinute(hh[0], m)}`;
+    if (consecutive(hh)) return `chaque heure, de ${fmtHeureMinute(hh[0], m)} à ${fmtHeureMinute(hh[hh.length - 1], m)}`;
+    // Jusqu'à quatre horaires : on donne chaque heure précise ; au-delà, on
+    // regroupe par minute pour rester lisible.
+    if (hh.length <= 4) return `à ${listeFrancaise(hh.map((h) => fmtHeureMinute(h, m)))}`;
+    return `à la minute ${m}, à ${listeFrancaise(hh.map(fmtHeure))}`;
+  }
+
+  // Plusieurs minutes.
+  const minutesTexte = `aux minutes ${listeFrancaise(mn.map(String))}`;
+  if (hTous) return `${minutesTexte} de chaque heure`;
+  if (hh.length === 1) {
+    if (consecutive(mn)) return `de ${fmtHeureMinute(hh[0], mn[0])} à ${fmtHeureMinute(hh[0], mn[mn.length - 1])}`;
+    return `à ${listeFrancaise(mn.map((m) => fmtHeureMinute(hh[0], m)))}`;
+  }
+  if (consecutive(hh)) return `${minutesTexte} de chaque heure, de ${fmtHeureMinuteSi(hh[0], mn[0])} à ${fmtHeureMinuteSi(hh[hh.length - 1], mn[mn.length - 1])}`;
+  return `${minutesTexte} de chaque heure, à ${listeFrancaise(hh.map(fmtHeure))}`;
 }
 
 function phrase(m: ChampAnalyse, h: ChampAnalyse, j: ChampAnalyse, mo: ChampAnalyse, s: ChampAnalyse): string {
@@ -272,7 +335,7 @@ function phrase(m: ChampAnalyse, h: ChampAnalyse, j: ChampAnalyse, mo: ChampAnal
     return base.charAt(0).toUpperCase() + base.slice(1) + '.';
   }
 
-  const sep = /^toutes les/.test(heure) ? ', ' : ' ';
+  const sep = /^(toutes les|chaque|de )/.test(heure) ? ', ' : ' ';
   const corps = `${jours}${sep}${heure}`;
   return corps.charAt(0).toUpperCase() + corps.slice(1) + mois + '.';
 }

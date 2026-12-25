@@ -45,7 +45,9 @@ small, samp, p, footer { color: var(--muted); }
 small { font: var(--text-sm) / var(--leading-body) var(--ui); }
 
 main { padding: var(--space-40) 0 var(--space-64); }
-footer { border-top: var(--hair) solid var(--line); padding: var(--space-24) 0; font-size: var(--text-sm); flex-wrap: wrap; }
+footer { border-top: var(--hair) solid var(--line); padding: var(--space-24) 0; font-size: var(--text-sm); flex-wrap: wrap; gap: var(--space-16); }
+/* Chaque lien du pied de page reste d'un bloc (jamais coupé en deux lignes). */
+footer a { white-space: nowrap; }
 
 h1, h2 { font-family: var(--display); line-height: var(--leading-tight); margin: var(--space-8) 0 var(--space-12); }
 h1 { font-size: var(--text-3xl); }
@@ -53,8 +55,7 @@ h2 { font-size: var(--text-xl); }
 p { margin: var(--space-8) 0 var(--space-20); }
 .lead { max-width: var(--intro); margin-bottom: var(--space-24); }
 
-.accueil main, .cron main { max-width: var(--reading); }
-.accueil main { display: grid; grid-template-columns: var(--main-grid); align-items: center; gap: var(--space-24); }
+.accueil { max-width: var(--reading); margin-inline: auto; display: grid; grid-template-columns: var(--main-grid); align-items: center; gap: var(--space-24); }
 .directory { display: grid; grid-template-columns: var(--index-grid); gap: var(--space-40); grid-column: 1 / -1; }
 .directory section { margin-top: var(--space-32); }
 
@@ -76,7 +77,11 @@ input::placeholder { color: var(--muted); }
 .art circle:nth-of-type(even) { fill: currentColor; }
 
 .row { border-top: var(--hair) solid var(--line); min-height: var(--row); }
-.row code { width: var(--space-40); flex: none; }
+/* La valeur tient dans une colonne qui s'élargit avec son contenu (largeur
+   minimale = ancienne largeur fixe). break-word ne coupe qu'une valeur plus
+   large que la place disponible : « 8-18 » reste d'un bloc, « 0,10,20,30,40,50 »
+   passe à la ligne au lieu de recouvrir le libellé voisin. */
+.row code { min-width: var(--space-40); overflow-wrap: break-word; }
 .directory h2 small { margin-left: var(--space-8); }
 
 .fields { display: grid; grid-template-columns: var(--field-grid); gap: var(--space-16); }
@@ -114,6 +119,10 @@ mark { text-decoration: underline; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* L'attribut hidden doit primer sur le display:flex posé plus haut (sinon la
+   recherche n'escamote ni les lignes ni la carte du constructeur). */
+[hidden] { display: none !important; }
+
 /* Écrans larges → deux colonnes pour l'accueil, reprise en dessous. */
 @media (max-width: 1120px) {
   .directory { gap: var(--space-24); }
@@ -126,7 +135,8 @@ mark { text-decoration: underline; }
   .brand { font-size: var(--text-lg); gap: var(--space-8); }
   .brand i { width: var(--mark); height: var(--mark); border-width: var(--mark-edge); }
   main { padding-top: var(--space-20); }
-  .accueil main, .directory, .fields, .result { display: block; }
+  .accueil { grid-template-columns: 1fr; }
+  .directory, .fields, .result { display: block; }
   h1 { font-size: var(--text-2xl); }
   .lead { font-size: var(--text-md); line-height: var(--leading-body); margin: var(--space-8) 0 var(--space-16); }
   .index { display: flex; justify-content: space-between; margin: var(--space-12) 0; }
@@ -137,7 +147,7 @@ mark { text-decoration: underline; }
   .art { position: absolute; width: var(--mobile-art); bottom: var(--space-20); right: var(--space-12); }
   .directory section { margin-top: var(--space-20); }
   .row { gap: var(--space-8); font-size: var(--text-sm); min-height: var(--row-small); }
-  .row code { width: var(--space-32); }
+  .row code { min-width: var(--space-40); }
   .row samp { font-size: var(--text-xs); }
   .fields label + label { margin-top: var(--space-12); }
   .result { margin-top: var(--space-16); padding: var(--space-16); }

@@ -10,6 +10,7 @@ export const outil: Outil = {
     'À quelle heure tourne ton cron Unix ? Lis son horaire en français et les cinq prochaines dates dans le fuseau de ton choix.',
   famille: 'devops',
   publics: ['P1', 'P2'],
+  exempleAccueil: '30 8 * * 1-5',
   champs: [
     { type: 'texte', nom: 'expression', libelle: 'Expression Unix', exemple: '30 8 * * 1-5' },
     { type: 'choix', nom: 'fuseau', libelle: 'Fuseau horaire', options: FUSEAUX, exemple: 'Europe/Paris' },
@@ -28,8 +29,8 @@ export const outil: Outil = {
         {
           type: 'tableau',
           titre: 'Les cinq champs',
-          colonnes: ['Champ', 'Valeur', 'Explication'],
-          lignes: analyse.champs.map((c) => [c.nom, c.valeur, c.explication]),
+          colonnes: ['Valeur', 'Champ', 'Explication'],
+          lignes: analyse.champs.map((c) => [c.valeur, c.nom, c.explication]),
         },
         {
           type: 'tableau',

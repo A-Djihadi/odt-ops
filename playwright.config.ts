@@ -14,5 +14,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Le test de non-chevauchement des cellules (tests/tableau.spec.ts) tourne
+    // aussi sous WebKit, moteur des iPhone, où le défaut a été constaté.
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /tableau\.spec\.ts/ },
   ],
 });

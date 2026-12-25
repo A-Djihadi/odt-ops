@@ -102,7 +102,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: docker build -t odt-ops:ci .
       - run: docker run -d --name odt -p 8080:8080 odt-ops:ci
       - run: npx playwright test --reporter=list

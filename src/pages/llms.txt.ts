@@ -20,6 +20,11 @@ export function GET() {
     const definition = fiche.definition.replace(/\s+/g, ' ').trim();
     lignes.push(`- [${o.titre}](${SITE_URL}${urlOutil(o.slug)}): ${definition}`);
   }
+  const definition = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] ?? '')
+    .definition.replace(/\s+/g, ' ')
+    .trim();
+  lignes.push(`- [GitHub Actions : constructeur de pipeline](${SITE_URL}/github-actions/): ${definition}`);
+  lignes.push(`- [GitLab CI : constructeur de pipeline](${SITE_URL}/gitlab-ci/): ${definition}`);
   return new Response(`${lignes.join('\n')}\n`, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
