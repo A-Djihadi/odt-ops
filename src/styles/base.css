@@ -91,6 +91,10 @@ input::placeholder { color: var(--muted); }
 .result h2 { margin: 0; }
 .result button { margin: 0 0 0 auto; }
 
+/* Les sections de résultat (tableau, code) ne collent pas au bloc du dessus :
+   leur titre garde au moins 24 px d'écart, par un token Relais. */
+[data-resultat] section { margin-top: var(--space-24); }
+
 article { border-top: var(--hair) solid var(--line); max-width: var(--article); margin-top: var(--space-32); }
 article h2 { font-size: var(--text-lg); margin-top: var(--space-24); }
 
