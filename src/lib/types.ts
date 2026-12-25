@@ -40,11 +40,15 @@ export type Resultat =
 export interface Outil {
   slug: string;
   titre: string;
+  /** Titre complet du <title> pour la recherche ; défaut : le titre. */
+  titreSeo?: string;
   resume: string;
   famille: Famille;
   publics: Public[];
   champs: Champ[];
   lies: string[];
+  /** Court exemple affiché à droite de la ligne, sur l'accueil. */
+  exempleAccueil?: string;
   executer(entree: Entree, ctx: Contexte): Promise<Resultat>;
 }
 

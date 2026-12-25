@@ -4,7 +4,7 @@ import type { Outil } from './types.ts';
 import type { Fiche } from './fiche.ts';
 
 export function titrePage(outil: Outil): string {
-  return `${outil.titre} · ${SITE_NAME}`;
+  return `${outil.titreSeo ?? outil.titre} · ${SITE_NAME}`;
 }
 
 export function jsonLdOutil(outil: Outil, fiche: Fiche, url: string): object {

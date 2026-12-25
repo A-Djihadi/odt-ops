@@ -142,3 +142,20 @@ for (const largeur of [390, 1440]) {
     });
   });
 }
+
+test('cron — une valeur courte comme 8-18 ne se coupe pas sur deux lignes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/outils/cron-explique/');
+  await page.fill('input[name="expression"]', '15 8-18 * * *');
+  await expect(page.locator('[data-resultat]')).toContainText('8-18');
+  await page.waitForTimeout(250);
+  const nombreDeLignes = await page.evaluate(() => {
+    const code = [...document.querySelectorAll('.row code')].find((c) => c.textContent === '8-18');
+    if (!code) return -1;
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const rects = [...range.getClientRects()];
+    return new Set(rects.map((r) => Math.round(r.top))).size;
+  });
+  expect(nombreDeLignes).toBe(1);
+});

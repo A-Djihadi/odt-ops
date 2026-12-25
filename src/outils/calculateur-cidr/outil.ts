@@ -8,6 +8,7 @@ export const outil: Outil = {
     "Trouve le masque et les adresses disponibles à partir d’une IPv4 en notation CIDR. Tu peux aussi découper le réseau en sous-réseaux.",
   famille: 'devops',
   publics: ['P1', 'P2'],
+  exempleAccueil: '192.168.1.0/24',
   champs: [
     { type: 'texte', nom: 'cidr', libelle: 'Adresse CIDR', exemple: '192.168.1.10/26' },
     { type: 'texte', nom: 'decouper', libelle: 'Préfixe des sous-réseaux, sans / (facultatif)', exemple: '' },

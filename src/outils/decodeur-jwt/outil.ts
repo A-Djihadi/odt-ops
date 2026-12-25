@@ -3,11 +3,13 @@ import type { Contexte, Entree, Outil, Resultat } from '../../lib/types.ts';
 
 export const outil: Outil = {
   slug: 'decodeur-jwt',
-  titre: 'Décodeur JWT (JWT decode)',
+  titre: 'Décodeur JWT',
+  titreSeo: 'Décodeur JWT (JWT decode)',
   resume:
     'Lis l’en-tête et le contenu d’un JWT dans ton navigateur. Le décodeur ne vérifie pas la signature.',
   famille: 'devops',
   publics: ['P2'],
+  exempleAccueil: 'Signature non vérifiée',
   champs: [
     {
       type: 'texte',
