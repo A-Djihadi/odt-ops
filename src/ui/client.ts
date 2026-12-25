@@ -45,7 +45,7 @@ export function demarrer(racine: HTMLElement): void {
   const nouveauWorker = (): Worker => {
     const w = new Worker(new URL('../worker/executeur.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent) => traiter(e.data as Resultat);
-    w.onerror = () => traiter({ ok: false, erreur: { message: 'Erreur du moteur de calcul.' } });
+    w.onerror = () => traiter({ ok: false, erreur: { message: 'Le calcul a échoué. Vérifie ta saisie et réessaie.' } });
     return w;
   };
 
@@ -63,7 +63,7 @@ export function demarrer(racine: HTMLElement): void {
       if (courant !== id) return;
       worker?.terminate();
       worker = null;
-      traiter({ ok: false, erreur: { message: 'Calcul arrêté après 2 s : l\u2019entrée est trop complexe.' } });
+      traiter({ ok: false, erreur: { message: 'Calcul arrêté après 2 s. Essaie avec moins de données.' } });
     }, DELAI);
   };
 

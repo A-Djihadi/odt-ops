@@ -23,7 +23,7 @@ describe('cron-explique', () => {
   it('signale « l\'un ou l\'autre » pour 0 3 1 * 1 et liste 28/12, 01/01 et 04/01', async () => {
     const r = await cronExplique.executer({ expression: '0 3 1 * 1', fuseau: 'Europe/Paris' }, ctx());
     if (!r.ok) throw new Error(r.erreur.message);
-    expect(r.alertes.some((a) => a.message.includes("l'un ou l'autre"))).toBe(true);
+    expect(r.alertes.some((a) => a.message.includes("l’un ou l’autre"))).toBe(true);
     const prochaines = r.sorties.find((s) => s.type === 'tableau' && s.titre === 'Prochaines exécutions');
     if (prochaines?.type === 'tableau') {
       expect(prochaines.lignes.slice(0, 3).map((l) => l[1])).toEqual(['03:00', '03:00', '03:00']);

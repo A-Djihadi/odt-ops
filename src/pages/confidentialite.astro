@@ -5,34 +5,34 @@ import { SITE_URL } from '../config.ts';
 
 <Base
   title="Confidentialité · ODT Ops"
-  description="Ce que le site enregistre et ce qu'il n'enregistre pas : aucun compte, aucun traceur, aucun envoi de données."
+  description="Tes saisies restent dans ton navigateur. Consulte la liste des informations que le serveur enregistre quand tu ouvres une page."
   canonical={`${SITE_URL}/confidentialite/`}
 >
   <article>
     <h1>Confidentialité</h1>
 
-    <p class="lead">ODT Ops fonctionne entièrement dans ton navigateur : aucune saisie n'est envoyée, conservée ni placée dans l'URL.</p>
+    <p class="lead">Ton navigateur fait les calculs. ODT Ops ne transmet pas tes saisies au serveur, ne les conserve pas et ne les ajoute pas à l’URL.</p>
 
-    <h2>Aucun compte, aucun traceur</h2>
+    <h2>Comptes et cookies</h2>
     <p>
-      Le site ne crée pas de compte, ne pose aucun cookie, n'utilise aucun script de mesure
-      et n'enregistre rien dans ton navigateur (ni <code>localStorage</code>, ni
-      <code>sessionStorage</code>). Il n'y a donc pas de bandeau de consentement.
+      Tu n’as pas besoin de compte. Le site ne dépose aucun cookie et n’utilise pas de script
+      de mesure d’audience. Il n’y a donc pas de bandeau de consentement. Le site n’écrit rien
+      dans <code>localStorage</code> ni dans <code>sessionStorage</code>.
     </p>
 
-    <h2>Ce que lisent les journaux du serveur</h2>
+    <h2>Ce que le serveur enregistre</h2>
     <p>
-      Le serveur tient un journal d'accès réduit à quatre informations : la date, le chemin
-      demandé (sans les paramètres), le code de réponse et la taille de la réponse.
-      <strong>Ni adresse IP ni navigateur</strong> n'y figurent. Les visites issues d'un moteur
-      de recherche ou d'une IA ne sont pas identifiables, puisque la page d'origine n'est pas
-      journalisée.
+      Le journal d’accès du site contient la date, le chemin demandé sans ses paramètres, le
+      code de réponse et la taille de la réponse. Il ne contient ni ton adresse IP, ni le nom
+      de ton navigateur, ni la page d’origine. Ce journal ne permet donc pas de savoir si tu
+      viens d’un moteur de recherche ou d’une IA.
     </p>
 
-    <h2>À propos de Traefik</h2>
+    <h2>Journaux de Traefik</h2>
     <p>
-      Le reverse proxy d'hébergement (Traefik) peut tenir ses propres journaux. Leur contenu
-      est vérifié et documenté côté serveur avant la mise en ligne.
+      Les requêtes passent aussi par Traefik, le reverse proxy de l’hébergement. Il peut tenir
+      ses propres journaux. Avant la mise en ligne, on vérifie et on documente leur contenu sur
+      le serveur.
     </p>
 
     <h2>Contact</h2>

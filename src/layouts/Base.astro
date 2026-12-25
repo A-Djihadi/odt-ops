@@ -18,6 +18,8 @@ interface Props {
 const { title, description, canonical, jsonLd } = Astro.props;
 const chemin = Astro.url.pathname;
 const actif = (predicat: boolean) => (predicat ? 'page' : undefined);
+const estOutilOuConstructeur =
+  chemin.startsWith('/outils/') || chemin === '/github-actions/' || chemin === '/gitlab-ci/';
 ---
 
 <!doctype html>
@@ -50,7 +52,6 @@ const actif = (predicat: boolean) => (predicat ? 'page' : undefined);
           </a>
           <a href="/outils/cron-explique/" aria-current={actif(chemin === '/outils/cron-explique/')}>Cron</a>
         </nav>
-        <small>Dans ton navigateur · Sans compte</small>
       </div>
     </header>
     <main>
@@ -60,7 +61,7 @@ const actif = (predicat: boolean) => (predicat ? 'page' : undefined);
       © 2026 Djihadi Ahamdy · Code : <a href="/LICENSE">Apache-2.0</a> · Contenu :
       <a href="/LICENSE-CONTENT">CC-BY-4.0</a> · <a href="/mentions-legales/">Mentions légales</a> ·
       <a href="/confidentialite/">Confidentialité</a> · <a href="/methode/">Méthode</a>
-      <span>Les saisies disparaissent au rechargement.</span>
+      {estOutilOuConstructeur && <span>Si tu recharges la page, tu perds tes modifications.</span>}
     </footer>
   </body>
 </html>

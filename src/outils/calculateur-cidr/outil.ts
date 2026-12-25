@@ -5,12 +5,12 @@ export const outil: Outil = {
   slug: 'calculateur-cidr',
   titre: 'Calculateur CIDR',
   resume:
-    "Décompose une adresse IPv4 en notation CIDR : réseau, masque, diffusion, plage et nombre d'hôtes, avec découpage en sous-réseaux.",
+    "Trouve le masque et les adresses disponibles à partir d’une IPv4 en notation CIDR. Tu peux aussi découper le réseau en sous-réseaux.",
   famille: 'devops',
   publics: ['P1', 'P2'],
   champs: [
     { type: 'texte', nom: 'cidr', libelle: 'Adresse CIDR', exemple: '192.168.1.10/26' },
-    { type: 'texte', nom: 'decouper', libelle: 'Découper en /N (facultatif)', exemple: '' },
+    { type: 'texte', nom: 'decouper', libelle: 'Préfixe des sous-réseaux, sans / (facultatif)', exemple: '' },
   ],
   lies: ['decodeur-jwt'],
   async executer(entree: Entree, _ctx: Contexte): Promise<Resultat> {

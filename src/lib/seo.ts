@@ -41,6 +41,40 @@ export function jsonLdOutil(outil: Outil, fiche: Fiche, url: string): object {
   };
 }
 
+export function jsonLdConstructeur(nom: string, description: string, fiche: Fiche, url: string): object {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['SoftwareApplication', 'WebApplication'],
+        name: nom,
+        description,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        url,
+        inLanguage: 'fr',
+        author: { '@type': 'Person', name: 'Djihadi Ahamdy' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Outils', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: nom, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: fiche.faq.map((q) => ({
+          '@type': 'Question',
+          name: q.question,
+          acceptedAnswer: { '@type': 'Answer', text: q.reponse },
+        })),
+      },
+    ],
+  };
+}
+
 export function jsonLdAccueil(): object {
   return {
     '@context': 'https://schema.org',

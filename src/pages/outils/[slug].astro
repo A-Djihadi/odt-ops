@@ -99,7 +99,7 @@ const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o>
       {
         lies.length > 0 && (
           <p>
-            À découvrir :
+            Autres outils :
             {lies.map((l) => <a href={urlOutil(l.slug)}>{l.titre}</a>)}
           </p>
         )

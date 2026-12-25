@@ -48,7 +48,7 @@ function mesurer(noeud: Noeud): { largeur: number; hauteur: number } {
 
 export function disposer(g: Graphe): GrapheDispose {
   if (g.noeuds.length > MAX_NŒUDS) {
-    throw new Error('Trop de nœuds : le schéma est limité à 300 nœuds.');
+    throw new Error('Le schéma dépasse la limite de 300 nœuds. Réduis le nombre de nœuds.');
   }
   const graphe = new Graph({ multigraph: true });
   graphe.setGraph({

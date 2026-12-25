@@ -51,7 +51,7 @@ export function generer(p: Pipeline): Resultat {
           const remplacant = blocParId(gate.bloc)?.remplace;
           alertes.push({
             niveau: 'attention',
-            message: `${blocParId(gate.bloc)?.titre} n'est pas généré par GitHub Actions${remplacant ? ` ; utilise ${blocParId(remplacant)?.titre} à la place` : ''}.`,
+            message: `Le constructeur ne génère pas « ${blocParId(gate.bloc)?.titre} » pour GitHub Actions.${remplacant ? ` Essaie « ${blocParId(remplacant)?.titre} » à la place.` : ''}`,
           });
           continue;
         }
@@ -164,8 +164,8 @@ export function generer(p: Pipeline): Resultat {
     for (const pose of job.blocs) {
       const bloc = blocParId(pose.bloc);
       if (bloc?.technos && !bloc.technos.includes('github')) {
-        const remplacant = bloc.remplace ? ` ; utilise « ${blocParId(bloc.remplace)?.titre} » à la place` : '';
-        alertes.push({ niveau: 'attention', message: `« ${bloc.titre} » n'est pas pris en charge par GitHub Actions${remplacant}.` });
+        const remplacant = bloc.remplace ? ` Essaie « ${blocParId(bloc.remplace)?.titre} » à la place.` : '';
+        alertes.push({ niveau: 'attention', message: `Le constructeur ne génère pas « ${bloc.titre} » pour GitHub Actions.${remplacant}` });
       }
     }
   }

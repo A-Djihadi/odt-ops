@@ -12,7 +12,7 @@ const INTERDITS = ['\n', '\r', '${{', '"; rm -rf'];
 
 export function validerNom(valeur: string): string | null {
   for (const motif of INTERDITS) {
-    if (valeur.includes(motif)) return `la valeur « ${valeur} » contient un caractère ou un motif interdit.`;
+    if (valeur.includes(motif)) return 'Cette option contient du texte interdit. Vérifie les retours à la ligne et les expressions de commande.';
   }
   return null;
 }
@@ -62,7 +62,7 @@ function ajouter(p: Pipeline, blocId: string, ou: Position): Appliquer {
 
   // Bloc « step » : rejoint le job indiqué (ou le premier job de l'étape).
   const job = etapeM.jobs.find((j) => j.id === ou.job) ?? etapeM.jobs[0];
-  if (!job) return { ok: false, raison: `Aucun job dans l'étape ${etape.titre} pour accueillir ce bloc.` };
+  if (!job) return { ok: false, raison: `L’étape « ${etape.titre} » ne contient aucun job. Choisis une étape avec un job.` };
   const pose: BlocPose = { id: idDisponible(modele, bloc.id), bloc: bloc.id, options };
   const position = ou.apres ? job.blocs.findIndex((b) => b.id === ou.apres) + 1 : job.blocs.length;
   job.blocs.splice(position < 0 ? job.blocs.length : position, 0, pose);
@@ -92,7 +92,7 @@ function deplacer(p: Pipeline, id: string, ou: Position): Appliquer {
       if (index >= 0) {
         const [pose] = job.blocs.splice(index, 1);
         const jobCible = etapeCible.jobs.find((j) => j.id === ou.job) ?? etapeCible.jobs[0];
-        if (!jobCible) return { ok: false, raison: `Aucun job cible dans l'étape ${etapeCible.titre}.` };
+        if (!jobCible) return { ok: false, raison: `Choisis une autre étape : « ${etapeCible.titre} » ne contient aucun job.` };
         const position = ou.apres ? jobCible.blocs.findIndex((b) => b.id === ou.apres) + 1 : jobCible.blocs.length;
         jobCible.blocs.splice(position < 0 ? jobCible.blocs.length : position, 0, pose);
         return { ok: true, modele };
@@ -132,7 +132,7 @@ function retirer(p: Pipeline, id: string): Appliquer {
         for (const autre of modele.etapes.flatMap((e) => e.jobs)) {
           if (autre === job) continue;
           if (autre.blocs.some((b) => artefactConsomme(b) === produit)) {
-            return { ok: false, raison: `Le job « ${job.titre} » produit l'artefact « ${produit} », utilisé ailleurs ; retirez d'abord le bloc qui s'en sert.` };
+            return { ok: false, raison: `Le job « ${job.titre} » produit l’artefact « ${produit} ». Retire d’abord le bloc qui utilise cet artefact.` };
           }
         }
       }
@@ -149,7 +149,7 @@ function retirer(p: Pipeline, id: string): Appliquer {
         if (produit) {
           for (const autre of modele.etapes.flatMap((e) => e.jobs)) {
             if (autre.blocs.some((b) => b.id !== pose.id && artefactConsomme(b) === produit)) {
-              return { ok: false, raison: `Ce bloc produit l'artefact « ${produit} », utilisé ailleurs ; retirez d'abord le bloc qui s'en sert.` };
+              return { ok: false, raison: `Ce bloc produit l’artefact « ${produit} ». Retire d’abord le bloc qui utilise cet artefact.` };
             }
           }
         }

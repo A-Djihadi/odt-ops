@@ -81,13 +81,13 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     // Contrôles : les gates dans une invite repliable « Ajouter un security gate ».
     frag.append(el('small', {}, ['Contrôles']));
     const gates = el('details', { class: 'gate' });
-    gates.append(el('summary', { class: 'cta' }, ['Ajouter un security gate']));
+    gates.append(el('summary', { class: 'cta' }, ['Ajouter un contrôle de sécurité']));
     for (const b of CATALOGUE.filter((x) => x.genre === 'gate')) {
       const inutileIci = b.technos && !b.technos.includes(cible);
       const attributs: Record<string, string> = { type: 'button', 'data-action': 'ajouter', 'data-id': b.id };
       if (inutileIci) {
         attributs.disabled = '';
-        attributs.title = b.remplace ? `CodeQL exige GitHub Actions. Utilise ${nomRemplacant(b.remplace)} ici.` : 'Non pris en charge ici.';
+        attributs.title = b.remplace ? `Le constructeur propose CodeQL sur GitHub Actions. Pour GitLab CI, choisis ${nomRemplacant(b.remplace)}.` : 'Ce bloc n’est pas disponible pour cette plateforme.';
       }
       gates.append(el('button', attributs, [b.outil ?? b.titre]));
     }
@@ -141,7 +141,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     lecture.append(el('summary', {}, ['Lire les dépendances']));
     lecture.append(
       document.createTextNode(
-        'Les jobs d’une même étape tournent en parallèle. Chaque étape attend la réussite de tous les jobs de l’étape précédente, ce qui donne à la fois le schéma et le code.',
+        'Les jobs d’une même étape peuvent tourner en parallèle. L’étape suivante attend que tous ces jobs réussissent.',
       ),
     );
     frag.append(lecture);
@@ -176,7 +176,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     const barre = el('div', { class: 'ordre-actions' });
     const job = selection ? jobParId(selection) : undefined;
     if (!job) {
-      barre.append(el('p', {}, ['Sélectionne un job dans le schéma ou la composition pour le réordonner ou le retirer.']));
+      barre.append(el('p', {}, ['Choisis un job dans le schéma ou la liste. Tu pourras le déplacer ou le retirer.']));
       return barre;
     }
     barre.append(el('p', {}, [`Job : ${job.titre}`]));
@@ -206,7 +206,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     pre.append(codeEl);
     frag.append(pre);
     frag.append(
-      el('p', {}, [`À régler chez toi : les secrets (jetons, KUBECONFIG), le registre de l’image et l’environnement de déploiement. Versions relevées le ${VERSIONS.releve}.`]),
+      el('p', {}, [`Avant de lancer le pipeline, vérifie le registre de l’image et l’environnement de déploiement. Configure tes secrets (jetons, KUBECONFIG) sur ta plateforme CI. Versions au ${VERSIONS.releve}.`]),
     );
     code.replaceChildren(frag);
   }
@@ -242,7 +242,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       case 'deplacer':
         return 'Job déplacé.';
       case 'regler':
-        return 'Options enregistrées.';
+        return 'Options appliquées.';
     }
   }
 
@@ -284,7 +284,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     }
     const bloc = blocParId(pose.bloc);
     if (!bloc || bloc.champs.length === 0) {
-      optionsEl.replaceChildren(el('p', {}, ["Ce job n'a pas d'option."]));
+      optionsEl.replaceChildren(el('p', {}, ['Aucune option pour ce job.']));
       return;
     }
     const form = el('form', { 'data-options-form': '', 'data-id': id });

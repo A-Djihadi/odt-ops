@@ -30,7 +30,7 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
   if (taille > TAILLE_MAX) {
     self.postMessage({
       ok: false,
-      erreur: { message: 'Entrée trop grande : plus de 1 Mo. Colle un texte plus court.' },
+      erreur: { message: 'Ta saisie dépasse 1 Mo. Raccourcis le texte.' },
     });
     return;
   }

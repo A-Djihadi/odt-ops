@@ -33,35 +33,35 @@ function lireJson(s: string, partie: string): unknown {
   try {
     texte = base64urlDecode(s);
   } catch {
-    throw new Error(`base64 invalide dans ${partie}`);
+    throw new Error(`Encodage base64url incorrect dans ${partie}. Vérifie que tu as copié le jeton en entier.`);
   }
   try {
     return JSON.parse(texte);
   } catch {
-    throw new Error(`JSON invalide dans ${partie}`);
+    throw new Error(`Le texte décodé dans ${partie} n’est pas du JSON valide.`);
   }
 }
 
 export function analyserJwt(entree: string, maintenant: Date): ResultatJwt {
   const brut = entree.trim();
   if (brut === '') {
-    return { ok: false, erreur: 'Jeton : saisie vide. Colle un JWT à trois parties (en-tête, contenu, signature).' };
+    return { ok: false, erreur: 'Colle un JWT de test au format en-tête.contenu.signature.' };
   }
   const parties = brut.split('.');
   if (parties.length === 5) {
-    return { ok: false, erreur: 'JWE non pris en charge : ce jeton a cinq parties (chiffré). Cet outil décode les JWT signés, pas les JWE.' };
+    return { ok: false, erreur: 'Ces cinq parties ressemblent à un JWE. Le décodeur ne peut pas déchiffrer ce jeton.' };
   }
   if (parties.length !== 3) {
     return {
       ok: false,
-      erreur: `Format JWT invalide : ${parties.length} parties au lieu de trois (en-tête, contenu, signature).`,
+      erreur: `Le décodeur attend trois parties séparées par des points. Nombre de parties reçues : ${parties.length}.`,
     };
   }
 
   let enteteObj: unknown;
   let contenuObj: unknown;
   try {
-    enteteObj = lireJson(parties[0], "l'en-tête");
+    enteteObj = lireJson(parties[0], "l’en-tête");
   } catch (e) {
     return { ok: false, erreur: e instanceof Error ? e.message : String(e) };
   }
@@ -75,10 +75,10 @@ export function analyserJwt(entree: string, maintenant: Date): ResultatJwt {
   const contenu = contenuObj as Record<string, unknown>;
   const alertes: NonNullable<Extract<ResultatJwt, { ok: true }>['alertes']> = [];
 
-  alertes.push({ niveau: 'info', message: 'Signature non vérifiée : ce décodeur lit le contenu sans vérifier la signature.' });
+  alertes.push({ niveau: 'info', message: 'Signature non vérifiée. Le contenu a pu être modifié.' });
 
   if (entete.alg === 'none') {
-    alertes.push({ niveau: 'danger', message: 'alg: none — ce jeton n\u2019est pas signé. Ne lui accorde aucune confiance.' });
+    alertes.push({ niveau: 'danger', message: '« alg: none » indique que le jeton n’est pas signé. Ne l’utilise pas comme preuve d’identité.' });
   }
 
   if (typeof contenu.exp === 'number') {
@@ -90,7 +90,7 @@ export function analyserJwt(entree: string, maintenant: Date): ResultatJwt {
       alertes.push({ niveau: 'danger', message: `Jeton expiré depuis le ${date}.` });
     }
   } else {
-    alertes.push({ niveau: 'attention', message: 'Pas de champ exp : la date d\u2019expiration n\u2019est pas indiquée.' });
+    alertes.push({ niveau: 'attention', message: 'Expiration inconnue : le champ « exp » manque ou n’est pas un nombre.' });
   }
 
   return {

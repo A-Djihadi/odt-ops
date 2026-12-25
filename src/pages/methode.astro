@@ -5,37 +5,41 @@ import { SITE_URL } from '../config.ts';
 
 <Base
   title="Méthode · ODT Ops"
-  description="Comment les résultats, les alertes et les chiffres d'ODT Ops sont produits, datés et sourcés."
+  description="Comment ODT Ops interprète un cron, construit un pipeline et vérifie que tes saisies restent dans ton navigateur."
   canonical={`${SITE_URL}/methode/`}
 >
   <article>
     <h1>Méthode</h1>
 
-    <p class="lead">Chaque outil donne un résultat, l'explique en français et signale le piège. Voici comment.</p>
+    <p class="lead">« 30 8 1 * 1 » lance une tâche tous les lundis et tous les premiers du mois. Pas seulement les mois qui commencent un lundi.</p>
 
-    <h2>Expliquer, pas seulement répondre</h2>
+    <h2>Comment lire les deux champs de jour</h2>
     <p>
-      Le résultat s'accompagne de son sens : une expression cron est traduite en français, un masque
-      réseau est décomposé champ par champ. Les pièges connus sont signalés (le « 1er du mois et
-      lundi » d'un cron, par exemple).
+      Le premier « 1 » désigne le premier jour du mois. Le second désigne le lundi. Cron
+      expliqué affiche le détail des cinq champs et les prochaines dates dans le fuseau que tu
+      choisis.
     </p>
 
-    <h2>Dater et sourcer</h2>
+    <h2>Comment sourcer un résultat</h2>
     <p>
-      Chaque chiffre, version ou exemple porte sa source et sa date de consultation. Quand deux
-      sources se contredisent, le désaccord est affiché plutôt que tranché en silence.
+      Sous les questions, tu trouveras les références et leur date de consultation. Pour le
+      calculateur CIDR, la RFC 3021 explique pourquoi les deux adresses d’un /31 sont
+      utilisables sur une liaison point à point. En cas de désaccord entre sources, la fiche le
+      précise.
     </p>
 
-    <h2>Construire en voyant</h2>
+    <h2>Du schéma au YAML</h2>
     <p>
-      Le constructeur de pipeline écrit du code à partir d'un modèle : le code et le schéma restent
-      synchronisés. Le code produit est contrôlé dans sa forme, pas exécuté ici.
+      Quand tu déplaces un job, le constructeur met à jour le schéma et le YAML à partir du
+      même modèle. Les contrôles de syntaxe portent sur les exemples de référence. Le site ne
+      lance pas ton pipeline.
     </p>
 
-    <h2>Prouver la confidentialité</h2>
+    <h2>Comment vérifier que tes saisies restent locales</h2>
     <p>
-      La politique de sécurité du navigateur interdit toute connexion vers un autre site, et un test
-      automatique le vérifie à chaque changement. Rien de ce que tu colles ne sort de ton navigateur.
+      La politique de sécurité du site bloque les connexions des scripts à d’autres domaines.
+      À chaque changement, un test entre un texte repère dans l’outil cron et vérifie qu’il
+      n’apparaît dans aucune URL demandée.
     </p>
   </article>
 </Base>

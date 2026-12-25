@@ -112,7 +112,7 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
       ];
     case 'graphe':
       // Rendu dans la page par la brique graphe (tickets 5 et suivants).
-      return [h('div', { class: 'notice', 'data-graphe': s.titre }, ['Schéma : voir la brique graphe.'])];
+      return [h('div', { class: 'notice', 'data-graphe': s.titre }, ['Le schéma ne s’affiche pas ici.'])];
   }
 }
 
@@ -120,7 +120,7 @@ export function resultatVersNœuds(r: Resultat): Nœud[] {
   if (!r.ok) {
     return [
       h('div', { class: 'notice danger', role: 'alert' }, [
-        h('strong', {}, ['Danger']),
+        h('strong', {}, ['Erreur']),
         r.erreur.message,
       ]),
     ];
