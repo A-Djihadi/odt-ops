@@ -76,7 +76,10 @@ input::placeholder { color: var(--muted); }
 .art circle:nth-of-type(even) { fill: currentColor; }
 
 .row { border-top: var(--hair) solid var(--line); min-height: var(--row); }
-.row code { width: var(--space-40); flex: none; }
+/* La valeur tient dans une colonne qui s'élargit avec son contenu (largeur
+   minimale = ancienne largeur fixe) ; une valeur longue passe à la ligne
+   plutôt que de recouvrir le libellé voisin. */
+.row code { min-width: var(--space-40); overflow-wrap: anywhere; }
 .directory h2 small { margin-left: var(--space-8); }
 
 .fields { display: grid; grid-template-columns: var(--field-grid); gap: var(--space-16); }
@@ -137,7 +140,7 @@ mark { text-decoration: underline; }
   .art { position: absolute; width: var(--mobile-art); bottom: var(--space-20); right: var(--space-12); }
   .directory section { margin-top: var(--space-20); }
   .row { gap: var(--space-8); font-size: var(--text-sm); min-height: var(--row-small); }
-  .row code { width: var(--space-32); }
+  .row code { min-width: var(--space-32); }
   .row samp { font-size: var(--text-xs); }
   .fields label + label { margin-top: var(--space-12); }
   .result { margin-top: var(--space-16); padding: var(--space-16); }

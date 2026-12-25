@@ -28,8 +28,8 @@ export const outil: Outil = {
         {
           type: 'tableau',
           titre: 'Les cinq champs',
-          colonnes: ['Champ', 'Valeur', 'Explication'],
-          lignes: analyse.champs.map((c) => [c.nom, c.valeur, c.explication]),
+          colonnes: ['Valeur', 'Champ', 'Explication'],
+          lignes: analyse.champs.map((c) => [c.valeur, c.nom, c.explication]),
         },
         {
           type: 'tableau',
