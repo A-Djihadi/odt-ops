@@ -197,7 +197,7 @@ function rendreJourSemaine(valeurs: number[]): string {
   if (valeurs.length === 7) return 'chaque jour';
   if (valeurs.length === 1) return `le ${noms[0]}`;
   if (consecutive(valeurs)) return `du ${noms[0]} au ${noms[noms.length - 1]}`;
-  return `le ${listeFrancaise(noms)}`;
+  return listeFrancaise(noms.map((n) => `le ${n}`));
 }
 
 function ordinal(n: number): string {
@@ -214,7 +214,7 @@ function explicationChamp(nom: NomChamp, champ: ChampAnalyse): string {
   const v = champ.noms.map(Number);
   if (!champ.restreint) return 'Toutes les valeurs';
   if (nom === 'semaine') return rendreJourSemaine(v);
-  if (nom === 'mois') return v.map((m) => MOIS_FR[m - 1]).join(', ');
+  if (nom === 'mois') return listeFrancaise(v.map((m) => MOIS_FR[m - 1]));
   if (nom === 'jour') return rendreJourMois(v);
   return v.join(', ');
 }
@@ -233,6 +233,12 @@ function fmtHeureMinute(h: number, m: number): string {
   return `${h}${NBSP}h${NBSP}${String(m).padStart(2, '0')}`;
 }
 
+// Heure avec minute, mais « 8 h » tout court quand la minute est 0 (l'heure
+// pile n'a pas besoin de « 00 »).
+function fmtHeureMinuteSi(h: number, m: number): string {
+  return m === 0 ? fmtHeure(h) : fmtHeureMinute(h, m);
+}
+
 function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
   const mn = minutes.noms.map(Number);
   const hh = heures.noms.map(Number);
@@ -240,7 +246,9 @@ function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
   const hTous = !heures.restreint;
   const pas = minutes.pas;
   // « toutes les N minutes » : champ minute = */N (part de 0, couvre 0..59).
-  const pasComplet = pas !== null && mn[0] === 0 && mn.length === Math.ceil(60 / pas);
+  // N doit diviser 60, sinon la dernière exécution (ex. 56 pour */7) est suivie
+  // d'un trou avant le retour à 0 : on énumère alors les minutes plus bas.
+  const pasComplet = pas !== null && mn[0] === 0 && 60 % pas === 0 && mn.length === 60 / pas;
 
   if (mTous && hTous) return 'chaque minute';
 
@@ -262,6 +270,20 @@ function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
     return `chaque minute à ${listeFrancaise(hh.map(fmtHeure))}`;
   }
 
+  // Heures régulières (« toutes les N heures ») : champ heure = */N. N doit
+  // diviser 24, sinon (ex. */5) la dernière exécution (20 h) précède 0 h et on
+  // énumère les heures plus bas au lieu de prétendre un pas régulier.
+  const pasHeures = heures.pas;
+  const heuresRegulieres = pasHeures !== null && hh[0] === 0 && 24 % pasHeures === 0 && hh.length === 24 / pasHeures;
+  if (heuresRegulieres) {
+    if (mn.length === 1) {
+      const m = mn[0];
+      if (m === 0) return `toutes les ${pasHeures} heures`;
+      return `toutes les ${pasHeures} heures, à la minute ${m}`;
+    }
+    return `toutes les ${pasHeures} heures, aux minutes ${listeFrancaise(mn.map(String))}`;
+  }
+
   // Une seule minute.
   if (mn.length === 1) {
     const m = mn[0];
@@ -273,8 +295,11 @@ function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
     }
     if (hTous) return `à la minute ${m} de chaque heure`;
     if (hh.length === 1) return `à ${fmtHeureMinute(hh[0], m)}`;
-    if (consecutive(hh)) return `à la minute ${m} de chaque heure, de ${fmtHeure(hh[0])} à ${fmtHeure(hh[hh.length - 1])}`;
-    return `à la minute ${m} de chaque heure, à ${listeFrancaise(hh.map(fmtHeure))}`;
+    if (consecutive(hh)) return `chaque heure, de ${fmtHeureMinute(hh[0], m)} à ${fmtHeureMinute(hh[hh.length - 1], m)}`;
+    // Jusqu'à quatre horaires : on donne chaque heure précise ; au-delà, on
+    // regroupe par minute pour rester lisible.
+    if (hh.length <= 4) return `à ${listeFrancaise(hh.map((h) => fmtHeureMinute(h, m)))}`;
+    return `à la minute ${m}, à ${listeFrancaise(hh.map(fmtHeure))}`;
   }
 
   // Plusieurs minutes.
@@ -284,7 +309,7 @@ function phraseHeure(minutes: ChampAnalyse, heures: ChampAnalyse): string {
     if (consecutive(mn)) return `de ${fmtHeureMinute(hh[0], mn[0])} à ${fmtHeureMinute(hh[0], mn[mn.length - 1])}`;
     return `à ${listeFrancaise(mn.map((m) => fmtHeureMinute(hh[0], m)))}`;
   }
-  if (consecutive(hh)) return `${minutesTexte} de chaque heure, de ${fmtHeure(hh[0])} à ${fmtHeure(hh[hh.length - 1])}`;
+  if (consecutive(hh)) return `${minutesTexte} de chaque heure, de ${fmtHeureMinuteSi(hh[0], mn[0])} à ${fmtHeureMinuteSi(hh[hh.length - 1], mn[mn.length - 1])}`;
   return `${minutesTexte} de chaque heure, à ${listeFrancaise(hh.map(fmtHeure))}`;
 }
 

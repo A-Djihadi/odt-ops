@@ -85,18 +85,23 @@ const hm = (h: number, m: number) => `${h}${NBSP}h${NBSP}${String(m).padStart(2,
 describe('phrase de lecture', () => {
   it('décrit chaque expression avec la phrase exacte attendue', () => {
     const table: [string, string][] = [
-      ['15 8-18 * * *', `Chaque jour à la minute 15 de chaque heure, de 8${NBSP}h à 18${NBSP}h.`],
+      ['15 8-18 * * *', `Chaque jour, chaque heure, de ${hm(8, 15)} à ${hm(18, 15)}.`],
       ['0 8-18 * * *', `Chaque jour, chaque heure, de 8${NBSP}h à 18${NBSP}h.`],
-      ['5 */2 * * *', `Chaque jour à la minute 5 de chaque heure, à 0${NBSP}h, 2${NBSP}h, 4${NBSP}h, 6${NBSP}h, 8${NBSP}h, 10${NBSP}h, 12${NBSP}h, 14${NBSP}h, 16${NBSP}h, 18${NBSP}h, 20${NBSP}h et 22${NBSP}h.`],
-      ['0,10,20,30,40,50 8-18 1,15 * 1-5', `Du lundi au vendredi et les 1er et 15 du mois aux minutes 0, 10, 20, 30, 40 et 50 de chaque heure, de 8${NBSP}h à 18${NBSP}h.`],
+      ['5 */2 * * *', 'Chaque jour, toutes les 2 heures, à la minute 5.'],
+      ['0,10,20,30,40,50 8-18 1,15 * 1-5', `Du lundi au vendredi et les 1er et 15 du mois aux minutes 0, 10, 20, 30, 40 et 50 de chaque heure, de 8${NBSP}h à ${hm(18, 50)}.`],
       ['*/10 8-18 * * *', `Chaque jour, toutes les 10 minutes, de 8${NBSP}h à ${hm(18, 50)}.`],
       ['0,30 9 * * *', `Chaque jour à ${hm(9, 0)} et ${hm(9, 30)}.`],
       ['0 9,17 * * *', `Chaque jour à 9${NBSP}h et 17${NBSP}h.`],
-      ['7,22 */3 * * *', `Chaque jour aux minutes 7 et 22 de chaque heure, à 0${NBSP}h, 3${NBSP}h, 6${NBSP}h, 9${NBSP}h, 12${NBSP}h, 15${NBSP}h, 18${NBSP}h et 21${NBSP}h.`],
+      ['7,22 */3 * * *', 'Chaque jour, toutes les 3 heures, aux minutes 7 et 22.'],
       ['59 23 * * *', `Chaque jour à ${hm(23, 59)}.`],
       ['0 0 1 1 *', 'Le 1er du mois à minuit en janvier.'],
       ['* 8 * * *', `Chaque jour, chaque minute à 8${NBSP}h.`],
-      ['*/7 * * * *', 'Chaque jour, toutes les 7 minutes.'],
+      ['*/7 * * * *', 'Chaque jour aux minutes 0, 7, 14, 21, 28, 35, 42, 49 et 56 de chaque heure.'],
+      ['15 9,17 * * *', `Chaque jour à ${hm(9, 15)} et ${hm(17, 15)}.`],
+      ['0,10,20,30,40,50 8-18 * * *', `Chaque jour aux minutes 0, 10, 20, 30, 40 et 50 de chaque heure, de 8${NBSP}h à ${hm(18, 50)}.`],
+      ['0 */5 * * *', `Chaque jour à 0${NBSP}h, 5${NBSP}h, 10${NBSP}h, 15${NBSP}h et 20${NBSP}h.`],
+      ['0 */2 * * *', 'Chaque jour, toutes les 2 heures.'],
+      ['15 3 * 1,6 1,3', `Le lundi et le mercredi à ${hm(3, 15)} en janvier et juin.`],
       ['10-20 8 * * *', `Chaque jour, de ${hm(8, 10)} à ${hm(8, 20)}.`],
       ['0 * * * *', 'Chaque jour, chaque heure.'],
       ['30 8 * * 1-5', `Du lundi au vendredi à ${hm(8, 30)}.`],
@@ -138,5 +143,22 @@ describe('phrase de lecture', () => {
       }
     }
     expect(phrases.size).toBe(minutes.length * heures.length);
+  });
+
+  it('des jour, mois et jour de semaine différents ne donnent jamais la même phrase', () => {
+    const jours = ['*', '1', '15', '1,15', '10-12'];
+    const mois = ['*', '1', '6', '1,6', '3-5'];
+    const semaines = ['*', '1', '1,3', '1-5', '0,6'];
+    const phrases = new Set<string>();
+    for (const j of jours) {
+      for (const mo of mois) {
+        for (const s of semaines) {
+          const p = phrase(`15 3 ${j} ${mo} ${s}`, 'UTC');
+          expect(phrases.has(p), `15 3 ${j} ${mo} ${s} → phrase déjà vue : « ${p} »`).toBe(false);
+          phrases.add(p);
+        }
+      }
+    }
+    expect(phrases.size).toBe(jours.length * mois.length * semaines.length);
   });
 });
