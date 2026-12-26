@@ -10,6 +10,7 @@ import { appliquer, graphe } from './appliquer.ts';
 import { generer as genererGithub } from './cibles/github.ts';
 import { generer as genererGitlab } from './cibles/gitlab.ts';
 import { generer as genererAzure } from './cibles/azure.ts';
+import { generer as genererJenkins, genererSharedLibrary } from './cibles/jenkins.ts';
 
 export interface Constructeur {
   cibles: { id: string; titre: string; fichier: string }[];
@@ -24,12 +25,16 @@ const CIBLES = [
   { id: 'github', titre: 'GitHub Actions', fichier: '.github/workflows/ci.yml' },
   { id: 'gitlab', titre: 'GitLab CI', fichier: '.gitlab-ci.yml' },
   { id: 'azure', titre: 'Azure Pipelines', fichier: 'azure-pipelines.yml' },
+  { id: 'jenkins', titre: 'Jenkins', fichier: 'Jenkinsfile' },
+  { id: 'jenkins-shared-library', titre: 'Jenkins shared library', fichier: 'vars/my-shared-library.groovy' },
 ];
 
 export function generer(m: Pipeline, cible: string): Resultat {
   if (cible === 'github') return genererGithub(m);
   if (cible === 'gitlab') return genererGitlab(m);
   if (cible === 'azure') return genererAzure(m);
+  if (cible === 'jenkins') return genererJenkins(m);
+  if (cible === 'jenkins-shared-library') return genererSharedLibrary(m, 'my-shared-library', 'main');
   return { ok: false, erreur: { message: `Cible inconnue : ${cible}.` } };
 }
 

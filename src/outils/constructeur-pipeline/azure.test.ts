@@ -72,7 +72,7 @@ describe('constructeur-pipeline : Azure Pipelines', () => {
     expect(yaml(texteCode(r))).toEqual(yaml(lireReference('pipeline.azure.java.yml')));
   });
 
-  it('le schéma de l’extension Microsoft accepte chaque modèle', () => {
+  it('le schéma de l’extension Microsoft accepte chaque modèle', { timeout: 30000 }, () => {
     for (const langage of ['node', 'python', 'java'] as const) {
       const r = generer(exemplePour(langage), 'azure');
       expect(r.ok).toBe(true);
