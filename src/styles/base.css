@@ -28,7 +28,14 @@ a, button, summary, input, select { min-height: var(--hit); min-width: var(--hit
 
 nav { gap: var(--space-24); }
 nav a, .tabs a { justify-content: center; color: var(--muted); font-weight: var(--weight-bold); }
-[aria-current], a:hover, summary:hover, button:enabled:hover { color: var(--accent); text-decoration: underline; text-underline-offset: var(--space-4); }
+[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: var(--space-4); }
+
+/* Les effets de survol ne concernent que les appareils dotés d'un pointeur :
+   sur un écran tactile, une question dépliante touchée ne reste ni verte ni
+   soulignée. Le focus clavier (:focus-visible) reste lui toujours visible. */
+@media (hover: hover) {
+  a:hover, summary:hover, button:enabled:hover { color: var(--accent); text-decoration: underline; text-underline-offset: var(--space-4); }
+}
 
 :focus-visible { outline: var(--ring) solid var(--focus); outline-offset: var(--stroke); }
 
@@ -38,7 +45,9 @@ button, .cta { font-weight: var(--weight-bold); justify-content: center; }
 button:disabled { background: var(--bg); color: var(--muted); border: var(--hair) dashed var(--muted); cursor: not-allowed; }
 summary { padding: var(--space-8) 0; font-weight: var(--weight-bold); }
 .cta { display: inline-flex; align-items: center; background: var(--accent); color: var(--on-accent); border: none; }
-.cta:hover, .feature:hover .cta { background: var(--hover); color: var(--on-accent); }
+@media (hover: hover) {
+  .cta:hover, .feature:hover .cta { background: var(--hover); color: var(--on-accent); }
+}
 
 samp, code, pre { font: var(--text-sm) / var(--leading-code) var(--mono); font-variant-ligatures: none; }
 small, samp, p, footer { color: var(--muted); }
@@ -68,7 +77,9 @@ input::placeholder { color: var(--muted); }
 .index { margin-top: var(--space-12); }
 .index a { justify-content: space-between; border-top: var(--hair) solid var(--line); min-height: var(--field); font-weight: var(--weight-bold); }
 .feature { padding: var(--space-24) var(--space-32); position: relative; background: var(--panel); border: var(--hair) solid var(--line); border-radius: var(--radius); justify-content: space-between; color: var(--text); }
-.feature:hover { text-decoration: none; }
+@media (hover: hover) {
+  .feature:hover { text-decoration: none; }
+}
 .feature p { max-width: var(--caption); }
 .feature h2 { font-size: var(--text-2xl); }
 .art { color: var(--muted); width: var(--art); flex: none; }
