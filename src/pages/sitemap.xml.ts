@@ -1,7 +1,7 @@
 import { SITE_URL } from '../config.ts';
 import { outils, urlOutil } from '../outils/index.ts';
 
-const PAGES_FIXES = ['/github-actions/', '/gitlab-ci/'];
+const PAGES_FIXES = ['/github-actions/', '/gitlab-ci/', '/azure-pipelines/'];
 
 export function GET() {
   const urls = [`${SITE_URL}/`, ...outils.map((o) => `${SITE_URL}${urlOutil(o.slug)}`), ...PAGES_FIXES.map((p) => `${SITE_URL}${p}`)];

@@ -87,7 +87,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       const attributs: Record<string, string> = { type: 'button', 'data-action': 'ajouter', 'data-id': b.id };
       if (inutileIci) {
         attributs.disabled = '';
-        attributs.title = b.remplace ? `Le constructeur propose CodeQL sur GitHub Actions. Pour GitLab CI, choisis ${nomRemplacant(b.remplace)}.` : 'Ce bloc n’est pas disponible pour cette plateforme.';
+        attributs.title = b.remplace ? `CodeQL exige GitHub Actions. Choisis ${nomRemplacant(b.remplace)} pour cette plateforme.` : 'Ce bloc n’est pas disponible pour cette plateforme.';
       }
       gates.append(el('button', attributs, [b.outil ?? b.titre]));
     }
@@ -399,6 +399,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     select.addEventListener('change', () => {
       if (select.value === 'github') window.location.href = '/github-actions/';
       else if (select.value === 'gitlab') window.location.href = '/gitlab-ci/';
+      else if (select.value === 'azure') window.location.href = '/azure-pipelines/';
     });
   }
 

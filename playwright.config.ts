@@ -15,7 +15,9 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // Le test de non-chevauchement des cellules (tests/tableau.spec.ts) tourne
-    // aussi sous WebKit, moteur des iPhone, où le défaut a été constaté.
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /tableau\.spec\.ts|faq\.spec\.ts/ },
+    // aussi sous WebKit, moteur des iPhone, où le défaut a été constaté. Les
+    // constructeurs (dont Azure Pipelines) tournent aussi sous WebKit pour
+    // vérifier le changement de cible et les captures à 390 et 1440 px.
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /tableau\.spec\.ts|faq\.spec\.ts|constructeur\.spec\.ts/ },
   ],
 });

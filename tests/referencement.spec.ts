@@ -41,7 +41,7 @@ test('titre suffixé, description, canonical et JSON-LD valides sur chaque URL d
 });
 
 test('les constructeurs portent les mêmes types JSON-LD que les outils', async ({ page }) => {
-  for (const url of ['/github-actions/', '/gitlab-ci/']) {
+  for (const url of ['/github-actions/', '/gitlab-ci/', '/azure-pipelines/']) {
     await page.goto(url);
     const graphes = await jsonLd(page);
     expect(graphes.length).toBeGreaterThan(0);
