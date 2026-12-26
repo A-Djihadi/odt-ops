@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+// WebKit n'autorise pas `clipboard-write` : on ne demande le presse-papiers que
+// sur Chromium. La copie reste testée sur les deux moteurs (le bouton bascule
+// sur « Copié » quand l'écriture aboutit).
+test.beforeEach(async ({ context, browserName }) => {
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+});
+
 test.describe('constructeur de pipeline', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
   test('la page GitHub Actions sert le titre et la FAQ sans JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -109,7 +117,6 @@ test.describe('constructeur de pipeline', () => {
 });
 
 test.describe('constructeur de pipeline : Azure Pipelines', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
   test('la page Azure Pipelines sert le titre et la FAQ sans JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
