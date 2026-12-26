@@ -197,6 +197,37 @@ test.describe('constructeur de pipeline : Azure Pipelines', () => {
   });
 });
 
+test.describe('constructeur de pipeline : Jenkins', () => {
+  test('la page Jenkins sert le titre et le Jenkinsfile', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('h1')).toHaveText('Constructeur de pipeline');
+    await expect(page.locator('[data-code] code')).toContainText('pipeline {');
+    await expect(page.locator('[data-code] code')).toContainText("stage('Vérifier')");
+  });
+
+  test('la matrice donne une branche parallel par version, jamais matrix', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('[data-code] code')).toContainText("stage('Tests (24)')");
+    await expect(page.locator('[data-code] code')).toContainText("stage('Tests (26)')");
+    await expect(page.locator('[data-code] code')).not.toContainText('matrix');
+  });
+
+  test('les plugins Jenkins requis sont listés sous le code', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('[data-code]')).toContainText('Plugins Jenkins requis');
+    await expect(page.locator('[data-code]')).toContainText('docker-workflow');
+  });
+
+  test('la shared library porte deux fichiers, basculables par onglets', async ({ page }) => {
+    await page.goto('/jenkins-shared-library/');
+    const onglets = page.locator('[data-code] [data-fichiers] button');
+    await expect(onglets).toHaveCount(2);
+    await expect(page.locator('[data-code] code')).toContainText('def call(Map params = [:]) {');
+    await onglets.nth(1).click();
+    await expect(page.locator('[data-code] code')).toContainText("@Library('my-shared-library@main') _");
+  });
+});
+
 test.describe('QA design — 5 bloquants', () => {
   test('bloquant 1 : les lignes de code s’empilent sans débordement horizontal (1440 et 390)', async ({ page }) => {
     for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {

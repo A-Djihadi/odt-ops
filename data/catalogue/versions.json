@@ -26,6 +26,14 @@
     "tests": "npm test",
     "build": "npm run build"
   },
+  "plugins": {
+    "workflow-aggregator": "608.v67378e9d3db_1",
+    "docker-workflow": "711.v9a_769b_0e1007",
+    "jobcacher": "847.v4db_09c58b_7b_3",
+    "kubernetes-cli": "1.375.v8001982544ba",
+    "credentials-binding": "728.v902a_273b_8947",
+    "git": "5.11.1"
+  },
   "langages": {
     "node": {
       "tache": "UseNode@1",
