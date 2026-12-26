@@ -26,6 +26,8 @@ export function GET() {
   lignes.push(`- [GitHub Actions : constructeur de pipeline](${SITE_URL}/github-actions/): ${definition}`);
   lignes.push(`- [GitLab CI : constructeur de pipeline](${SITE_URL}/gitlab-ci/): ${definition}`);
   lignes.push(`- [Azure Pipelines : constructeur de pipeline](${SITE_URL}/azure-pipelines/): ${definition}`);
+  lignes.push(`- [Jenkins : constructeur de pipeline](${SITE_URL}/jenkins/): ${definition}`);
+  lignes.push(`- [Jenkins shared library : constructeur de pipeline](${SITE_URL}/jenkins-shared-library/): ${definition}`);
   return new Response(`${lignes.join('\n')}\n`, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });

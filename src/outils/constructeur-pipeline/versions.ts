@@ -25,6 +25,7 @@ export interface VersionsCatalogue {
   actions: Record<string, { version: string; sha: string }>;
   conteneurs: Record<string, string>;
   commandes: Record<string, string>;
+  plugins: Record<string, string>;
   langages: Record<string, LangageProfil>;
 }
 

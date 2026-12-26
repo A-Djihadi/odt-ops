@@ -49,6 +49,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
   let modele: Pipeline = JSON.parse(JSON.stringify(constructeur.exemple)) as Pipeline;
   let annule: Pipeline | null = null;
   let selection: string | null = null;
+  let fichierActif = 0;
 
   const palette = racine.querySelector<HTMLElement>('[data-palette]');
   const compositionEl = racine.querySelector<HTMLElement>('[data-composition]');
@@ -189,26 +190,53 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
 
   function renduCode(): void {
     const r = generer(modele, cible);
-    const texte = r.ok ? (r.sorties.find((s) => s.type === 'code') as { texte: string } | undefined)?.texte ?? '' : '';
-    const cibleDef = constructeur.cibles.find((c) => c.id === cible);
+    const sortiesCode = r.ok ? (r.sorties.filter((s) => s.type === 'code') as { titre: string; texte: string; fichier?: string }[]) : [];
+    const actif = Math.min(fichierActif, sortiesCode.length - 1);
+    fichierActif = actif;
+    const courant = sortiesCode[actif];
     const frag = document.createDocumentFragment();
+
+    // Deux fichiers (shared library) : un onglet par fichier, même motif que .tabs.
+    if (sortiesCode.length > 1) {
+      const onglets = el('div', { class: 'tabs', 'data-fichiers': '' });
+      sortiesCode.forEach((s, i) => {
+        onglets.append(el('button', { type: 'button', 'data-action': 'choisir-fichier', 'data-fichier': String(i), 'aria-current': i === actif ? 'page' : '' }, [s.fichier ?? s.titre]));
+      });
+      frag.append(onglets);
+    }
+
     const barre = el('div', { class: 'bar' });
-    barre.append(el('strong', {}, [cibleDef?.fichier ?? '']));
+    barre.append(el('strong', {}, [courant?.fichier ?? '']));
     const copier = el('button', { type: 'button', 'data-action': 'copier' });
     copier.append(el('span', { 'aria-live': 'polite' }, ['Copier']));
     barre.append(copier);
-    const lien = el('a', { download: cibleDef?.fichier ?? 'ci.yml', 'data-action': 'telecharger', href: '#' }, ['Télécharger']);
+    const lien = el('a', { download: courant?.fichier ?? 'ci.yml', 'data-action': 'telecharger', href: '#' }, ['Télécharger']);
     barre.append(lien);
     frag.append(barre);
+
     const pre = el('pre', { tabindex: '0', 'aria-label': 'Code généré' });
     const codeEl = el('code', {});
-    for (const ligne of texte.split('\n')) codeEl.append(elLigne(ligne));
+    for (const ligne of (courant?.texte ?? '').split('\n')) codeEl.append(elLigne(ligne));
     pre.append(codeEl);
     frag.append(pre);
+
+    // Plugins Jenkins nécessaires, listés sous le code (ticket 11).
+    if (cible === 'jenkins' || cible === 'jenkins-shared-library') {
+      const plugins = Object.entries(VERSIONS.plugins).map(([nom, version]) => `${nom} ${version}`);
+      frag.append(el('p', {}, [`Plugins Jenkins requis : ${plugins.join(', ')}.`]));
+    }
+
     frag.append(
       el('p', {}, [`Avant de lancer le pipeline, vérifie le registre de l’image et l’environnement de déploiement. Configure tes secrets (jetons, KUBECONFIG) sur ta plateforme CI. Versions au ${VERSIONS.releve}.`]),
     );
     code.replaceChildren(frag);
+  }
+
+  // Texte du fichier de code actif (le panneau peut porter plusieurs fichiers).
+  function texteFichierActif(): string {
+    const r = generer(modele, cible);
+    const sortiesCode = r.ok ? (r.sorties.filter((s) => s.type === 'code') as { texte: string }[]) : [];
+    return sortiesCode[Math.min(fichierActif, sortiesCode.length - 1)]?.texte ?? '';
   }
 
   function rendre(): void {
@@ -352,9 +380,12 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
         }
         montrerOptions('');
         break;
+      case 'choisir-fichier':
+        fichierActif = Number(bouton.dataset.fichier ?? 0);
+        renduCode();
+        break;
       case 'copier': {
-        const r = generer(modele, cible);
-        const texte = r.ok ? (r.sorties.find((s) => s.type === 'code') as { texte: string } | undefined)?.texte ?? '' : '';
+        const texte = texteFichierActif();
         const span = bouton.querySelector('span');
         void navigator.clipboard.writeText(texte).then(() => {
           if (span) {
@@ -367,8 +398,7 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
         break;
       }
       case 'telecharger': {
-        const r = generer(modele, cible);
-        const texte = r.ok ? (r.sorties.find((s) => s.type === 'code') as { texte: string } | undefined)?.texte ?? '' : '';
+        const texte = texteFichierActif();
         const a = bouton as HTMLAnchorElement;
         a.href = URL.createObjectURL(new Blob([texte], { type: 'text/yaml' }));
         break;
@@ -400,6 +430,8 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
       if (select.value === 'github') window.location.href = '/github-actions/';
       else if (select.value === 'gitlab') window.location.href = '/gitlab-ci/';
       else if (select.value === 'azure') window.location.href = '/azure-pipelines/';
+      else if (select.value === 'jenkins') window.location.href = '/jenkins/';
+      else if (select.value === 'jenkins-shared-library') window.location.href = '/jenkins-shared-library/';
     });
   }
 

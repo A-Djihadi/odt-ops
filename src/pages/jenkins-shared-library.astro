@@ -1,0 +1,84 @@
+---
+// Page du constructeur Jenkins shared library (ticket 11). Le panneau de code
+// porte deux fichiers : vars/<nom>.groovy et le Jenkinsfile d'appel.
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../config.ts';
+import { constructeur, generer } from '../outils/constructeur-pipeline/constructeur.ts';
+import { parserFiche } from '../lib/fiche.ts';
+import { jsonLdConstructeur } from '../lib/seo.ts';
+import Faq from '../ui/Faq.astro';
+
+const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+
+const cible = 'jenkins-shared-library';
+const def = constructeur.cibles.find((c) => c.id === cible)!;
+const fiche = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] ?? '');
+const resultat = generer(constructeur.exemple, cible);
+const code = resultat.ok ? (resultat.sorties.find((s) => s.type === 'code') as { texte: string; fichier?: string } | undefined) : undefined;
+const url = `${SITE_URL}/jenkins-shared-library/`;
+const titre = `${def.titre} : constructeur de pipeline · ODT Ops`;
+const nom = `${def.titre} : constructeur de pipeline`;
+const description =
+  'Prépare une Jenkins shared library pour Node.js. Deux fichiers se téléchargent : le pipeline dans vars/ et le Jenkinsfile d’appel.';
+const jsonLd = jsonLdConstructeur(nom, description, fiche, url);
+---
+
+<Base title={titre} description={description} canonical={url} jsonLd={jsonLd}>
+  <div class="constructeur" data-constructeur data-cible={cible}>
+    <div class="top">
+      <div>
+        <small>Automatisation / Node.js</small>
+        <h1>Constructeur de pipeline</h1>
+      </div>
+      <select aria-label="Cible">
+        <option value="github">GitHub Actions</option>
+        <option value="gitlab">GitLab CI</option>
+        <option value="azure">Azure Pipelines</option>
+        <option value="jenkins">Jenkins</option>
+        <option value="jenkins-shared-library" selected>Jenkins shared library</option>
+      </select>
+    </div>
+    <p class="lead">Assemble les jobs sans les exécuter. Ne colle aucun secret.</p>
+
+    <div class="tabs">
+      <a href="#palette">Blocs</a>
+      <a href="#ordre">Ordre</a>
+      <a href="#schema">Schéma</a>
+      <a href="#code">Code</a>
+    </div>
+
+    <div class="bench">
+      <section id="palette" data-palette></section>
+      <section id="ordre" data-composition></section>
+      <section id="schema" data-schema></section>
+      <section id="code" class="code" data-code></section>
+    </div>
+
+    <div data-options class="options"></div>
+    <p data-annonce class="visually-hidden" role="status"></p>
+
+    <article>
+      <h2>Comprendre le pipeline</h2>
+      <p>{fiche.definition}</p>
+      <Faq faq={fiche.faq} />
+      {
+        fiche.sources.length > 0 && (
+          <p>
+            Références :
+            {fiche.sources.map((s) => (s.url ? <a href={s.url}>{s.texte}</a> : <span>{s.texte}</span>))}
+          </p>
+        )
+      }
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { demarrerConstructeur } from '../ui/constructeur.ts';
+  const racine = document.querySelector<HTMLElement>('[data-constructeur]');
+  if (racine) demarrerConstructeur(racine, 'jenkins-shared-library');
+</script>

@@ -2,7 +2,7 @@ Un constructeur de pipeline CI/CD transforme tes choix en fichier YAML ou en Jen
 
 ## FAQ
 
-### Si je passe de GitHub Actions à GitLab CI ou à Azure Pipelines, est-ce que je garde mes modifications ?
+### Si je passe de GitHub Actions à GitLab CI, Azure Pipelines ou Jenkins, est-ce que je garde mes modifications ?
 Non. Copie ou télécharge ton code avant de changer de plateforme. L'autre page repart du même exemple Node.js, avec une syntaxe différente pour le cache, les matrices de versions et les approbations.
 
 ### Est-ce que le constructeur lance les contrôles de sécurité ?
@@ -23,4 +23,6 @@ Copie ou télécharge le code avant de recharger la page. Le constructeur ne sau
 - [Tâche UseNode@1](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/use-node-v1?view=azure-pipelines)
 - [Tâche UsePythonVersion@0](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/use-python-version-v0?view=azure-pipelines)
 - [Tâche JavaToolInstaller@1](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/java-tool-installer-v1?view=azure-pipelines)
+- [Syntaxe des pipelines Jenkins](https://www.jenkins.io/doc/book/pipeline/syntax/)
+- [Bibliothèques partagées Jenkins](https://www.jenkins.io/doc/book/pipeline/shared-libraries/)
 - Consultation : 26 décembre 2026.
