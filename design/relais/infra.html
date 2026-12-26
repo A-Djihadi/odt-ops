@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualiser ton infrastructure | ODT Ops</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="lot2.css">
+<script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
+<body class="relais ">
+<header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html" aria-current="page">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html">Guides</a></nav></div></header>
+<main><small>DevOps</small>
+<h1>Visualiser ton infrastructure</h1>
+<p class="lead">Suis les ports et les dépendances. Retire les valeurs des Secrets avant de coller ton fichier.</p>
+<div class="actions"><button aria-pressed="true" data-view="kube">Kubernetes</button><button aria-pressed="false" data-view="compose">Compose</button></div><div id="kube"><div class="sources"><div><div class="stack editor"><label>Manifest Kubernetes<textarea spellcheck="false" placeholder="Colle ton texte ici">apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: web.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web
+            port:
+              name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app.kubernetes.io/name: web
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app.kubernetes.io/name: web
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: ghcr.io/my-org/web:1.0.0
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+        envFrom:
+        - configMapRef:
+            name: web-config
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  MODE: web
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: api.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: api
+            port:
+              name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app.kubernetes.io/name: api
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/name: api
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: api
+        image: ghcr.io/my-org/api:1.0.0
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+        env:
+        - name: TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: api-env
+              key: token
+        envFrom:
+        - configMapRef:
+            name: api-config
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-env
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jobs
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: jobs.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: jobs
+            port:
+              name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jobs
+spec:
+  selector:
+    app.kubernetes.io/name: jobs
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jobs
+  labels:
+    app.kubernetes.io/name: jobs
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jobs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: jobs
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: jobs
+        image: ghcr.io/my-org/jobs:1.0.0
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: data
+          mountPath: /data
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: data
+        persistentVolumeClaim:
+          claimName: jobs-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jobs-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+</textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Manifest Kubernetes">Choisir un fichier</button></div></div>
+<details ><summary>Limites et refus</summary><div class="notice danger"><strong>Modèle Helm</strong>Modèle Helm, à rendre d’abord avec <code>helm template</code>.</div>
+<div class="notice danger"><strong>Kustomize</strong>Génère le YAML avant de le coller.</div>
+<div class="notice danger"><strong>Fichier trop lourd</strong>1,1 Mo reçus. Limite : 1 Mo.</div>
+<div class="notice danger"><strong>Trop de ressources</strong>301 ressources. Sépare ton fichier en groupes de 300 au maximum.</div>
+<div class="notice danger"><strong>Trop d’alias YAML</strong>Réduis les références entre les ancres.</div>
+<div class="notice danger"><strong>Lien cassé</strong>Service sans pod : vérifie tous les labels dans le même namespace.</div>
+<div class="notice danger"><strong>Lien cassé</strong>L’Ingress vise un Service absent. Vérifie le nom du Service.</div>
+<div class="notice danger"><strong>Lien cassé</strong>PVC introuvable. Vérifie le nom du volume demandé.</div>
+</details>
+</div><div class="box"><div class="bar"><strong>12 ressources</strong><small>Namespace : default</small></div>
+<div class="pad"><div class="notice danger"><strong>Lien cassé : api → api-config</strong>Le Deployment api utilise une ConfigMap absente de default. Ajoute api-config ou corrige son nom dans envFrom.</div>
+</div><div class="routes map"><div><div class="node"><strong>Ingress</strong><small>web.example.com /</small></div><div class="edge">http : 80</div><div class="node"><strong>Service</strong><small>web : 80</small></div><div class="edge">http : 8080</div><div class="node"><strong>Pods de web</strong><small>Deployment / web</small></div><div class="edge">envFrom</div><div class="node"><strong>ConfigMap</strong><small>web-config</small></div></div>
+<div><div class="node"><strong>Ingress</strong><small>api.example.com /</small></div><div class="edge">http : 80</div><div class="node"><strong>Service</strong><small>api : 80</small></div><div class="edge">http : 8080</div><div class="node"><strong>Pods d’api</strong><small>Deployment / api</small></div><div class="edge">env</div><div class="node"><strong>Secret</strong><small>api-env</small></div><div class="broken">Lien cassé : api via envFrom</div><div class="node"><strong>ConfigMap absente</strong><small>api-config</small></div></div>
+<div><div class="node"><strong>Ingress</strong><small>jobs.example.com /</small></div><div class="edge">http : 80</div><div class="node"><strong>Service</strong><small>jobs : 80</small></div><div class="edge">http : 8080</div><div class="node"><strong>Pods de jobs</strong><small>Deployment / jobs</small></div><div class="edge">volumes</div><div class="node"><strong>PVC</strong><small>jobs-data</small></div></div>
+</div><div class="bar"><strong>Exporter</strong><button>SVG</button><button>PNG</button><button>Mermaid</button></div>
+<details ><summary>Lire les dépendances</summary><p>Chaque Ingress vise le Service du même nom sur le port 80. Chaque Service sélectionne les pods de son Deployment sur le port nommé http (8080).</p><p>web charge web-config. api lit api-env et cherche api-config. jobs monte jobs-data dans /data.</p></details>
+</div></div></div>
+<div id="compose" hidden><div class="split"><div class="stack editor"><label>Fichier Compose<textarea spellcheck="false" placeholder="Colle ton texte ici">services:
+  web:
+    image: nginx:alpine
+    ports: [&quot;8080:80&quot;]
+    depends_on: [api]
+    networks: [local]
+  api:
+    image: ghcr.io/my-org/my-app:1.0.0
+    volumes: [&quot;data:/data&quot;]
+    networks: [local]
+networks:
+  local: {}
+volumes:
+  data: {}</textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Fichier Compose">Choisir un fichier</button></div></div>
+<div class="box"><div class="bar"><strong>Réseau : local</strong></div>
+<div class="map"><div class="node"><strong>web</strong><small>8080 sur l’hôte → 80 dans le conteneur</small></div><div class="edge">depends_on</div><div class="node"><strong>api</strong><small>Réseau : local</small></div><div class="edge">volumes</div><div class="node"><strong>data</strong><small>Monté dans /data</small></div></div><div class="bar"><strong>Exporter</strong><button>SVG</button><button>PNG</button><button>Mermaid</button></div>
+</div></div></div>
+<article><details ><summary><h2>Comment un Service trouve-t-il ses pods ?</h2></summary><p>Tous les labels du sélecteur doivent correspondre dans le même namespace. Les expressions des contrôleurs déterminent aussi les pods qu’ils gèrent.</p></details>
+</article><a class="link" href="guides.html">Consulter les guides k3d</a>
+<p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
+<footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a><span>Si tu recharges la page, tu perds tes modifications.</span></footer></body></html>

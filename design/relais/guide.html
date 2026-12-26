@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer ton premier cluster k3d | ODT Ops</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="lot2.css">
+<script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
+<body class="relais story">
+<header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html" aria-current="page">Guides</a></nav></div></header>
+<main><small>Guides / k3d</small>
+<h1>Créer ton premier cluster k3d</h1>
+<p class="lead">k3d lance Kubernetes dans Docker. Ici, tu vas créer un serveur et un agent sur ta machine.</p>
+<small>Version testée : k3d 5.9.0 (version et liste des clusters). Création à vérifier en CI. Relecture en attente.</small><a class="link" href="manifest.html">Préparer un manifest Kubernetes</a><h2>Vérifie ton installation</h2><p>Démarre Docker. Vérifie que k3d est installé et que le nom atelier est libre.</p><div class="command"><code id="version">k3d version</code><button data-label="Copier" data-copy="#version"><span aria-live="polite">Copier</span></button></div>
+<div class="command"><code id="liste">k3d cluster list</code><button data-label="Copier" data-copy="#liste"><span aria-live="polite">Copier</span></button></div>
+<p>Tu dois voir <code>k3d version v5.9.0</code> et aucun cluster nommé atelier. Si ce nom existe, choisis un autre nom pour la suite.</p><h2>Décris les deux nœuds</h2><p>Enregistre ce contenu dans <code>atelier.yaml</code>.</p><div class="command"><code id="config">apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: atelier
+servers: 1
+agents: 1</code><button data-label="Copier" data-copy="#config"><span aria-live="polite">Copier</span></button></div>
+<h2>Crée le cluster</h2><p>Place-toi dans le dossier du fichier. Par défaut, k3d change le contexte actif de kubectl.</p><div class="command"><code id="create">k3d cluster create --config atelier.yaml</code><button data-label="Copier" data-copy="#create"><span aria-live="polite">Copier</span></button></div>
+<div class="command"><code id="check">k3d cluster list atelier</code><button data-label="Copier" data-copy="#check"><span aria-live="polite">Copier</span></button></div>
+<div class="notice success"><strong>Résultat attendu</strong>La ligne atelier indique 1/1 dans SERVERS et AGENTS. LOADBALANCER indique true.</div>
+<p>Docker héberge un conteneur par nœud. Un troisième conteneur répartit les connexions vers le serveur.</p><a class="link" href="manifest.html">Générer le manifest de ton application</a><h2>Arrête le cluster</h2><p>Pour garder ta configuration locale sans laisser les conteneurs en marche :</p><div class="command"><code id="stop">k3d cluster stop atelier</code><button data-label="Copier" data-copy="#stop"><span aria-live="polite">Copier</span></button></div>
+<h2>Supprime le cluster de test</h2><p>Cette commande supprime le cluster et ses données internes. Vérifie son nom avant de continuer.</p><div class="command"><code id="delete">k3d cluster delete atelier</code><button data-label="Copier" data-copy="#delete"><span aria-live="polite">Copier</span></button></div>
+<div class="command"><code id="end">k3d cluster list</code><button data-label="Copier" data-copy="#end"><span aria-live="polite">Copier</span></button></div>
+<p>La ligne atelier doit avoir disparu.</p><article><details ><summary><h2>Pourquoi le répartiteur ne compte-t-il pas comme un nœud ?</h2></summary><p>Il relaie les connexions mais ne lance pas tes pods. Seuls le serveur et l’agent font partie des nœuds Kubernetes.</p></details>
+</article><a class="link" href="guides.html">Tous les guides k3d</a>
+<p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
+<footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a></footer></body></html>

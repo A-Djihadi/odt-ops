@@ -1,0 +1,38 @@
+# Relais : lot 2
+
+Départ : [accueil](relais/accueil-lot2.html). Ouvrir les HTML dans un navigateur. Les exemples sont locaux. Les boutons de vue, les ancres mobiles, les dépliants, le survol de dépôt, le changement de mode HPA et la copie sont démontrés. Le choix de fichier, le calcul, les exports, la recherche et le transfert entre outils restent à intégrer. Ne pas reprendre `lot2.js` en production. Les routes en `/` renvoient au site cible, pas à une copie locale du site.
+
+## Composants et jetons
+
+Source : [tokens.json](relais/tokens.json), puis `python3 design/tokens.py`. Charger [lot2.css](relais/lot2.css) après `tokens.css` pour ces sept pages seulement. Les neuf ajouts sont structurels, dans `base`, donc identiques en clair et sombre. Aucun ajout de couleur, de police, d’ombre ou d’animation. Les styles héritent des deux palettes système. Garder `line` pour les séparateurs, `muted` pour les cadres fonctionnels.
+
+| Composant | Jeton | Pourquoi |
+|---|---|---|
+| Éditeur `.editor` | `editor-height` | 9 em pour amorcer la lecture, champ redimensionnable. À 390 px, les deux extraits de comparaison tiennent avant le résultat. |
+| Dépôt `.drop` | `drop-edge` | Le contour discontinu distingue la zone du bouton de choix. |
+| Différence `.change` | `change-grid` | Chemin, retrait, flèche, ajout. Les deux valeurs peuvent s’étendre sur plusieurs lignes. |
+| Atelier `.work` | `manifest-grid`, `preview-height` | Réglages, schéma et code en 1:1:1,4. Le code laisse la validation et le transfert visibles. |
+| Visualiseur `.sources`, `.routes` | `source-grid`, `route-grid` | Un tiers pour la source, deux pour le tracé. Trois chemins indépendants, pas de flèche entre applications. |
+| Diagnostic `.diagnostic` | `diagnostic-gap` | 8 px pour distinguer document, état, chemin et correction sans dissocier le message. |
+| Commande `.command` et entrée de guide `.lessons` | `command-grid` | La commande ou le titre garde la largeur disponible. Seule l’action prend sa largeur intrinsèque. |
+
+Le reste compose l’existant : `.box` reprend le panneau du constructeur ; `.bar`, `.node`, `.broken`, `.notice`, `.segments`, `.row`, `.feature`, `.tabs`, `.actions`, boutons et code numéroté restent les références. `.edge` donne le sens et le port entre deux nœuds, en texte 14 sur `bg`. `.map` reprend la trame du schéma. `.stack`, `.split` et `.pad` assemblent les champs par pas de 16. Les questions restent des `details` indépendants avec un `h2` dans `summary`, fermées au départ. Pied de page de `Base.astro`, sans séparateur typographique.
+
+## Règles communes
+
+- Au-dessus de 1120 px, les aperçus du manifest suivent le défilement à 16 px du haut. De 801 à 1120, code sous les deux autres panneaux, source d’infra au-dessus du graphe. Jusqu’à 800 inclus, une colonne, sans zoom sur le dessin. Les ports et bornes du HPA restent par deux. Sous 381, le bouton d’une commande passe dessous. Les retours visuels ne modifient jamais la copie. Ne pas tronquer les noms. Ne jamais positionner une valeur en absolu.
+- Ordre DOM : navigation, saisies, résultat, aide, pied de page. Tab et Maj+Tab suivent cet ordre ; Entrée sur lien, Espace ou Entrée sur bouton et résumé. Pour les modes, garder le focus sur le bouton, exposer `aria-pressed` et masquer les autres vues. Sur mobile, remplacer les ancres du manifest par des commandes sans historique. Si un champ en erreur est masqué, ouvrir le bon volet avant d’y déplacer le focus.
+- Cibles de 44 px minimum. Survol : soulignement accent, CTA sur `hover`. Focus 3 px décalé de 2 px ; sélection soulignée en bas. Désactivé : contour discontinu et attribut `disabled`. Pendant le dépôt : fond `tint`, trait plein, « Dépose ici ». Erreur : champ `aria-invalid`, aide liée, libellé et contour `danger`. Annoncer les résultats par `role=status`, les refus bloquants par `role=alert`. Ne pas relire le code entier. Copie : « Copié » pendant 2 s sans changement de largeur ; en cas de refus, proposer la sélection manuelle. Planche figée sous « États des commandes » dans le comparateur.
+
+## Décisions par écran
+
+- [Comparateur](relais/comparateur.html) : les boutons alternent chemin, ligne et mot. Signes, retrait barré, ajout souligné. Les volets sous le résultat montrent les autres cas et les valeurs longues. Distinguer égalité du texte et du sens, signaler CRLF, garder le type des scalaires et l’ordre des listes. Comparer les documents par `(apiVersion, kind, namespace, name)` ; ne pas arbitrer les doublons. Contrôler 1 Mo par entrée avant lecture. Dépôt et bouton équivalents, sans envoi réseau.
+- [Manifest](relais/manifest.html) : effacer `100m` pour le refus, désactiver le HPA pour retrouver `replicas`. Sous HPA, ne jamais écrire ce champ. Synchroniser nom, sélecteurs, port nommé `http`, probes et références. Un Secret n’a qu’un nom. L’exemple initial est [la référence](../docs/references/application.k8s.yaml) sans le commentaire. La validation affichée est un état de maquette. En intégration, la produire sur le YAML courant. « Ouvrir dans… » transmet une fois, efface `sessionStorage` dès lecture et lance l’analyse immédiatement. Ne pas placer le fichier dans l’URL.
+- [Infra](relais/infra.html) : trois chaînes Ingress, Service, Deployment, puis une dépendance chacune. Les pods représentent le modèle de chaque Deployment, pas des ressources supplémentaires. La cible absente `api-config` ne compte pas dans les 12. Le lien pointillé part du Deployment `api` via `envFrom`, jamais du Secret. Résoudre chaque port nommé et tous les labels dans le même namespace, y compris les `matchExpressions` des contrôleurs. Afficher aussi une lecture textuelle. Aucun contenu de Secret dans le rendu ni dans les exports. Compose montre `depends_on`, réseau, ports et montage. Voir « Limites et refus ». Ne pas inventer de lien si la cible manque.
+- [Validateur](relais/validateur.html) : deux routes, même composant. `#conversion` montre le YAML et le résultat JSON. Les positions commencent à 1 et portent sur le fichier entier. Un document non couvert ne vaut pas un succès. La version est un instantané : renouveler les trois mineures selon le catalogue validé, charger le schéma local à la demande. Ne pas choisir seul la provenance ni la licence des schémas.
+- [Guides](relais/guides.html) : les quatre questions du ticket 15, un seul [article maquetté](relais/guide.html). Les trois autres routes sont des destinations d’intégration. Les commandes de version et de liste ont été lancées avec k3d 5.9.0. Création, arrêt et suppression non exécutés : la CI doit encore vérifier les sorties avant publication. Ne pas inventer la date de relecture de Djihadi. Reprendre les étapes visibles dans HowTo, garder les liens réciproques. Pour le futur guide Ingress, reprendre le manifest de référence.
+- [Accueil](relais/accueil-lot2.html) : conserver le constructeur en tête et l’index en lignes. Guides remplace Cron dans la barre ; Cron reste dans DevOps. Recalculer les compteurs depuis le registre, hors guides. Ne pas ajouter de quatrième entrée à 390 px.
+
+## Contrôles
+
+[Captures](captures/lot2/) : Playwright WebKit 27.2, 390 × 844 et 1440 × 900 CSS, facteur 2, clair et sombre. `infra-complet` ajoute le déroulé mobile sans réduction. Contrôle de largeur et des cibles aussi à 360 et 810, dépliants ouverts et vues alternées. YAML relu après extraction du DOM, comparaison structurelle au fichier de référence. `design/check.py` vérifie les jetons et les pages historiques : minima de contraste texte 5,73:1 en clair et 7,09:1 en sombre. Pas d’essai sur iPhone physique ni avec VoiceOver. Le contrôle des schémas, les performances du Worker et les exports relèvent des tickets applicatifs.
