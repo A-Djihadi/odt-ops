@@ -1,7 +1,7 @@
 // Interactions de maquette : aucune exécution du pipeline.
-for (const node of document.querySelectorAll('.node')) {
+for (const node of document.querySelectorAll('.node[data-blocks]')) {
   node.addEventListener('click', () => {
-    for (const other of document.querySelectorAll('.node')) {
+    for (const other of document.querySelectorAll('.node[data-blocks]')) {
       other.setAttribute('aria-pressed', String(other === node));
     }
     const detail = document.querySelector('#blocs');

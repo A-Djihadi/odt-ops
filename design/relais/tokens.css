@@ -79,6 +79,10 @@
   --gutter: 36px;
   --manifest-grid: 1fr 1fr 1.4fr;
   --source-grid: 1fr 2fr;
+  --viewport: 100vh;
+  --half: 50%;
+  --short-editor: calc(var(--editor-height) / 2);
+  --split-editor: calc(var(--editor-height) * .75);
   --editor-height: 9em;
   --preview-height: min(var(--code-height), 48vh);
   --route-grid: repeat(3, minmax(0, 1fr));

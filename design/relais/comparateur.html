@@ -4,33 +4,23 @@
 <script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
 <body class="relais read">
 <header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html" aria-current="page">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html">Guides</a></nav></div></header>
-<main><small>DevOps</small>
+<main><a class="category" href="accueil-lot2.html#devops">DevOps</a>
 <h1>Comparer deux fichiers</h1>
 <p class="lead">Colle deux textes ou dépose un fichier de chaque côté. Limite : 1 Mo par fichier.</p>
-<div class="split"><div class="stack editor"><label>Avant<textarea spellcheck="false" placeholder="Colle ton texte ici">kind: Deployment
+<div class="split"><div class="stack editor"><label>Avant<textarea spellcheck="false" placeholder="Colle ton texte ici">apiVersion: apps/v1
+kind: Deployment
 metadata: {name: my-app}
 spec:
   replicas: 2</textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Avant">Choisir un fichier</button></div></div>
-<div class="stack editor"><label>Après<textarea spellcheck="false" placeholder="Colle ton texte ici">kind: Deployment
+<div class="stack editor"><label>Après<textarea spellcheck="false" placeholder="Colle ton texte ici">apiVersion: apps/v1
+kind: Deployment
 metadata: {name: my-app}
 spec:
   replicas: 3</textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Après">Choisir un fichier</button></div></div>
 </div><div class="actions"><button aria-pressed="true" data-view="paths">Par chemin</button><button aria-pressed="false" data-view="lines">Par ligne</button><button aria-pressed="false" data-view="words">Par mot</button></div><div id="paths"><div class="box"><div class="bar"><strong>1 modification</strong><small>Deployment / my-app</small></div>
-<div class="change"><code>spec.replicas</code><del><code>− 2</code></del><span>→</span><ins><code>+ 3</code></ins></div></div></div>
-<div id="lines" hidden><div class="segments"><code><del>− 4   replicas: 2</del></code><code><ins>+ 4   replicas: 3</ins></code></div></div>
-<div id="words" hidden><div class="segments"><code>4   replicas: <del>− 2</del> <ins>+ 3</ins></code></div></div>
-<article><details ><summary><h2>Que compare la vue par chemin ?</h2></summary><p>En YAML et en JSON, l’ordre des clés ne compte pas. L’ordre des listes compte. Le nombre 1 et le texte « 1 » diffèrent. Pour Kubernetes, les documents sont associés par version d’API, type, namespace et nom.</p></details>
-</article><details ><summary>Exemples de résultats et de refus</summary><div class="notice success"><strong>Textes identiques</strong>Chaque ligne est la même.</div>
-<div class="notice success"><strong>Aucune différence de sens</strong>Seul l’ordre des clés change.</div>
-<div class="notice warning"><strong>Fins de ligne différentes</strong>Avant : CRLF. Après : LF.</div>
-<div class="notice danger"><strong>Doublon</strong>Deux Services v1 portent le nom my-app dans default. Renomme l’un des deux.</div>
-<div class="notice danger"><strong>Fichier refusé</strong>Ce fichier fait 1,1 Mo. Choisis un fichier de 1 Mo maximum.</div>
-<div class="notice danger"><strong>Format refusé</strong>Les fichiers Excel, Word, PDF et les autres fichiers binaires ne sont pas pris en charge. Choisis du texte, du YAML ou du JSON.</div>
-<div class="box"><div class="change"><code>spec.template.spec.containers[0].image</code><del><code>− ghcr.io/my-org/my-app:1.0.0</code></del><span>→</span><ins><code>+ ghcr.io/my-org/my-app:1.0.1</code></ins></div><div class="pad"><ins>+ metadata.labels.app : my-app</ins><br><del>− metadata.labels.version : v1</del></div></div></details>
-<details ><summary>Avant la comparaison</summary><div class="split"><div class="stack editor"><label>Avant<textarea spellcheck="false" placeholder="Colle ton texte ici"></textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Avant">Choisir un fichier</button></div></div>
-<div class="stack editor"><label>Après<textarea spellcheck="false" placeholder="Colle ton texte ici"></textarea></label><div class="drop"><strong>Dépose un fichier</strong><button aria-label="Choisir un fichier : Après">Choisir un fichier</button></div></div>
-</div><p>Ajoute deux textes pour voir les différences.</p><button disabled>Comparer</button></details>
-<details ><summary>États des commandes</summary><div class="drop over"><strong>Dépose ici</strong><button aria-label="Choisir un fichier : Avant">Choisir un fichier</button></div><div class="actions"><button class="forced-hover">Survol</button><button class="forced-focus">Focus</button><button disabled>Comparer</button><button>Copié</button></div></details>
-
-<p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
+<div class="change"><code>spec.replicas</code><code>− <del>2</del></code><span>→</span><code>+ <ins>3</ins></code></div></div></div>
+<div id="lines" hidden><div class="segments"><code>− 5   <del>replicas: 2</del></code><code>+ 5   <ins>replicas: 3</ins></code></div></div>
+<div id="words" hidden><div class="segments"><code>5   replicas: − <del>2</del> + <ins>3</ins></code></div></div>
+<article><details class="faq"><summary><h2>Que compare la vue par chemin ?</h2></summary><p>En YAML et en JSON, l’ordre des clés ne compte pas. L’ordre des listes compte. Le nombre 1 et le texte « 1 » diffèrent. Pour Kubernetes, les documents sont associés par version d’API, type, namespace et nom.</p></details>
+</article><p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
 <footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a><span>Si tu recharges la page, tu perds tes modifications.</span></footer></body></html>

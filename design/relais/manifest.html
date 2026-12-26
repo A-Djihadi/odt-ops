@@ -4,42 +4,42 @@
 <script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
 <body class="relais pipeline2">
 <header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html" aria-current="page">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html">Guides</a></nav></div></header>
-<main><small>Kubernetes</small>
+<main><a class="category" href="accueil-lot2.html#devops">Kubernetes</a>
 <h1>Générer un manifest Kubernetes</h1>
 <p class="lead">Règle les ports et les ressources de ton application. Ne saisis aucun secret.</p>
 <div class="tabs"><a href="#reglages">Réglages</a><a href="#plan">Schéma</a><a href="#yaml">Code</a></div><div class="work"><section class="box" id="reglages"><div class="bar"><strong>Application</strong><small>Deployment</small></div>
 <div class="stack pad"><label>Nom<input value="my-app" ></label>
 <label>Image<input value="ghcr.io/my-org/my-app:1.0.0" ></label>
-<div class="split"><label>Conteneur<input value="8080" ></label>
-<label>Service<input value="80" ></label>
+<div class="split"><label>Port du conteneur<input value="8080" ></label>
+<label>Port du Service<input value="80" ></label>
 </div><label>Hôte Ingress<input value="my-app.example.com" ></label>
-</div><details ><summary>Probes HTTP</summary><div class="stack pad"><label>Readiness<input value="/healthz" ></label>
+</div><details class="faq"><summary>Probes HTTP</summary><div class="stack pad"><label>Inclure : Probes HTTP<select><option>Activé</option><option>Désactivé</option></select></label><label>Readiness<input value="/healthz" ></label>
 <label>Liveness<input value="/healthz" ></label>
 <label>Délai initial de liveness (s)<input value="10" ></label>
 </div></details>
-<details open><summary>Ressources</summary><div class="stack pad"><label>Demande de CPU<input value="100m" id="cpu" aria-describedby="cpu-msg"></label>
+<details class="faq" open><summary>Ressources</summary><div class="stack pad"><label>Demande de CPU<input value="100m" id="cpu" aria-describedby="cpu-msg"></label>
 <small id="cpu-msg">Le HPA utilise cette demande pour calculer le pourcentage.</small><label>Mémoire demandée<input value="128Mi" ></label>
 <label>Mémoire maximale<input value="256Mi" ></label>
 </div></details>
-<details open><summary>Mise à l’échelle</summary><div class="stack pad"><label>HPA<select id="hpa"><option>Activé</option><option>Désactivé</option></select></label><div id="auto"><div class="split"><label>Minimum<input value="2" ></label>
+<details class="faq" open><summary>Mise à l’échelle</summary><div class="stack pad"><label>HPA<select id="hpa"><option>Activé</option><option>Désactivé</option></select></label><div id="auto" data-settings="hpa"><div class="split"><label>Minimum<input value="2" ></label>
 <label>Maximum<input value="5" ></label>
 </div><label>Cible CPU (%)<input value="70" ></label>
 <p>Le HPA ajuste le nombre de pods. Le champ replicas est donc absent.</p></div>
 <div id="fixed" hidden><label>Réplicas<input value="2" ></label>
 </div>
 </div></details>
-<details ><summary>ConfigMap</summary><div class="stack pad"><label>Nom de la ConfigMap<input value="" ></label>
+<details class="faq"><summary>ConfigMap</summary><div class="stack pad"><label>Inclure : ConfigMap<select><option>Désactivé</option><option>Activé</option></select></label><label>Nom de la ConfigMap<input value="" ></label>
 <label>Clé<input value="" ></label>
 <label>Valeur non sensible<input value="" ></label>
 </div></details>
-<details ><summary>Secret existant</summary><div class="stack pad"><label>Nom du Secret<input value="" ></label>
+<details class="faq"><summary>Secret existant</summary><div class="stack pad"><label>Inclure : Secret existant<select><option>Désactivé</option><option>Activé</option></select></label><label>Nom du Secret<input value="" ></label>
 <small>Ne saisis jamais sa valeur.</small></div></details>
-<details ><summary>Volume persistant (PVC)</summary><div class="stack pad"><label>Nom du PVC<input value="" ></label>
+<details class="faq"><summary>Volume persistant (PVC)</summary><div class="stack pad"><label>Inclure : Volume persistant (PVC)<select><option>Désactivé</option><option>Activé</option></select></label><label>Nom du PVC<input value="" ></label>
 <label>Taille<input value="" ></label>
 <label>Point de montage<input value="" ></label>
 </div></details>
 </section><section id="plan" class="box preview"><div class="bar"><strong>Schéma</strong><small>4 ressources</small></div>
-<div class="map"><div class="node"><strong>Ingress</strong><small>my-app.example.com /</small></div><div class="edge">http : 80</div><div class="node"><strong>Service</strong><small>my-app : 80</small></div><div class="edge">http : 8080</div><div class="node"><strong>Pods de my-app</strong><small>Deployment / port 8080</small></div><div class="edge scale">↑ Ajuste les réplicas</div><div class="node"><strong>HPA</strong><small>2 à 5 pods / CPU à 70 %</small></div></div><details ><summary>Lire les liens</summary><p>Traefik envoie les requêtes au Service my-app. Le port http cible le port 8080 des pods. Les deux probes utilisent ce même port.</p></details>
+<div class="map"><div class="node"><strong>Ingress</strong><small>my-app.example.com /</small></div><div class="edge">http : 80</div><div class="node"><strong>Service</strong><small>my-app : 80</small></div><div class="edge">http : 8080</div><div class="node"><strong>Pods de my-app</strong><small>Deployment / port 8080</small></div><div class="edge scale">↑ Ajuste les réplicas</div><div class="node"><strong>HPA</strong><small>2 à 5 pods / CPU à 70 %</small></div></div><details class="faq"><summary>Lire les liens</summary><p>Traefik envoie les requêtes au Service my-app. Le port http cible le port 8080 des pods. Les deux probes utilisent ce même port.</p></details>
 </section><section id="yaml" class="box preview output"><div class="bar"><strong>application.k8s.yaml</strong><button data-label="Copier" data-copy="#manifest"><span aria-live="polite">Copier</span></button></div>
 <pre tabindex="0" aria-label="Code manifest"><code id="manifest"><span><b>apiVersion</b>: apps/v1</span>
 <span><b>kind</b>: Deployment</span>
@@ -141,8 +141,8 @@
 <span>        <b>name</b>: cpu</span>
 <span>        <b>target</b>:</span>
 <span>          <b>type</b>: Utilization</span>
-<span>          <b>averageUtilization</b>: 70</span></code></pre><div class="pad" role="status" id="valid">Validation : 4 documents conformes au schéma.</div><details ><summary>Ouvrir dans…</summary><a class="link" href="validateur.html">Le validateur Kubernetes</a><a class="link" href="infra.html">Le visualiseur d’infra</a></details>
-</section></div><a class="link" href="guide.html">Créer ton premier cluster avec k3d</a><article><details ><summary><h2>Pourquoi le HPA refuse-t-il ma configuration ?</h2></summary><p>Si tu choisis une cible en pourcentage, indique la demande de CPU du conteneur. Kubernetes s’en sert comme base de calcul.</p></details>
+<span>          <b>averageUtilization</b>: 70</span></code></pre><div class="pad" role="status" id="valid">Validation : 4 documents conformes au schéma.</div><details class="faq"><summary>Ouvrir dans…</summary><a class="link" href="validateur-kubernetes.html">Le validateur Kubernetes</a><a class="link" href="infra.html">Le visualiseur d’infra</a></details>
+</section></div><a class="link" href="guide.html">Créer ton premier cluster avec k3d</a><article><details class="faq"><summary><h2>Pourquoi le HPA refuse-t-il ma configuration ?</h2></summary><p>Si tu choisis une cible en pourcentage, indique la demande de CPU du conteneur. Kubernetes s’en sert comme base de calcul.</p></details>
 </article>
 <p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
 <footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a><span>Si tu recharges la page, tu perds tes modifications.</span></footer></body></html>

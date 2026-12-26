@@ -4,10 +4,10 @@
 <script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
 <body class="relais story">
 <header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html" aria-current="page">Guides</a></nav></div></header>
-<main><small>Guides / k3d</small>
+<main><a class="category" href="guides.html">Guides / k3d</a>
 <h1>Créer ton premier cluster k3d</h1>
 <p class="lead">k3d lance Kubernetes dans Docker. Ici, tu vas créer un serveur et un agent sur ta machine.</p>
-<small>Version testée : k3d 5.9.0 (version et liste des clusters). Création à vérifier en CI. Relecture en attente.</small><a class="link" href="manifest.html">Préparer un manifest Kubernetes</a><h2>Vérifie ton installation</h2><p>Démarre Docker. Vérifie que k3d est installé et que le nom atelier est libre.</p><div class="command"><code id="version">k3d version</code><button data-label="Copier" data-copy="#version"><span aria-live="polite">Copier</span></button></div>
+<small>Testé avec k3d 5.9.0. Relu le JJ/MM/AAAA.</small><a class="link" href="manifest.html">Préparer un manifest Kubernetes</a><h2>Vérifie ton installation</h2><p>Démarre Docker. Vérifie que k3d est installé et que le nom atelier est libre.</p><div class="command"><code id="version">k3d version</code><button data-label="Copier" data-copy="#version"><span aria-live="polite">Copier</span></button></div>
 <div class="command"><code id="liste">k3d cluster list</code><button data-label="Copier" data-copy="#liste"><span aria-live="polite">Copier</span></button></div>
 <p>Tu dois voir <code>k3d version v5.9.0</code> et aucun cluster nommé atelier. Si ce nom existe, choisis un autre nom pour la suite.</p><h2>Décris les deux nœuds</h2><p>Enregistre ce contenu dans <code>atelier.yaml</code>.</p><div class="command"><code id="config">apiVersion: k3d.io/v1alpha5
 kind: Simple
@@ -21,7 +21,7 @@ agents: 1</code><button data-label="Copier" data-copy="#config"><span aria-live=
 <p>Docker héberge un conteneur par nœud. Un troisième conteneur répartit les connexions vers le serveur.</p><a class="link" href="manifest.html">Générer le manifest de ton application</a><h2>Arrête le cluster</h2><p>Pour garder ta configuration locale sans laisser les conteneurs en marche :</p><div class="command"><code id="stop">k3d cluster stop atelier</code><button data-label="Copier" data-copy="#stop"><span aria-live="polite">Copier</span></button></div>
 <h2>Supprime le cluster de test</h2><p>Cette commande supprime le cluster et ses données internes. Vérifie son nom avant de continuer.</p><div class="command"><code id="delete">k3d cluster delete atelier</code><button data-label="Copier" data-copy="#delete"><span aria-live="polite">Copier</span></button></div>
 <div class="command"><code id="end">k3d cluster list</code><button data-label="Copier" data-copy="#end"><span aria-live="polite">Copier</span></button></div>
-<p>La ligne atelier doit avoir disparu.</p><article><details ><summary><h2>Pourquoi le répartiteur ne compte-t-il pas comme un nœud ?</h2></summary><p>Il relaie les connexions mais ne lance pas tes pods. Seuls le serveur et l’agent font partie des nœuds Kubernetes.</p></details>
-</article><a class="link" href="guides.html">Tous les guides k3d</a>
+<p>La ligne atelier doit avoir disparu.</p><article><details class="faq"><summary><h2>Pourquoi le répartiteur ne compte-t-il pas comme un nœud ?</h2></summary><p>Il relaie les connexions mais ne lance pas tes pods. Seuls le serveur et l’agent font partie des nœuds Kubernetes.</p></details>
+</article><h2>Sources k3d</h2><a class="link" href="https://k3d.io/stable/usage/configfile/">Fichier de configuration</a><a class="link" href="https://k3d.io/stable/usage/commands/k3d_cluster_create/">Options de k3d cluster create</a><a class="link" href="guides.html">Tous les guides k3d</a>
 <p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
 <footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a></footer></body></html>

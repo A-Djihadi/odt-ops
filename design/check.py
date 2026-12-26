@@ -12,9 +12,13 @@ from tokens import folder, generate
 root = folder.parent
 data = json.loads((folder/'tokens.json').read_text())
 assert generate(data) == (folder/'tokens.css').read_text()
-for sheet in [root/'ui.css', *(folder/(s+'.css') for s in data['breakpoints'])]:
+for sheet in [root/'ui.css', folder/'lot2.css', *(folder/(s+'.css') for s in data['breakpoints'])]:
     css = sheet.read_text()
-    assert not re.search(r'#[a-fA-F0-9]{3,8}\b|\d+(?:px|em|rem|vw|ch|%)|(?:rgb|hsl)a?\(', css), sheet
+    for threshold in data['breakpoints'].values():
+        css = css.replace(f'@media (max-width:{threshold})', '')
+    assert not re.search(r'#[a-fA-F0-9]{3,8}\b|\d+(?:px|em|rem|vw|vh|ch|%)|(?:rgb|hsl)a?\(', css), sheet
+    if sheet.name == 'lot2.css':
+        assert not re.search(r'calc\([^;{}]*[*/]\s*\.?\d', css), sheet
     assert set(re.findall(r'var\(--([\w-]+)', css)) <= set(data['base']) | set(data['light'])
 fonts = [root/'fonts'/face['file'] for face in data['fonts']]
 size = sum(f.stat().st_size for f in fonts)
@@ -49,7 +53,7 @@ def contrast(mode):
 
 def controls(p):
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), p.url
-    bad = p.locator('a,button,input,summary,select').evaluate_all('''els=>els.filter(e=>e.getClientRects().length &&
+    bad = p.locator('a,button,input,summary,select,textarea').evaluate_all('''els=>els.filter(e=>e.getClientRects().length &&
         (e.offsetWidth<44 || e.offsetHeight<44)).map(e=>e.outerHTML)''')
     assert not bad, bad
 
@@ -99,7 +103,7 @@ with sync_playwright() as pw:
                 p.evaluate('document.fonts.ready')
                 assert p.evaluate('getComputedStyle(document.documentElement).colorScheme')=='light dark'
                 controls(p)
-                if w==390 or (w==1440 and slug not in ['gates','etats']):
+                if os.getenv('CAPTURE_LEGACY') and (w==390 or (w==1440 and slug not in ['gates','etats'])):
                     capture(p,slug,mode,w,h)
                 if slug in ['pipeline','gates']:
                     assert p.locator('.jobs').evaluate_all('els=>els.map(e=>e.children.length)') == [2,2 if slug=='pipeline' else 3,1,1,1]
@@ -111,7 +115,7 @@ with sync_playwright() as pw:
                             p.locator(f'.tabs a[href="#{tab}"]').click()
                             assert p.locator('#'+tab).is_visible()
                             controls(p)
-                            if tab=='code' and w==390:
+                            if os.getenv('CAPTURE_LEGACY') and tab=='code' and w==390:
                                 capture(p,'pipeline-code',mode,w,h)
                     p.evaluate('document.querySelectorAll("details").forEach(e=>e.open=true)')
                     controls(p)
@@ -127,4 +131,69 @@ with sync_playwright() as pw:
                 assert not errors,errors
             p.close()
     browser.close()
+    pages = sorted(f for f in folder.glob('*.html') if 'lot2.css' in f.read_text())
+    assert len(pages) >= 9
+    out = root/'captures'/'lot2'
+    out.mkdir(exist_ok=True, parents=True)
+    browser = pw.webkit.launch()
+    print('WebKit', browser.version, [f.stem for f in pages])
+    count = 0
+    for mode in ['light', 'dark']:
+        for w,h in [(390,844),(1440,900),(360,800),(810,900)]:
+            for f in pages:
+                p = browser.new_page(viewport=dict(width=w,height=h), device_scale_factor=2,
+                                     color_scheme=mode, is_mobile=w<=390, has_touch=w<=390)
+                errors = []
+                p.on('request',lambda q:errors.append(q.url) if not q.url.startswith('file:') else None)
+                p.on('requestfailed',lambda q:errors.append(q.url))
+                p.on('pageerror',lambda e:errors.append(str(e)))
+                assert not re.search(r'\u2014|etc\.|[\U0001F300-\U0001FAFF]| style=', f.read_text()), f
+                p.goto(f.as_uri())
+                p.evaluate('document.fonts.ready')
+                controls(p)
+                assert p.locator('h1').count()==1
+                assert p.evaluate('''[...document.querySelectorAll('summary')].every(s =>
+                    getComputedStyle(s).display==='flex' && s.parentElement.matches('.faq'))'''), f
+                assert p.evaluate('''[...document.querySelectorAll('article details')].every(d =>
+                    d.offsetWidth === document.querySelector('main').clientWidth)'''), f
+                assert p.evaluate('''[...document.querySelectorAll('ins,del')].every(d =>
+                    !['−','+'].includes(d.textContent.trim()[0]))'''), f
+                if w in (390,1440):
+                    for full in (False,True):
+                        name = f'{f.stem}-{mode}-{w}' + ('-complet' if full else '')
+                        dest = out/(name+'.png')
+                        height = p.evaluate('document.documentElement.scrollHeight') if full else h
+                        p.screenshot(path=dest, full_page=full, timeout=60000)
+                        with Image.open(dest) as image:
+                            assert image.size == (2*w,2*height), (name,image.size,height)
+                        count += 1
+                p.evaluate('document.querySelectorAll("details").forEach(d=>d.open=true)')
+                controls(p)
+                for btn in p.locator('[data-view]').all():
+                    btn.evaluate('b=>b.click()')
+                    controls(p)
+                if f.stem == 'manifest':
+                    code = p.locator('#manifest')
+                    ref = (root.parent/'docs/references/application.k8s.yaml').read_text()
+                    assert list(yaml.safe_load_all(code.text_content())) == list(yaml.safe_load_all(ref))
+                    if w<=800:
+                        for tab in ['plan','yaml','reglages']:
+                            p.locator(f'.tabs a[href="#{tab}"]').click()
+                            controls(p)
+                    p.locator('#cpu').fill('150m')
+                    assert '150m' in code.locator('.changed').text_content()
+                    if w>800:
+                        assert p.evaluate('''(()=>{const row=document.querySelector('.changed').getBoundingClientRect(),
+                            pre=document.querySelector('#yaml pre').getBoundingClientRect();
+                            return row.top>=pre.top && row.bottom<=pre.bottom && document.activeElement.id==='cpu'})()''')
+                    p.locator('#auto input').last.fill('75')
+                    assert 'averageUtilization: 75' in code.locator('.changed').text_content()
+                    p.locator('#cpu').fill('')
+                    assert p.locator('#valid.danger').count()==1
+                    p.locator('#hpa').select_option(index=1)
+                    assert 'replicas: 2' in code.text_content()
+                assert not errors, errors
+                p.close()
+    browser.close()
+    print('Lot 2 :', count, 'captures WebKit')
 print('QA OK')
