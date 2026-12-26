@@ -6,6 +6,7 @@ import { SITE_URL } from '../config.ts';
 import { constructeur, generer } from '../outils/constructeur-pipeline/constructeur.ts';
 import { parserFiche } from '../lib/fiche.ts';
 import { jsonLdConstructeur } from '../lib/seo.ts';
+import Faq from '../ui/Faq.astro';
 
 const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
   eager: true,
@@ -40,7 +41,7 @@ const jsonLd = jsonLdConstructeur(nom, description, fiche, url);
     </div>
     <p class="lead">Assemble les jobs sans les exécuter. Ne colle aucun secret.</p>
 
-    <div class="tabs" role="tablist">
+    <div class="tabs">
       <a href="#palette">Blocs</a>
       <a href="#ordre">Ordre</a>
       <a href="#schema">Schéma</a>
@@ -60,12 +61,7 @@ const jsonLd = jsonLdConstructeur(nom, description, fiche, url);
     <article>
       <h2>Comprendre le pipeline</h2>
       <p>{fiche.definition}</p>
-      {fiche.faq.map((q) => (
-        <>
-          <h2>{q.question}</h2>
-          <p>{q.reponse}</p>
-        </>
-      ))}
+      <Faq faq={fiche.faq} />
       {
         fiche.sources.length > 0 && (
           <p>
