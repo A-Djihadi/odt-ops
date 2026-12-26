@@ -1,12 +1,13 @@
-# Reference output, Azure Pipelines. CodeQL needs GitHub Advanced Security: refused by the generator in v1.
+# Reference output, Azure Pipelines (node). Generated from the shared model.
 trigger:
   branches:
-    include: [main]
+    include:
+      - main
 pool:
   vmImage: ubuntu-latest
 stages:
   - stage: verify
-    displayName: Verify
+    displayName: Vérifier
     dependsOn: []
     jobs:
       - job: lint
@@ -18,21 +19,23 @@ stages:
             persistCredentials: false
           - task: UseNode@1
             inputs:
-              version: "24.x"
+              version: 24.x
           - task: Cache@2
             inputs:
-              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              key: npm | "$(Agent.OS)" | package-lock.json
               path: $(npm_config_cache)
           - script: npm ci
           - script: npm run lint
       - job: tests
         displayName: Tests
-        strategy:
-          matrix:
-            v24: { VERSION: "24.x" }
-            v26: { VERSION: "26.x" }
         variables:
           npm_config_cache: $(Pipeline.Workspace)/.npm
+        strategy:
+          matrix:
+            v24:
+              VERSION: 24.x
+            v26:
+              VERSION: 26.x
         steps:
           - checkout: self
             persistCredentials: false
@@ -41,47 +44,47 @@ stages:
               version: $(VERSION)
           - task: Cache@2
             inputs:
-              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              key: npm | "$(Agent.OS)" | package-lock.json
               path: $(npm_config_cache)
           - script: npm ci
           - script: npm test
+  - stage: security
+    displayName: Sécurité
+    dependsOn:
+      - verify
+    jobs:
       - job: gitleaks
-        displayName: Secrets (gitleaks)
+        displayName: Secrets (Gitleaks)
         steps:
           - checkout: self
             persistCredentials: false
             fetchDepth: 0
           - script: docker run --rm -v "$PWD:/repo:ro" -w /repo zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git . --redact
       - job: trivy
-        displayName: Dependencies (trivy)
+        displayName: Dépendances (Trivy)
         steps:
           - checkout: self
             persistCredentials: false
           - script: docker run --rm -v "$PWD:/repo:ro" -w /repo aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .
-      - job: semgrep
-        displayName: Code (semgrep)
-        steps:
-          - checkout: self
-            persistCredentials: false
-          - script: docker run --rm -v "$PWD:/repo:ro" -w /repo semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 semgrep scan --config p/default --error --metrics=off .
-      - job: hadolint
-        displayName: Dockerfile (hadolint)
-        steps:
-          - checkout: self
-            persistCredentials: false
-          - script: docker run --rm -v "$PWD:/repo:ro" -w /repo hadolint/hadolint:v2.17.0-alpine@sha256:4bddb3dfc0f5183dfd32ddd0d63b4371a472b1845dd967aef63bc2cd7a89a480 hadolint Dockerfile
   - stage: build
-    displayName: Build
-    dependsOn: [verify]
+    displayName: Compiler
+    dependsOn:
+      - security
     jobs:
       - job: build
         displayName: Build
+        variables:
+          npm_config_cache: $(Pipeline.Workspace)/.npm
         steps:
           - checkout: self
             persistCredentials: false
           - task: UseNode@1
             inputs:
-              version: "24.x"
+              version: 24.x
+          - task: Cache@2
+            inputs:
+              key: npm | "$(Agent.OS)" | package-lock.json
+              path: $(npm_config_cache)
           - script: npm ci
           - script: npm run build
           - task: PublishPipelineArtifact@1
@@ -89,14 +92,12 @@ stages:
               targetPath: dist
               artifactName: dist
   - stage: image
-    displayName: Image
-    dependsOn: [build]
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    displayName: Publier
+    dependsOn:
+      - build
     jobs:
       - job: image
-        displayName: Image
-        variables:
-          IMAGE: registry.example.com/my-app
+        displayName: Image Docker
         steps:
           - checkout: self
             persistCredentials: false
@@ -113,26 +114,26 @@ stages:
             inputs:
               targetPath: image.txt
               artifactName: image
-  - stage: approve
-    displayName: Approve
-    dependsOn: [image]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  - stage: deploy
+    displayName: Déployer
+    dependsOn:
+      - image
     jobs:
       - job: approve
-        displayName: Manual approval
+        displayName: Approbation
         pool: server
         timeoutInMinutes: 1440
         steps:
           - task: ManualValidation@1
             inputs:
               notifyUsers: ""
-              instructions: Check the build before production.
+              instructions: Vérifier avant de déployer
               onTimeout: reject
-  - stage: deploy
-    displayName: Deploy
-    dependsOn: [approve]
-    jobs:
       - job: deploy
-        displayName: Deploy
+        displayName: Production
+        dependsOn:
+          - approve
         steps:
           - checkout: none
           - task: DownloadPipelineArtifact@2

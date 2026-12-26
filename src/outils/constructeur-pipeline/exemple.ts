@@ -3,6 +3,7 @@
 // docs/references/pipeline.github.yml et pipeline.gitlab-ci.yml après lecture
 // YAML : 5 étapes, 7 jobs, 2 gates (Gitleaks et Trivy).
 import type { Pipeline, BlocPose } from './modele.ts';
+import { VERSIONS } from './versions.ts';
 
 function pose(id: string, bloc: string, options: Record<string, string> = {}): BlocPose {
   return { id, bloc, options };
@@ -70,3 +71,22 @@ export const EXEMPLE: Pipeline = {
     },
   ],
 };
+
+// Même exemple pour un autre langage (Python, Java) : seuls la version, la
+// matrice et le dossier d'artefact changent, lus dans data/catalogue/versions.json.
+export function exemplePour(langage: 'node' | 'python' | 'java'): Pipeline {
+  const m = JSON.parse(JSON.stringify(EXEMPLE)) as Pipeline;
+  const profil = VERSIONS.langages[langage] ?? VERSIONS.langages.node;
+  m.projet.langage = langage;
+  m.projet.version = profil.version;
+  for (const job of m.etapes.flatMap((e) => e.jobs)) {
+    for (const b of job.blocs) {
+      if (b.bloc === 'matrice') b.options.versions = profil.matrice.join(',');
+      if (b.bloc === 'artefact') {
+        b.options.nom = profil.dossier;
+        b.options.dossier = `${profil.dossier}/`;
+      }
+    }
+  }
+  return m;
+}

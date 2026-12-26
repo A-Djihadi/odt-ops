@@ -9,6 +9,7 @@ import { EXEMPLE } from './exemple.ts';
 import { appliquer, graphe } from './appliquer.ts';
 import { generer as genererGithub } from './cibles/github.ts';
 import { generer as genererGitlab } from './cibles/gitlab.ts';
+import { generer as genererAzure } from './cibles/azure.ts';
 
 export interface Constructeur {
   cibles: { id: string; titre: string; fichier: string }[];
@@ -22,11 +23,13 @@ export interface Constructeur {
 const CIBLES = [
   { id: 'github', titre: 'GitHub Actions', fichier: '.github/workflows/ci.yml' },
   { id: 'gitlab', titre: 'GitLab CI', fichier: '.gitlab-ci.yml' },
+  { id: 'azure', titre: 'Azure Pipelines', fichier: 'azure-pipelines.yml' },
 ];
 
 export function generer(m: Pipeline, cible: string): Resultat {
   if (cible === 'github') return genererGithub(m);
   if (cible === 'gitlab') return genererGitlab(m);
+  if (cible === 'azure') return genererAzure(m);
   return { ok: false, erreur: { message: `Cible inconnue : ${cible}.` } };
 }
 
