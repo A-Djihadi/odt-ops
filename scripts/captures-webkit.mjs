@@ -3,7 +3,7 @@
 import { webkit } from '@playwright/test';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:8097';
-const pages = ['/azure-pipelines/'];
+const pages = ['/azure-pipelines/', '/jenkins/', '/jenkins-shared-library/'];
 const tailles = [{ w: 390, h: 844, nom: '390' }, { w: 1440, h: 900, nom: '1440' }];
 const schemes = [{ scheme: 'light', nom: 'light' }, { scheme: 'dark', nom: 'dark' }];
 

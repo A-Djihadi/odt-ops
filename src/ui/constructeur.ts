@@ -200,7 +200,9 @@ export function demarrerConstructeur(racine: HTMLElement, cible: string): void {
     if (sortiesCode.length > 1) {
       const onglets = el('div', { class: 'tabs', 'data-fichiers': '' });
       sortiesCode.forEach((s, i) => {
-        onglets.append(el('button', { type: 'button', 'data-action': 'choisir-fichier', 'data-fichier': String(i), 'aria-current': i === actif ? 'page' : '' }, [s.fichier ?? s.titre]));
+        const attributs: Record<string, string> = { type: 'button', 'data-action': 'choisir-fichier', 'data-fichier': String(i) };
+        if (i === actif) attributs['aria-current'] = 'page';
+        onglets.append(el('button', attributs, [s.fichier ?? s.titre]));
       });
       frag.append(onglets);
     }
