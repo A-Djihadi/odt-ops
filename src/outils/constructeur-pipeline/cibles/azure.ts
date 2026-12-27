@@ -174,7 +174,6 @@ function genererJob(job: Job, blocs: BlocPose[], p: Pipeline, dependsOn: string[
         });
         break;
       case 'image': {
-        const IMAGE = pose.options.registre ?? 'ghcr.io/my-org/my-app';
         steps.push(checkout(false));
         steps.push({ task: 'Docker@2', inputs: { command: 'login', containerRegistry: 'my-registry-connection' } });
         steps.push({
@@ -219,7 +218,12 @@ function genererJob(job: Job, blocs: BlocPose[], p: Pipeline, dependsOn: string[
   if (installPendu) steps.push({ script: langage.install });
 
   const jobYaml: Record<string, unknown> = { job: job.id, displayName: job.titre };
-  if (avecCache) jobYaml.variables = { [langage.cacheVariable]: langage.cacheDossier };
+  const variables: Record<string, string> = {};
+  if (avecCache) variables[langage.cacheVariable] = langage.cacheDossier;
+  // Le script d'image lit $IMAGE : la variable doit être déclarée sur le job.
+  const image = blocs.find((b) => b.bloc === 'image');
+  if (image) variables.IMAGE = image.options.registre ?? 'ghcr.io/my-org/my-app';
+  if (Object.keys(variables).length > 0) jobYaml.variables = variables;
   if (matrice) {
     const versions = (matrice.options.versions ?? langage.matrice.join(',')).split(',').map((v) => v.trim());
     const lignes: Record<string, { VERSION: string }> = {};

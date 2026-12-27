@@ -98,6 +98,8 @@ stages:
     jobs:
       - job: image
         displayName: Image Docker
+        variables:
+          IMAGE: ghcr.io/my-org/my-app
         steps:
           - checkout: self
             persistCredentials: false

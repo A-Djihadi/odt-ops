@@ -7,6 +7,7 @@ import Ajv from 'ajv';
 import { generer } from './constructeur.ts';
 import { exemplePour } from './exemple.ts';
 import type { Resultat } from '../../lib/types.ts';
+import type { Pipeline } from './modele.ts';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const racine = resolve(ici, '../../..');
@@ -51,6 +52,15 @@ function stringifierScalaires(valeur: unknown): unknown {
     return resultat;
   }
   return valeur;
+}
+
+// Un pipeline minimal d'une seule étape portant un unique gate, pour vérifier
+// les commandes des gates qui ne figurent pas dans le modèle d'exemple.
+function pipelineAvecGate(bloc: string): Pipeline {
+  return {
+    projet: { langage: 'node', version: '24', branche: 'main' },
+    etapes: [{ id: 'security', titre: 'Sécurité', jobs: [{ id: bloc, titre: bloc, blocs: [{ id: `${bloc}-gate`, bloc, options: {} }] }] }],
+  };
 }
 
 describe('constructeur-pipeline : Azure Pipelines', () => {
@@ -109,5 +119,22 @@ describe('constructeur-pipeline : Azure Pipelines', () => {
     // Le job de déploiement suit l'approbation, pas une autre étape.
     const jobs = parNom.deploy.jobs as { job: string; dependsOn?: string[] }[];
     expect(jobs.find((j) => j.job === 'deploy')?.dependsOn).toEqual(['approve']);
+  });
+
+  it('le job d’image définit IMAGE, la variable shell utilisée dans son script', () => {
+    const r = generer(exemplePour('node'), 'azure');
+    expect(r.ok).toBe(true);
+    const stages = (yaml(texteCode(r)) as { stages: { stage: string; jobs: { job: string; variables?: Record<string, unknown> }[] }[] }).stages;
+    const jobImage = stages.find((s) => s.stage === 'image')!.jobs.find((j) => j.job === 'image')!;
+    expect(jobImage.variables?.IMAGE).toBe('ghcr.io/my-org/my-app');
+  });
+
+  it('les gates Semgrep et Hadolint reprennent les commandes de l’ancienne référence', () => {
+    const semgrep = generer(pipelineAvecGate('semgrep'), 'azure');
+    expect(semgrep.ok).toBe(true);
+    expect(texteCode(semgrep)).toContain('semgrep scan --config p/default --error --metrics=off .');
+    const hadolint = generer(pipelineAvecGate('hadolint'), 'azure');
+    expect(hadolint.ok).toBe(true);
+    expect(texteCode(hadolint)).toContain('hadolint Dockerfile');
   });
 });
