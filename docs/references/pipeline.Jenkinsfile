@@ -50,7 +50,7 @@ pipeline {
         stage('Dépendances (Trivy)') {
           agent { docker { image 'aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36'; args '--entrypoint=' } }
           steps {
-            sh 'trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .'
+            sh 'trivy --cache-dir .trivycache fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .'
           }
         }
       }
@@ -80,7 +80,7 @@ pipeline {
       }
     }
     stage('Déployer') {
-      when { branch 'main' }
+      when { beforeInput true; branch 'main' }
       agent any
       input {
         message 'Vérifier avant de déployer'

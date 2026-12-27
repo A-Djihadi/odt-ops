@@ -67,10 +67,19 @@ export function generer(p: Pipeline): Resultat {
   return { ok: true, sorties, alertes: uniques };
 }
 
-// Shared library : enveloppe le Jenkinsfile dans vars/<nom>.groovy (déf. call +
+// Identifiant Groovy valide pour le fichier `vars/` et l'appel : `my-shared-library`
+// devient `mySharedLibrary` (un tiret dans un appel serait lu comme une
+// soustraction). Le nom de la bibliothèque dans `@Library('...')`, lui, garde
+// ses tirets.
+export function identifiantGroovy(nom: string): string {
+  return nom.replace(/-+([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+}
+
+// Shared library : enveloppe le Jenkinsfile dans vars/<id>.groovy (déf. call +
 // pipeline entier) et ajoute le Jenkinsfile d'appel `@Library('<biblio>@<version>') _`.
 export function genererSharedLibrary(p: Pipeline, nom: string, version: string): Resultat {
   const r = generer(p);
+  const id = identifiantGroovy(nom);
   const jenkinsfile = r.ok ? (r.sorties[0] as { texte: string }).texte : '';
   const corps = jenkinsfile.trimEnd().split('\n').map((l) => (l ? `  ${l}` : l)).join('\n');
   const groovy = [
@@ -81,11 +90,11 @@ export function genererSharedLibrary(p: Pipeline, nom: string, version: string):
     '}',
     '',
   ].join('\n');
-  const appel = `@Library('${nom}@${version}') _\n\n${nom}()\n`;
+  const appel = `@Library('${nom}@${version}') _\n\n${id}()\n`;
   return {
     ok: true,
     sorties: [
-      { type: 'code', titre: 'Shared library', langage: 'groovy', texte: groovy, fichier: `vars/${nom}.groovy` },
+      { type: 'code', titre: 'Shared library', langage: 'groovy', texte: groovy, fichier: `vars/${id}.groovy` },
       { type: 'code', titre: "Jenkinsfile d'appel", langage: 'groovy', texte: appel, fichier: 'Jenkinsfile' },
     ],
     alertes: r.ok ? r.alertes : [],
@@ -137,7 +146,10 @@ function corpsJob(job: Job, p: Pipeline, version: string | null): string[] {
     const args = gate.id === 'semgrep' ? '' : "; args '--entrypoint='";
     lignes.push(`agent { docker { image '${imageGate(gate.id)}'${args} } }`);
   } else if (blocs.some((b) => b.bloc === 'image' || b.bloc === 'deployer' || b.bloc === 'approbation')) {
-    lignes.push("when { branch 'main' }");
+    // `input` est évalué avant `when` par défaut : sans `beforeInput true`, toute
+    // branche demanderait l'approbation de déploiement.
+    const aApprobation = blocs.some((b) => b.bloc === 'approbation');
+    lignes.push(aApprobation ? "when { beforeInput true; branch 'main' }" : "when { branch 'main' }");
     lignes.push('agent any');
   } else {
     lignes.push(`agent { docker { image '${imageNode(version)}' } }`);
@@ -234,7 +246,7 @@ function commandeGate(bloc: string, options: Record<string, string>): string {
     case 'gitleaks':
       return 'gitleaks git . --redact';
     case 'trivy':
-      return `trivy fs --scanners vuln,misconfig --severity ${options.gravite ?? 'HIGH,CRITICAL'} --exit-code 1 .`;
+      return `trivy --cache-dir .trivycache fs --scanners vuln,misconfig --severity ${options.gravite ?? 'HIGH,CRITICAL'} --exit-code 1 .`;
     case 'semgrep':
       return `semgrep scan --config ${options.regles ?? 'p/default'} --error --metrics=off .`;
     case 'hadolint':

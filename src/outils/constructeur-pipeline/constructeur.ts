@@ -26,7 +26,7 @@ const CIBLES = [
   { id: 'gitlab', titre: 'GitLab CI', fichier: '.gitlab-ci.yml' },
   { id: 'azure', titre: 'Azure Pipelines', fichier: 'azure-pipelines.yml' },
   { id: 'jenkins', titre: 'Jenkins', fichier: 'Jenkinsfile' },
-  { id: 'jenkins-shared-library', titre: 'Jenkins shared library', fichier: 'vars/my-shared-library.groovy' },
+  { id: 'jenkins-shared-library', titre: 'Jenkins shared library', fichier: 'vars/mySharedLibrary.groovy' },
 ];
 
 export function generer(m: Pipeline, cible: string): Resultat {
