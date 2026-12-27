@@ -24,6 +24,15 @@ function sansCommentaires(texte: string): string {
     .join('\n');
 }
 
+// Un pipeline minimal d'une seule étape portant un unique gate, pour vérifier
+// les commandes des gates qui ne figurent pas dans le modèle d'exemple.
+function pipelineAvecGate(bloc: string): Pipeline {
+  return {
+    projet: { langage: 'node', version: '24', branche: 'main' },
+    etapes: [{ id: 'security', titre: 'Sécurité', jobs: [{ id: bloc, titre: bloc, blocs: [{ id: `${bloc}-gate`, bloc, options: {} }] }] }],
+  };
+}
+
 function texteCode(resultat: Resultat): string {
   if (!resultat.ok) throw new Error(resultat.erreur?.message ?? 'échec');
   const code = resultat.sorties.find((s) => s.type === 'code');
@@ -47,11 +56,11 @@ describe('constructeur-pipeline : Jenkins', () => {
     expect(texte).not.toContain('matrix');
   });
 
-  it('la shared library donne vars/<nom>.groovy et un Jenkinsfile @Library, tous deux téléchargeables', () => {
+  it('la shared library donne vars/<id>.groovy en camelCase et un Jenkinsfile @Library', () => {
     const r = generer(exemplePour('node'), 'jenkins-shared-library');
     expect(r.ok).toBe(true);
     const sorties = r.ok ? r.sorties : [];
-    const groovy = sorties.find((s) => s.type === 'code' && s.fichier === 'vars/my-shared-library.groovy');
+    const groovy = sorties.find((s) => s.type === 'code' && s.fichier === 'vars/mySharedLibrary.groovy');
     const appel = sorties.find((s) => s.type === 'code' && s.fichier === 'Jenkinsfile');
     expect(groovy).toBeDefined();
     expect(appel).toBeDefined();
@@ -59,7 +68,10 @@ describe('constructeur-pipeline : Jenkins', () => {
     expect(texteGroovy).toContain('def call(Map params = [:]) {');
     expect(texteGroovy).toContain('pipeline {');
     const texteAppel = (appel as { texte: string }).texte;
+    // Le nom de la bibliothèque garde ses tirets, l'appel porte l'identifiant camelCase.
     expect(texteAppel).toContain("@Library('my-shared-library@main') _");
+    expect(texteAppel).toContain('mySharedLibrary()');
+    expect(texteAppel).not.toContain('my-shared-library()');
   });
 
   it("apostrophe et $ dans une commande : échappés en Groovy ; retour à la ligne : triples apostrophes", () => {
@@ -84,5 +96,27 @@ describe('constructeur-pipeline : Jenkins', () => {
 
   it('echapperGroovy neutralise antislash, apostrophe et dollar', () => {
     expect(echapperGroovy("a'b$c\\d")).toBe("a\\'b\\$c\\\\d");
+  });
+
+  it('l’approbation est conditionnée à la branche avant l’input (beforeInput)', () => {
+    const r = generer(exemplePour('node'), 'jenkins');
+    expect(r.ok).toBe(true);
+    expect(texteCode(r)).toContain("when { beforeInput true; branch 'main' }");
+  });
+
+  it('Trivy écrit son cache dans .trivycache, lisible par l’utilisateur Jenkins', () => {
+    const r = generer(exemplePour('node'), 'jenkins');
+    expect(r.ok).toBe(true);
+    expect(texteCode(r)).toContain('trivy --cache-dir .trivycache fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .');
+  });
+
+  it('les gates Semgrep et Hadolint reprennent les commandes de l’ancienne référence', () => {
+    const semgrep = generer(pipelineAvecGate('semgrep'), 'jenkins');
+    expect(semgrep.ok).toBe(true);
+    expect(texteCode(semgrep)).toContain('semgrep scan --config p/default --error --metrics=off .');
+    expect(texteCode(semgrep)).toContain('environment { HOME = "${WORKSPACE}" }');
+    const hadolint = generer(pipelineAvecGate('hadolint'), 'jenkins');
+    expect(hadolint.ok).toBe(true);
+    expect(texteCode(hadolint)).toContain('hadolint Dockerfile');
   });
 });

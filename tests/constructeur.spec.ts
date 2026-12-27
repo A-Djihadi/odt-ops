@@ -225,6 +225,7 @@ test.describe('constructeur de pipeline : Jenkins', () => {
     await expect(page.locator('[data-code] code')).toContainText('def call(Map params = [:]) {');
     await onglets.nth(1).click();
     await expect(page.locator('[data-code] code')).toContainText("@Library('my-shared-library@main') _");
+    await expect(page.locator('[data-code] code')).toContainText('mySharedLibrary()');
   });
 });
 
