@@ -151,6 +151,17 @@ function corpsJob(job: Job, p: Pipeline, version: string | null): string[] {
     lignes.push('environment { HOME = "${WORKSPACE}" }');
   }
 
+  // Bloc « approbation » : une directive `input` au niveau de l'étape (avant
+  // `steps`), pas un step — sinon le convertisseur déclaratif la refuse.
+  const approbation = blocs.find((b) => b.bloc === 'approbation');
+  if (approbation) {
+    const message = approbation.options.message ?? 'Vérifier avant de déployer';
+    lignes.push('input {');
+    lignes.push(`  message '${echapperGroovy(message)}'`);
+    lignes.push("  ok 'Deploy'");
+    lignes.push('}');
+  }
+
   lignes.push('steps {');
   const etapes: string[] = [];
   for (const pose of blocs) etapes.push(...etapesBloc(pose, blocs));
@@ -189,10 +200,9 @@ function etapesBloc(pose: BlocPose, tous: BlocPose[]): string[] {
         "stash name: 'image', includes: 'image.txt'",
       ];
     }
-    case 'approbation': {
-      const message = pose.options.message ?? 'Vérifier avant de déployer';
-      return [`input {\n  message '${echapperGroovy(message)}'\n  ok 'Deploy'\n}`];
-    }
+    case 'approbation':
+      // Émise comme directive `input` au niveau de l'étape (corpsJob).
+      return [];
     case 'deployer': {
       const deploiement = pose.options.deploiement ?? 'deployment/my-app';
       const conteneur = pose.options.conteneur ?? 'my-app';

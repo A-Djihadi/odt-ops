@@ -82,11 +82,11 @@ pipeline {
     stage('Déployer') {
       when { branch 'main' }
       agent any
+      input {
+        message 'Vérifier avant de déployer'
+        ok 'Deploy'
+      }
       steps {
-        input {
-          message 'Vérifier avant de déployer'
-          ok 'Deploy'
-        }
         unstash 'image'
         withKubeConfig([credentialsId: 'kubeconfig']) {
           sh 'kubectl set image deployment/my-app my-app="$(cat image.txt)"'
