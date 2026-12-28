@@ -374,7 +374,16 @@ function parcourir(
   if (ancre) pile.delete(ancre);
 }
 
-export function lireYaml(texte: string): LectureYaml {
+export interface OptionsLecture {
+  /**
+   * Entiers lus en BigInt (aucune perte au-delà de 2^53) ; `1` (entier) et
+   * `1.0` (flottant) restent distincts. Le JSON rendu écrit alors ces entiers
+   * en texte : à réserver aux outils qui comparent des valeurs (comparateur).
+   */
+  entiersExacts?: boolean;
+}
+
+export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYaml {
   if (texte.trim() === '') {
     return { ok: true, valeur: null, json: 'null', nbDocuments: 0, alertes: [] };
   }
@@ -384,7 +393,7 @@ export function lireYaml(texte: string): LectureYaml {
   try {
     // uniqueKeys: false évite la comparaison quadratique de la bibliothèque ;
     // les clés dupliquées sont détectées ci-dessous pendant le parcours.
-    docs = parseAllDocuments(texte, { uniqueKeys: false }) as Document.Parsed[];
+    docs = parseAllDocuments(texte, { uniqueKeys: false, intAsBigInt: options.entiersExacts === true }) as Document.Parsed[];
   } catch (err) {
     return {
       ok: false,
@@ -470,7 +479,9 @@ export function lireYaml(texte: string): LectureYaml {
   const valeur = valeurs.length === 1 ? valeurs[0] : valeurs;
   let json: string;
   try {
-    json = JSON.stringify(valeur, null, 2);
+    json = options.entiersExacts
+      ? JSON.stringify(valeur, (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v), 2)
+      : JSON.stringify(valeur, null, 2);
   } catch (err) {
     if (err instanceof Error && /circular/i.test(err.message)) {
       return {
