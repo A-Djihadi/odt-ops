@@ -228,6 +228,24 @@ test('clavier : Tab atteint les champs, le dépôt, les vues et Copier ; Entrée
   await expect(visible(page)).toHaveAttribute('data-panneau', 'ligne');
 });
 
+test('aucune violation de CSP pendant la saisie, le dépôt et le changement de vue', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy|Content-Security-Policy|Refused to/i.test(m.text())) violations.push(m.text());
+  });
+  await page.goto(URL_OUTIL);
+  await page.evaluate(() => {
+    document.addEventListener('securitypolicyviolation', (e) => console.error(`Refused to ${e.violatedDirective}`));
+  });
+  await page.fill('textarea[name="avant"]', 'a: 1\nb: [1, 2]\n');
+  await deposer(page, 'apres', { nom: 'apres.json', texte: '{"a": 2, "b": [2, 1]}' });
+  await expect(resultat(page)).toContainText('Liste réordonnée');
+  await page.getByRole('button', { name: 'Par mot' }).click({ delay: 120 });
+  await page.getByRole('button', { name: 'Retirer apres.json' }).click({ delay: 120 });
+  await page.waitForTimeout(300);
+  expect(violations).toEqual([]);
+});
+
 test('lien réciproque avec le validateur YAML', async ({ page }) => {
   await page.goto(URL_OUTIL);
   await expect(page.locator('article a[href="/outils/validateur-yaml/"]')).toHaveText('Validateur YAML');
