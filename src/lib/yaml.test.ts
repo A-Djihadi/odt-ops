@@ -131,6 +131,14 @@ describe('lireYaml — conseils et positions exacts', () => {
     expect(r.ok).toBe(false);
     expect(r.erreur!.ligne).toBe(2);
   });
+
+  it('liste mal alignée : conseil d’aligner le tiret, pas de retirer l’indentation', () => {
+    const r = lireYaml('l:\n  - a\n - b\n');
+    expect(r.ok).toBe(false);
+    expect(r.erreur!.ligne).toBe(3);
+    expect(r.erreur!.message.toLowerCase()).toContain('tiret');
+    expect(r.erreur!.message).not.toContain('Retire');
+  });
 });
 
 describe('lireYaml — alias', () => {
@@ -185,6 +193,22 @@ describe('lireYaml — clés dupliquées', () => {
     expect(d).toBeTruthy();
     expect(d!.message).toContain('a:b');
     expect(d!.message).not.toContain('"a');
+  });
+
+  it('annonce « aux lignes 1 et 3 », pas « les lignes »', () => {
+    const r = lireYaml('image: a\nport: 1\nimage: b');
+    const d = r.alertes.find((a) => a.titre === 'Clé dupliquée');
+    expect(d).toBeTruthy();
+    expect(d!.message).toContain('image apparaît aux lignes 1 et 3');
+    expect(d!.message).not.toContain('les lignes');
+  });
+
+  it('deux fois sur la même ligne : « 2 fois à la ligne 1 »', () => {
+    const r = lireYaml('x: {a: 1, a: 2}');
+    const d = r.alertes.find((a) => a.titre === 'Clé dupliquée');
+    expect(d).toBeTruthy();
+    expect(d!.message).toContain('a apparaît 2 fois à la ligne 1');
+    expect(d!.message).not.toContain('les lignes 1 et 1');
   });
 });
 

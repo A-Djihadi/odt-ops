@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { brancherCopie, texteACopier } from './client.ts';
+import { brancherCopie, delaiArret, messageArret, texteACopier } from './client.ts';
 
 // Copie du bouton « Copier » (ticket 14, correction) : pour une sortie `code`,
 // la copie est exactement le texte affiché — indentation, retours à la ligne et
@@ -40,6 +40,15 @@ describe('texteACopier', () => {
     expect(texte).toBe('{\n  "a": "x   y"\n}');
     expect(texte).not.toContain('JSON');
     expect(texte).not.toContain('1\n2');
+  });
+});
+
+describe('delaiArret et messageArret', () => {
+  it('5 s pour un outil de lecture, 2 s sinon, message avec le bon délai', () => {
+    expect(delaiArret(true)).toBe(5000);
+    expect(delaiArret(false)).toBe(2000);
+    expect(messageArret(5000)).toContain('5 s');
+    expect(messageArret(2000)).toContain('2 s');
   });
 });
 

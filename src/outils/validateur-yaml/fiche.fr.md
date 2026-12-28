@@ -1,4 +1,4 @@
-YAML structure des données avec des indentations et des tirets, là où JSON utilise des accolades. Colle ton YAML pour vérifier sa syntaxe, repérer les clés dupliquées et les pièges des booléens, puis copie le résultat en JSON. Tout se passe dans ton navigateur : ton texte n'est ni envoyé ni enregistré. La lecture tient dans le navigateur pour un fichier jusqu'à 400 Ko.
+YAML structure des données avec des indentations et des tirets, là où JSON utilise des accolades. Colle ton YAML pour vérifier sa syntaxe, repérer les clés dupliquées et les pièges des booléens, puis copie le résultat en JSON. Tout se passe dans ton navigateur : ton texte n'est ni envoyé ni enregistré. La lecture tient dans le navigateur pour un fichier jusqu'à 100 Ko.
 
 ## FAQ
 

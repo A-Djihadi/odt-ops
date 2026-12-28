@@ -1,7 +1,7 @@
 import { lireYaml } from '../../lib/yaml.ts';
 import type { Contexte, Entree, Outil, Resultat } from '../../lib/types.ts';
 
-const TAILLE_MAX = 400_000; // 400 Ko : la lecture tient sous 2 s dans le navigateur
+const TAILLE_MAX = 100_000; // 100 Ko : la lecture tient sous 5 s dans le navigateur
 
 export const outil: Outil = {
   slug: 'validateur-yaml',
@@ -31,7 +31,7 @@ export const outil: Outil = {
     if (new TextEncoder().encode(texte).length > TAILLE_MAX) {
       return {
         ok: false,
-        erreur: { titre: 'Fichier trop lourd', message: 'Ton YAML dépasse 400 Ko. Raccourcis le texte.' },
+        erreur: { titre: 'Fichier trop lourd', message: 'Ton YAML dépasse 100 Ko. Raccourcis le texte.' },
       };
     }
     const r = lireYaml(texte);

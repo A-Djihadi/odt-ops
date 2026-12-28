@@ -107,12 +107,16 @@ function ouvertureDelimiteur(source: string, limite: number, ouvrant: string, fe
   return pile.length ? pile[pile.length - 1] : -1;
 }
 
-// « 1 et 3 » pour deux lignes, « 1, 2 et 3 » pour davantage.
-function lignesTexte(lignes: number[]): string {
-  if (lignes.length === 1) return `la ligne ${lignes[0]}`;
-  if (lignes.length === 2) return `les lignes ${lignes[0]} et ${lignes[1]}`;
-  const debut = lignes.slice(0, -1).join(', ');
-  return `les lignes ${debut} et ${lignes[lignes.length - 1]}`;
+// « aux lignes 1 et 3 » pour des lignes distinctes, « 2 fois à la ligne 1 »
+// quand la clé revient plusieurs fois sur la même ligne.
+function apparaitTexte(lignes: number[]): string {
+  const uniques = [...new Set(lignes)];
+  if (uniques.length === 1) {
+    return lignes.length === 1 ? `à la ligne ${uniques[0]}` : `${lignes.length} fois à la ligne ${uniques[0]}`;
+  }
+  if (uniques.length === 2) return `aux lignes ${uniques[0]} et ${uniques[1]}`;
+  const debut = uniques.slice(0, -1).join(', ');
+  return `aux lignes ${debut} et ${uniques[uniques.length - 1]}`;
 }
 
 // Parmi les erreurs d'un document, celle qui pointe l'endroit à corriger.
@@ -180,10 +184,22 @@ function analyserErreur(err: YAMLError, source: string, debuts: number[]): Erreu
   if (err.code === 'MULTILINE_IMPLICIT_KEY') {
     // `a: 1` puis `  b: 2` : la ligne à corriger est la seconde.
     const ligne = dernier?.line ?? premier?.line;
+    const colonne = ligne ? premierNonBlanc(source, ligne) : undefined;
+    // Un tiret de liste mal aligné (` - b` sous `  - a`) est signalé comme une
+    // clé implicite : le vrai correctif est d'aligner le tiret, pas de retirer
+    // l'indentation.
+    const contenu = ligne ? (source.split('\n')[ligne - 1] ?? '') : '';
+    if (/^\s*-\s/.test(contenu)) {
+      return {
+        message: 'Aligne ce tiret sur les autres éléments de la liste.',
+        ligne,
+        colonne,
+      };
+    }
     return {
       message: 'Cette ligne est indentée sous une valeur simple. Retire l’indentation pour en faire une clé du même niveau.',
       ligne,
-      colonne: ligne ? premierNonBlanc(source, ligne) : undefined,
+      colonne,
     };
   }
 
@@ -296,7 +312,7 @@ function analyserMap(
       alertes.push({
         niveau: 'attention',
         titre: 'Clé dupliquée',
-        message: `La clé ${cle} apparaît ${lignesTexte(lignes)}. La dernière valeur est gardée.`,
+        message: `La clé ${cle} apparaît ${apparaitTexte(lignes)}. La dernière valeur est gardée.`,
       });
     }
   }

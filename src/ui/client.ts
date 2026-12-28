@@ -4,7 +4,16 @@ import { resultatVersNœuds } from './rendu.ts';
 import { remplacer } from './rendu-dom.ts';
 import type { Resultat } from '../lib/types.ts';
 
-const DELAI = 2000; // ms, avant arrêt du worker (ADR-0011)
+const DELAI_LECTURE = 5000; // ms, outils de lecture (YAML, fichiers) — ADR-0011
+const DELAI_AUTRE = 2000; // ms, autres outils
+
+export function delaiArret(lecture: boolean): number {
+  return lecture ? DELAI_LECTURE : DELAI_AUTRE;
+}
+
+export function messageArret(delai: number): string {
+  return `Calcul arrêté après ${delai / 1000} s. Essaie avec moins de données.`;
+}
 
 export function demarrer(racine: HTMLElement): void {
   const form = racine.querySelector('form');
@@ -13,6 +22,9 @@ export function demarrer(racine: HTMLElement): void {
   const erreurChamp = racine.querySelector<HTMLElement>('[data-erreur]');
   if (!form || !resultat) return;
   const slug = racine.dataset.outil ?? '';
+  // Le délai d'arrêt dépend de la mise en page « lecture » (outil.lecture) :
+  // 5 s pour les YAML/fichiers, 2 s pour les autres.
+  const delai = delaiArret(racine.classList.contains('lecture'));
 
   let worker: Worker | null = null;
   let chrono: ReturnType<typeof setTimeout> | null = null;
@@ -68,8 +80,8 @@ export function demarrer(racine: HTMLElement): void {
       if (courant !== id) return;
       worker?.terminate();
       worker = null;
-      traiter({ ok: false, erreur: { message: 'Calcul arrêté après 2 s. Essaie avec moins de données.' } });
-    }, DELAI);
+      traiter({ ok: false, erreur: { message: messageArret(delai) } });
+    }, delai);
   };
 
   form.addEventListener('input', executer);

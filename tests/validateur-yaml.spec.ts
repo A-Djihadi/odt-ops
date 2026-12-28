@@ -44,6 +44,30 @@ test('une bombe d’alias est refusée', async ({ page }) => {
   await expect(page.locator('#erreur-champ')).toContainText('alias', { timeout: 5000 });
 });
 
+test('95 Ko donnent un résultat, sans message d’arrêt', async ({ page }) => {
+  const construire = (valeur: string) => {
+    let texte = '';
+    for (let i = 0; texte.length < 95_000; i++) texte += `cle${i}: ${valeur}\n`;
+    return texte;
+  };
+  // `fill` passe par insertText, très lent sur ~95 Ko ; on pose la valeur puis
+  // on déclenche `input` (le même chemin que l'utilisateur, sans le clavier).
+  const saisir = (valeur: string) =>
+    page.locator('textarea[name="yaml"]').evaluate((el, val) => {
+      (el as HTMLTextAreaElement).value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, valeur);
+
+  await page.goto('/outils/validateur-yaml/');
+  await saisir(construire('valeur'));
+  await expect(page.locator('[data-resultat] .box')).toContainText('"cle0"', { timeout: 15000 });
+  await expect(page.locator('#erreur-champ')).toBeHidden();
+
+  await saisir(construire('no'));
+  await expect(page.locator('[data-resultat] .box')).toContainText('"cle0"', { timeout: 15000 });
+  await expect(page.locator('#erreur-champ')).toBeHidden();
+});
+
 test('la saisie ne déclenche aucune requête réseau', async ({ page }) => {
   const ORIGINE = new URL(process.env.BASE_URL ?? 'http://localhost:8080').origin;
   const externes: string[] = [];
