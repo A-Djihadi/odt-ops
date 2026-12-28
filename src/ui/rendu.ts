@@ -2,7 +2,7 @@
 // de nœuds neutre ; deux sérialiseurs l'affichent : `nœudVersHtml` (build,
 // HTML statique sans JavaScript) et `nœudVersDom` (navigateur, sans innerHTML).
 // Tout texte est échappé : un outil n'écrit jamais de HTML (ADR-0011).
-import type { Alerte, Resultat, Sortie } from '../lib/types.ts';
+import type { Alerte, Resultat, Sortie, VueDiff } from '../lib/types.ts';
 
 export interface Nœud {
   b: string;
@@ -35,11 +35,13 @@ export function nœudVersHtml(n: Nœud | string): string {
 
 const NIVEAU_LIBELLE: Record<Alerte['niveau'], string> = {
   info: 'Info',
+  succes: 'Correct',
   attention: 'Attention',
   danger: 'Danger',
 };
 const NIVEAU_CLASSE: Record<Alerte['niveau'], string> = {
   info: '',
+  succes: 'success',
   attention: 'warning',
   danger: 'danger',
 };
@@ -131,20 +133,138 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
             'div',
             { class: 'segments' },
             s.segments.map((seg) => {
-              const marque: Record<string, Nœud> = {
-                ajout: h('ins', {}, [`+ ${seg.texte}`]),
-                retrait: h('del', {}, [`− ${seg.texte}`]),
-                trouve: h('mark', {}, [seg.texte]),
+              // Le signe reste hors de la rature : seule la valeur est barrée
+              // ou soulignée (lisible sans la couleur).
+              const marque: Record<string, (Nœud | string)[]> = {
+                ajout: ['+ ', h('ins', {}, [seg.texte])],
+                retrait: ['− ', h('del', {}, [seg.texte])],
+                trouve: [h('mark', {}, [seg.texte])],
               };
-              return h('code', {}, seg.marque ? [marque[seg.marque]] : [seg.texte]);
+              return h('code', {}, seg.marque ? marque[seg.marque] : [seg.texte]);
             }),
           ),
         ]),
       ];
+    case 'differences':
+      return differencesVersNœuds(s);
     case 'graphe':
       // Rendu dans la page par la brique graphe (tickets 5 et suivants).
       return [h('div', { class: 'notice', 'data-graphe': s.titre }, ['Le schéma ne s’affiche pas ici.'])];
   }
+}
+
+const VUES: { vue: VueDiff; libelle: string }[] = [
+  { vue: 'chemin', libelle: 'Par chemin' },
+  { vue: 'ligne', libelle: 'Par ligne' },
+  { vue: 'mot', libelle: 'Par mot' },
+];
+
+// Valeur d'un côté : signe hors de la rature, valeur seule dans del ou ins.
+// Une clé absente de ce côté s'écrit « absente », sans signe.
+function valeurDiff(valeur: string | undefined, signe: '−' | '+'): Nœud {
+  if (valeur === undefined) return h('code', { class: 'absent' }, ['absente']);
+  return h('code', { class: 'valeur' }, [`${signe} `, h(signe === '+' ? 'ins' : 'del', {}, [valeur])]);
+}
+
+function rienANoter(texte: string): Nœud {
+  return h('p', { class: 'muted' }, [texte]);
+}
+
+function differencesVersNœuds(s: Extract<Sortie, { type: 'differences' }>): Nœud[] {
+  const vues = VUES.filter((v) => v.vue !== 'chemin' || s.chemins);
+  const largeur = String(Math.max(1, ...s.lignes.map((l) => l.numero), ...s.mots.map((l) => l.numero))).length;
+  const numero = (n: number) => String(n).padStart(largeur);
+  const suite = s.masquees
+    ? [h('p', { class: 'notice' }, [`Affichage limité : ${s.masquees} lignes modifiées de plus ne sont pas montrées.`])]
+    : [];
+
+  const panneau = (vue: VueDiff, enfants: Nœud[]): Nœud => {
+    const a: Record<string, string> = { 'data-panneau': vue };
+    if (vue !== s.vue) a.hidden = '';
+    return h('div', a, enfants);
+  };
+
+  const panneaux: Nœud[] = [];
+  if (s.chemins) {
+    panneaux.push(
+      panneau('chemin', [
+        ...(s.chemins.length === 0
+          ? [rienANoter('Aucun chemin ne change.')]
+          : s.chemins.map((g) =>
+              h('div', { class: 'box' }, [
+                h('div', { class: 'bar' }, [h('strong', {}, [g.titre]), h('small', {}, [g.detail])]),
+                ...(g.etat
+                  ? [h('p', { class: 'pad' }, [g.etat === 'ajoute' ? 'Présent seulement dans Après.' : 'Présent seulement dans Avant.'])]
+                  : g.changements.map((c) =>
+                      h('div', { class: 'change' }, [
+                        h('code', {}, [c.chemin]),
+                        valeurDiff(c.avant, '−'),
+                        h('span', { 'aria-hidden': 'true' }, ['→']),
+                        valeurDiff(c.apres, '+'),
+                      ]),
+                    )),
+              ]),
+            )),
+        ...(s.cheminsMasques
+          ? [h('p', { class: 'notice' }, [`Affichage limité : ${s.cheminsMasques} changements de plus ne sont pas montrés.`])]
+          : []),
+      ]),
+    );
+  }
+  panneaux.push(
+    panneau('ligne', [
+      s.lignes.length === 0
+        ? rienANoter('Aucune ligne ne change.')
+        : h(
+            'div',
+            { class: 'segments' },
+            s.lignes.map((l) =>
+              h('code', {}, [`${l.signe} ${numero(l.numero)}   `, h(l.signe === '+' ? 'ins' : 'del', {}, [l.texte])]),
+            ),
+          ),
+      ...suite,
+    ]),
+  );
+  panneaux.push(
+    panneau('mot', [
+      s.mots.length === 0
+        ? rienANoter('Aucun mot ne change.')
+        : h(
+            'div',
+            { class: 'segments' },
+            s.mots.map((l) => {
+              const enfants: (Nœud | string)[] = [`${l.signe ? `${l.signe} ` : ''}${numero(l.numero)}   `];
+              let precedentMarque = false;
+              for (const m of l.morceaux) {
+                if (!m.marque) {
+                  enfants.push(m.texte);
+                  precedentMarque = false;
+                  continue;
+                }
+                const signe = m.marque === 'ajout' ? '+' : '−';
+                // Ligne entière retirée ou ajoutée : son signe est déjà en tête.
+                if (!l.signe) enfants.push(`${precedentMarque ? ' ' : ''}${signe} `);
+                enfants.push(h(m.marque === 'ajout' ? 'ins' : 'del', {}, [m.texte]));
+                precedentMarque = true;
+              }
+              return h('code', {}, enfants);
+            }),
+          ),
+      ...suite,
+    ]),
+  );
+
+  return [
+    h('div', { class: 'differences', 'data-differences': '' }, [
+      h('div', { class: 'actions', role: 'group', 'aria-label': 'Vue des différences' }, [
+        ...vues.map((v) =>
+          h('button', { type: 'button', 'aria-pressed': String(v.vue === s.vue), 'data-vue': v.vue }, [v.libelle]),
+        ),
+        boutonCopier('Copier'),
+      ]),
+      ...panneaux,
+    ]),
+  ];
 }
 
 export function resultatVersNœuds(r: Resultat): Nœud[] {
@@ -162,9 +282,11 @@ export function resultatVersNœuds(r: Resultat): Nœud[] {
     ];
   }
   const MAX_ALERTES = 20;
-  const alertes = r.alertes.slice(0, MAX_ALERTES).map(alerteVersNœud);
-  if (r.alertes.length > MAX_ALERTES) {
-    alertes.push(h('div', { class: 'notice' }, [`… et ${r.alertes.length - MAX_ALERTES} autres alertes`]));
+  // Une alerte rattachée à un champ s'affiche sous ce champ (client.ts).
+  const visibles = r.alertes.filter((a) => !a.champ);
+  const alertes = visibles.slice(0, MAX_ALERTES).map(alerteVersNœud);
+  if (visibles.length > MAX_ALERTES) {
+    alertes.push(h('div', { class: 'notice' }, [`… et ${visibles.length - MAX_ALERTES} autres alertes`]));
   }
   const sorties = r.sorties.flatMap(sortieVersNœuds);
   return [...alertes, ...sorties];

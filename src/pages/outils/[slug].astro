@@ -35,14 +35,62 @@ const url = `${SITE_URL}${urlOutil(slug)}`;
 const jsonLd = jsonLdOutil(outil, fiche, url);
 const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o> => Boolean(o));
 const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
+// Deux champs multilignes (comparateur) : les champs côte à côte, le résultat
+// dessous, sur toute la largeur.
+const comparaison = outil.champs.filter((c) => c.type === 'texte' && c.multiligne).length >= 2;
 ---
 
 <Base title={titrePage(outil)} description={outil.resume} canonical={url} jsonLd={jsonLd}>
   <div class={outil.lecture ? 'outil lecture' : 'outil'} data-outil={outil.slug}>
     <small>{FAMILLES[outil.famille]}</small>
     <h1>{outil.titre}</h1>
-    <p class="lead">{outil.lecture ? outil.resume : <TexteCode texte={fiche.definition} />}</p>
+    <p class="lead">{outil.lecture ? (outil.chapeau ?? outil.resume) : <TexteCode texte={fiche.definition} />}</p>
 
+    {
+      comparaison && (
+        <form>
+          <div class="split comparaison">
+            {outil.champs.map((champ) =>
+              champ.type === 'texte' ? (
+                <div class="stack editor">
+                  <label>
+                    {champ.libelle}
+                    <textarea
+                      name={champ.nom}
+                      spellcheck="false"
+                      placeholder="Colle ton texte ici"
+                      data-erreurs={`erreur-${champ.nom} erreur-depot-${champ.nom}`}
+                      data-champ-principal={champ === outil.champs[0] ? '' : undefined}
+                    >{champ.exemple}</textarea>
+                  </label>
+                  <p class="error" id={`erreur-${champ.nom}`} data-erreur-champ={champ.nom} hidden></p>
+                  {champ.depot && (
+                    <div class="drop" data-depot={champ.nom} data-taille-max={String(champ.depot.tailleMax)}>
+                      <strong data-vide>Dépose un fichier</strong>
+                      <button type="button" data-choisir aria-label={`Choisir un fichier : ${champ.libelle}`}>
+                        Choisir un fichier
+                      </button>
+                      <strong data-charge data-nom-fichier hidden></strong>
+                      <button type="button" data-charge data-retirer hidden>
+                        Retirer
+                      </button>
+                      <input type="file" hidden tabindex="-1" aria-label={`Fichier : ${champ.libelle}`} />
+                    </div>
+                  )}
+                  {champ.depot && <p class="error" id={`erreur-depot-${champ.nom}`} data-erreur-depot={champ.nom} hidden></p>}
+                </div>
+              ) : null,
+            )}
+          </div>
+          <p class="error" id="erreur-champ" data-erreur hidden></p>
+          {outil.champs.map((champ) => (champ.type === 'texte' && champ.avertissement ? <p class="notice">{champ.avertissement}</p> : null))}
+        </form>
+      )
+    }
+
+    {comparaison && <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>}
+
+    {!comparaison && (
     <div class={multiligne ? 'split' : undefined}>
       <form>
         <div class={multiligne ? 'fields multiligne' : 'fields'}>
@@ -94,6 +142,7 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
 
       <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>
     </div>
+    )}
 
     <article>
       <h2>Comprendre</h2>

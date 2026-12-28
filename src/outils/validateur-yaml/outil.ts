@@ -25,7 +25,7 @@ export const outil: Outil = {
   ],
   // Le lien vers le validateur Kubernetes n'apparaît que lorsque ce dernier
   // existe dans le registre (PR suivante) : `outilParSlug` le filtre sinon.
-  lies: ['validateur-kubernetes'],
+  lies: ['comparateur-textes', 'validateur-kubernetes'],
   async executer(entree: Entree, _ctx: Contexte): Promise<Resultat> {
     const texte = entree['yaml'] ?? '';
     if (new TextEncoder().encode(texte).length > TAILLE_MAX) {

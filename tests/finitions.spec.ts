@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 // Jenkins, l'onglet de fichier est aligné sur le nom de fichier, et l'accueil
 // écrit « GitHub, GitLab, Azure, Jenkins ».
 
-const PAGES = ['/', '/github-actions/', '/gitlab-ci/', '/azure-pipelines/', '/jenkins/', '/jenkins-shared-library/', '/outils/validateur-yaml/'];
+const PAGES = ['/', '/github-actions/', '/gitlab-ci/', '/azure-pipelines/', '/jenkins/', '/jenkins-shared-library/', '/outils/validateur-yaml/', '/outils/comparateur-textes/'];
 
 test('aucun accent grave visible sur aucune page', async ({ page }) => {
   for (const url of PAGES) {
