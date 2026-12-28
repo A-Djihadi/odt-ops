@@ -27,6 +27,7 @@ textarea {
   padding: var(--space-12);
   width: var(--full);
   height: var(--editor-height);
+  margin-top: var(--space-4);
   resize: vertical;
 }
 
@@ -58,6 +59,43 @@ textarea:hover {
   background: transparent;
   max-height: var(--preview-height);
   overflow: auto;
+}
+
+/* Code numéroté : une marge de numéros à gauche, qui défile avec le code. */
+.box .code {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  overflow: auto;
+  max-height: var(--preview-height);
+}
+
+.box .code pre {
+  overflow: visible;
+  max-height: none;
+}
+
+.box .code .marge {
+  color: var(--muted);
+  text-align: right;
+  padding-right: var(--space-12);
+  user-select: none;
+  border-right: var(--hair) solid var(--line);
+}
+
+/* Outils en mise en page « lecture » (lot 2) : contenu plus étroit, comme la
+   maquette, et dépliants sur toute cette largeur (seul le texte de la réponse
+   reste limité à la largeur de lecture). */
+.outil.lecture {
+  max-width: var(--reading);
+  margin-inline: auto;
+}
+
+.outil.lecture article {
+  max-width: none;
+}
+
+.outil.lecture details.faq > p {
+  max-width: var(--article);
 }
 
 /* Diagnostics d'un validateur : une ligne par ressource ou par document. */

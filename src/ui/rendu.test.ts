@@ -78,4 +78,32 @@ describe('resultatVersNœuds', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
   });
+
+  it('limite l’affichage à 20 alertes puis « et N autres »', () => {
+    const alertes = Array.from({ length: 25 }, (_, i) => ({
+      niveau: 'attention' as const,
+      titre: 'Attention',
+      message: `Alerte ${i}`,
+    }));
+    const html = resultatVersNœuds({ ok: true, sorties: [], alertes })
+      .map(nœudVersHtml)
+      .join('');
+    expect(html).toContain('Alerte 19');
+    expect(html).not.toContain('Alerte 20');
+    expect(html).toContain('5 autres');
+  });
+
+  it('affiche les numéros de ligne du JSON en marge, hors du texte copié', () => {
+    const html = resultatVersNœuds({
+      ok: true,
+      sorties: [{ type: 'code', titre: 'JSON', langage: 'json', texte: '{\n  "a": 1\n}', boite: true }],
+      alertes: [],
+    })
+      .map(nœudVersHtml)
+      .join('');
+    expect(html).toContain('class="marge"');
+    expect(html).toContain('aria-hidden="true"');
+    // Le texte du code (celui que la copie prend) porte le JSON échappé.
+    expect(html).toContain('&quot;a&quot;: 1');
+  });
 });

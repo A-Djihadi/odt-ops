@@ -87,11 +87,16 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
     case 'code':
       if (s.boite) {
         // Boîte de conversion (validateur) : barre de titre + Copier, puis le
-        // code, comme la maquette du lot 2.
+        // code numéroté — la marge des numéros porte aria-hidden, donc la copie
+        // ne prend que le code.
+        const numeros = s.texte.split('\n').map((_, i) => String(i + 1)).join('\n');
         return [
           h('div', { class: 'box' }, [
             h('div', { class: 'bar' }, [h('strong', {}, [s.titre]), boutonCopier('Copier')]),
-            h('pre', { tabindex: '0', 'aria-label': `Code ${s.langage}` }, [h('code', {}, [s.texte])]),
+            h('div', { class: 'code' }, [
+              h('pre', { class: 'marge', 'aria-hidden': 'true' }, [h('code', {}, [numeros])]),
+              h('pre', { tabindex: '0', 'aria-label': `Code ${s.langage}` }, [h('code', {}, [s.texte])]),
+            ]),
           ]),
         ];
       }
@@ -156,7 +161,11 @@ export function resultatVersNœuds(r: Resultat): Nœud[] {
       ]),
     ];
   }
-  const alertes = r.alertes.map(alerteVersNœud);
+  const MAX_ALERTES = 20;
+  const alertes = r.alertes.slice(0, MAX_ALERTES).map(alerteVersNœud);
+  if (r.alertes.length > MAX_ALERTES) {
+    alertes.push(h('div', { class: 'notice' }, [`… et ${r.alertes.length - MAX_ALERTES} autres alertes`]));
+  }
   const sorties = r.sorties.flatMap(sortieVersNœuds);
   return [...alertes, ...sorties];
 }

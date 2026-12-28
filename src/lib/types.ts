@@ -70,6 +70,8 @@ export interface Outil {
   lies: string[];
   /** Court exemple affiché à droite de la ligne, sur l'accueil. */
   exempleAccueil?: string;
+  /** Mise en page « lecture » du lot 2 : contenu plus étroit, dépliants larges. */
+  lecture?: boolean;
   executer(entree: Entree, ctx: Contexte): Promise<Resultat>;
 }
 

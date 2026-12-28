@@ -38,10 +38,10 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
 ---
 
 <Base title={titrePage(outil)} description={outil.resume} canonical={url} jsonLd={jsonLd}>
-  <div class="outil" data-outil={outil.slug}>
+  <div class={outil.lecture ? 'outil lecture' : 'outil'} data-outil={outil.slug}>
     <small>{FAMILLES[outil.famille]}</small>
     <h1>{outil.titre}</h1>
-    <p class="lead"><TexteCode texte={fiche.definition} /></p>
+    <p class="lead">{outil.lecture ? outil.resume : <TexteCode texte={fiche.definition} />}</p>
 
     <div class={multiligne ? 'split' : undefined}>
       <form>
@@ -50,29 +50,26 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
             outil.champs.map((champ, i) => {
               if (champ.type === 'texte') {
                 return (
-                  <>
-                    <label>
-                      {champ.libelle}
-                      {champ.multiligne ? (
-                        <textarea
-                          name={champ.nom}
-                          spellcheck="false"
-                          data-champ-principal={i === 0 ? '' : undefined}
-                          aria-describedby="erreur-champ"
-                        >{champ.exemple}</textarea>
-                      ) : (
-                        <input
-                          type="text"
-                          name={champ.nom}
-                          value={champ.exemple}
-                          spellcheck="false"
-                          data-champ-principal={i === 0 ? '' : undefined}
-                          aria-describedby="erreur-champ"
-                        />
-                      )}
-                    </label>
-                    {champ.avertissement && <p class="notice">{champ.avertissement}</p>}
-                  </>
+                  <label>
+                    {champ.libelle}
+                    {champ.multiligne ? (
+                      <textarea
+                        name={champ.nom}
+                        spellcheck="false"
+                        data-champ-principal={i === 0 ? '' : undefined}
+                        aria-describedby="erreur-champ"
+                      >{champ.exemple}</textarea>
+                    ) : (
+                      <input
+                        type="text"
+                        name={champ.nom}
+                        value={champ.exemple}
+                        spellcheck="false"
+                        data-champ-principal={i === 0 ? '' : undefined}
+                        aria-describedby="erreur-champ"
+                      />
+                    )}
+                  </label>
                 );
               }
               return (
@@ -87,8 +84,12 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
               );
             })
           }
+          {/* L'erreur vient juste sous le champ ; l'encart de confidentialité passe après. */}
+          <p class="error" id="erreur-champ" data-erreur hidden></p>
+          {outil.champs.map((champ) =>
+            champ.avertissement ? <p class="notice">{champ.avertissement}</p> : null,
+          )}
         </div>
-        <p class="error" id="erreur-champ" data-erreur hidden></p>
       </form>
 
       <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>
@@ -96,6 +97,13 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
 
     <article>
       <h2>Comprendre</h2>
+      {
+        outil.lecture && (
+          <p>
+            <TexteCode texte={fiche.definition} />
+          </p>
+        )
+      }
       <Faq faq={fiche.faq} />
       {
         fiche.sources.length > 0 && (
