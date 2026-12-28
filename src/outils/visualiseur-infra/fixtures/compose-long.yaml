@@ -1,0 +1,47 @@
+# Fixture écrite pour le visualiseur d'infra : la forme longue de Compose
+# (depends_on en objet, ports et volumes en objet, montage d'un dossier,
+# deux réseaux, variables d'environnement) et deux liens cassés.
+name: boutique
+services:
+  proxy:
+    image: traefik:v3.5
+    ports:
+      - target: 80
+        published: 80
+        host_ip: 127.0.0.1
+      - "443:443"
+    volumes:
+      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+    networks: [public]
+    depends_on:
+      api:
+        condition: service_healthy
+  api:
+    image: ghcr.io/my-org/api:2.1.0
+    environment:
+      DATABASE_URL: postgres://api:motdepasse@db:5432/api
+    networks:
+      public: {}
+      interne:
+        aliases: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+        required: false
+    volumes:
+      - type: volume
+        source: televersements
+        target: /srv/uploads
+  db:
+    image: postgres:17
+    environment: [POSTGRES_PASSWORD=motdepasse]
+    volumes: ["pgdata:/var/lib/postgresql/data", "sauvegardes:/backup"]
+    networks: [interne, supervision]
+networks:
+  public: {}
+  interne: {}
+volumes:
+  pgdata: {}
+  televersements: {}
