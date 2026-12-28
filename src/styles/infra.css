@@ -197,6 +197,8 @@
 }
 
 .infra .exporter {
+  justify-content: flex-start;
+  gap: var(--space-8);
   padding: var(--space-8) var(--space-16);
   border-top: var(--hair) solid var(--line);
   border-bottom: 0;
