@@ -22,8 +22,7 @@ test('accueil : carte « Construire un pipeline » et exemples à droite de chaq
   await expect(feature).toHaveCount(1);
   await expect(feature).toHaveAttribute('href', '/github-actions/');
   await expect(feature).toContainText('Construire un pipeline');
-  await expect(feature).toContainText('GitHub Actions');
-  await expect(feature).toContainText('GitLab CI');
+  await expect(feature).toContainText('GitHub, GitLab, Azure, Jenkins');
   // Les exemples à droite de chaque ligne d'outil.
   await expect(page.locator('.directory .row', { hasText: 'Cron expliqué' })).toContainText('30 8 * * 1-5');
   await expect(page.locator('.directory .row', { hasText: 'Calculateur CIDR' })).toContainText('192.168.1.0/24');
@@ -34,7 +33,7 @@ test('accueil : carte « Construire un pipeline » et exemples à droite de chaq
 
 test('accueil : la recherche trouve le constructeur', async ({ page }) => {
   await page.goto('/');
-  for (const q of ['pipeline', 'GitHub Actions', 'GitLab CI']) {
+  for (const q of ['pipeline', 'GitHub', 'GitLab', 'Azure', 'Jenkins']) {
     await page.fill('.search input', q);
     await expect(page.locator('.directory .feature')).toBeVisible();
     await expect(page.locator('.directory .row', { hasText: 'Constructeur de pipeline' })).toBeVisible();

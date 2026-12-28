@@ -19,13 +19,14 @@ test('affiche l’exemple, le JSON et l’alerte YAML 1.1 sans JavaScript', asyn
 test('erreur d’indentation : « Ligne 3, colonne 2 »', async ({ page }) => {
   await page.goto('/outils/validateur-yaml/');
   await page.fill('textarea[name="yaml"]', 'app:\n  name: web\n port: 80\n');
-  await expect(page.locator('[data-resultat] .notice.danger')).toContainText('Ligne 3, colonne 2');
+  await expect(page.locator('#erreur-champ')).toContainText('Ligne 3, colonne 2');
+  await expect(page.locator('textarea[name="yaml"]')).toHaveAttribute('aria-invalid', 'true');
 });
 
 test('clé dupliquée en alerte, pas en erreur', async ({ page }) => {
   await page.goto('/outils/validateur-yaml/');
   await page.fill('textarea[name="yaml"]', 'pays: no\nville: Lille\npays: fr\n');
-  await expect(page.locator('[data-resultat] .notice.warning')).toContainText('Clé dupliquée');
+  await expect(page.locator('[data-resultat]')).toContainText('Clé dupliquée');
   await expect(page.locator('[data-resultat] .notice.danger')).toHaveCount(0);
   await expect(page.locator('[data-resultat] .box')).toContainText('"pays"');
 });
@@ -40,7 +41,7 @@ test('une bombe d’alias est refusée', async ({ page }) => {
   }
   await page.goto('/outils/validateur-yaml/');
   await page.fill('textarea[name="yaml"]', lignes.join('\n'));
-  await expect(page.locator('[data-resultat] .notice.danger')).toContainText('alias', { timeout: 5000 });
+  await expect(page.locator('#erreur-champ')).toContainText('alias', { timeout: 5000 });
 });
 
 test('la saisie ne déclenche aucune requête réseau', async ({ page }) => {

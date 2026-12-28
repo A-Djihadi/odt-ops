@@ -84,7 +84,7 @@ export function genererSharedLibrary(p: Pipeline, nom: string, version: string):
   const corps = jenkinsfile.trimEnd().split('\n').map((l) => (l ? `  ${l}` : l)).join('\n');
   const groovy = [
     '#!/usr/bin/env groovy',
-    `// Shared library « ${nom} ». Un pipeline entier dans une méthode \`call\`.`,
+    `// Shared library « ${nom} ». Un pipeline entier dans la méthode call.`,
     'def call(Map params = [:]) {',
     corps,
     '}',

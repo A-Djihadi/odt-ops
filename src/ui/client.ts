@@ -29,7 +29,12 @@ export function demarrer(racine: HTMLElement): void {
         if (erreurChamp) champPrincipal.setAttribute('aria-describedby', erreurChamp.id);
       }
       if (erreurChamp) {
-        erreurChamp.textContent = r.erreur.message;
+        // Une erreur positionnée affiche « Ligne X, colonne Y », sinon son
+        // titre éventuel (ex. « Trop d'alias YAML »), puis le message.
+        const prefixe = r.erreur.ligne
+          ? `Ligne ${r.erreur.ligne}, colonne ${r.erreur.colonne ?? 1} : `
+          : (r.erreur.titre ? `${r.erreur.titre} : ` : '');
+        erreurChamp.textContent = prefixe + r.erreur.message;
         erreurChamp.removeAttribute('hidden');
       }
       remplacer(resultat, []);
@@ -69,7 +74,11 @@ export function demarrer(racine: HTMLElement): void {
 
   form.addEventListener('input', executer);
   form.addEventListener('change', executer);
-  executer();
+  // Le résultat de l'exemple est déjà dans le HTML servi (généré au build).
+  // On branche seulement la copie : le Worker, et la bibliothèque YAML qu'il
+  // charge, ne démarrent qu'à la première saisie. Le champ principal reste
+  // câblé via les écouteurs input/change ci-dessus.
+  brancherCopie(resultat);
 }
 
 function brancherCopie(racine: HTMLElement): void {
