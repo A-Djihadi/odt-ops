@@ -1,0 +1,15 @@
+---
+// Texte avec passages en code : les segments entre accents graves deviennent
+// des <code>, le reste du texte. Jamais de HTML libre (pas de set:html).
+import { decouperCode } from '../lib/fiche.ts';
+
+interface Props {
+  texte: string;
+}
+
+const { texte } = Astro.props;
+---
+
+{
+  decouperCode(texte).map((seg) => (seg.code ? <code>{seg.texte}</code> : <>{seg.texte}</>))
+}

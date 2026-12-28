@@ -22,6 +22,8 @@
   flex-wrap: wrap;
   gap: var(--space-16);
   margin-bottom: var(--space-12);
+  /* Aligné sur le nom de fichier dans la barre dessous (padding latéral 16 px). */
+  padding: 0 var(--space-16);
 }
 .constructeur .tabs[data-fichiers] button {
   border: none;

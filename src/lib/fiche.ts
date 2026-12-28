@@ -5,6 +5,8 @@
 export interface EntreeFaq {
   question: string;
   reponse: string;
+  /** Cibles concernées (ex. ['jenkins', 'jenkins-shared-library']) ; absente = partout. */
+  cibles?: string[];
 }
 export interface Source {
   texte: string;
@@ -16,7 +18,7 @@ export interface Fiche {
   sources: Source[];
 }
 
-export function parserFiche(contenu: string): Fiche {
+export function parserFiche(contenu: string, cible?: string): Fiche {
   const lignes = contenu.split('\n');
   const definition: string[] = [];
   const faq: EntreeFaq[] = [];
@@ -38,9 +40,16 @@ export function parserFiche(contenu: string): Fiche {
     if (section === 'definition') {
       definition.push(ligne);
     } else if (section === 'faq') {
-      const m = ligne.match(/^###\s+(.+)$/);
+      // Une question peut être réservée à des cibles : « ### [jenkins] … ».
+      const m = ligne.match(/^###\s+(?:\[([^\]]+)\]\s*)?(.+)$/);
       if (m) {
-        courant = { question: m[1].trim(), reponse: '' };
+        const question = (m[2] ?? '').trim();
+        const cibles = m[1] ? m[1].split(',').map((s) => s.trim()) : undefined;
+        if (cible && cibles && !cibles.includes(cible)) {
+          courant = null;
+          continue;
+        }
+        courant = { question, reponse: '', cibles };
         faq.push(courant);
       } else if (courant && ligne.trim()) {
         courant.reponse += (courant.reponse ? ' ' : '') + ligne.trim();
@@ -64,4 +73,27 @@ export function parserFiche(contenu: string): Fiche {
 
 export function compterMots(texte: string): number {
   return texte.split(/\s+/).filter(Boolean).length;
+}
+
+// Segment d'un texte : les passages entre accents graves deviennent du code
+// (rendu en <code> par TexteCode.astro), le reste reste du texte.
+export interface SegmentTexte {
+  texte: string;
+  code: boolean;
+}
+
+export function decouperCode(texte: string): SegmentTexte[] {
+  const segments: SegmentTexte[] = [];
+  const parties = texte.split('`');
+  for (let i = 0; i < parties.length; i++) {
+    if (parties[i] === '') continue;
+    segments.push({ texte: parties[i], code: i % 2 === 1 });
+  }
+  return segments;
+}
+
+// Texte sans accent grave : pour les données structurées (JSON-LD), qui ne
+// portent jamais de balisage.
+export function sansAccentsGraves(texte: string): string {
+  return texte.replaceAll('`', '');
 }

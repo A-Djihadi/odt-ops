@@ -8,6 +8,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/constructeur.css';
 import '../styles/faq.css';
+import '../styles/lot2.css';
 
 interface Props {
   title: string;
@@ -44,7 +45,7 @@ const estOutilOuConstructeur =
           <i aria-hidden="true"></i>{SITE_NAME}
         </a>
         <nav aria-label="Navigation principale">
-          <a href="/" aria-current={actif(chemin === '/')}>Outils</a>
+          <a href="/" aria-current={actif(chemin === '/' || chemin.startsWith('/outils/'))}>Outils</a>
           <a
             href="/github-actions/"
             aria-current={actif(chemin === '/github-actions/' || chemin === '/gitlab-ci/')}

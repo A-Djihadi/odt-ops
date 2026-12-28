@@ -1,6 +1,7 @@
 // Construction des données structurées et des métadonnées (ADR-0012).
 import { SITE_NAME, SITE_URL } from '../config.ts';
 import type { Outil } from './types.ts';
+import { sansAccentsGraves } from './fiche.ts';
 import type { Fiche } from './fiche.ts';
 
 export function titrePage(outil: Outil): string {
@@ -34,7 +35,7 @@ export function jsonLdOutil(outil: Outil, fiche: Fiche, url: string): object {
         mainEntity: fiche.faq.map((q) => ({
           '@type': 'Question',
           name: q.question,
-          acceptedAnswer: { '@type': 'Answer', text: q.reponse },
+          acceptedAnswer: { '@type': 'Answer', text: sansAccentsGraves(q.reponse) },
         })),
       },
     ],
@@ -68,7 +69,7 @@ export function jsonLdConstructeur(nom: string, description: string, fiche: Fich
         mainEntity: fiche.faq.map((q) => ({
           '@type': 'Question',
           name: q.question,
-          acceptedAnswer: { '@type': 'Answer', text: q.reponse },
+          acceptedAnswer: { '@type': 'Answer', text: sansAccentsGraves(q.reponse) },
         })),
       },
     ],

@@ -14,7 +14,7 @@ Non. Tu pars de l'exemple Node.js. Les blocs ne couvrent pas toutes les options 
 ### Comment garder mon travail ?
 Copie ou télécharge le code avant de recharger la page. Le constructeur ne sauvegarde pas tes modifications.
 
-### Pourquoi le fichier de la shared library porte un nom en camelCase ?
+### [jenkins, jenkins-shared-library] Pourquoi le fichier de la shared library porte un nom en camelCase ?
 Groovy lit un tiret comme une soustraction : `my-shared-library()` serait refusé. Le fichier `vars/` et l'appel portent donc un identifiant camelCase (`mySharedLibrary()`), tandis que le nom de la bibliothèque dans `@Library('my-shared-library@…')` garde ses tirets.
 
 ## Sources

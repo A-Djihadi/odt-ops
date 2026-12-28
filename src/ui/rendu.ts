@@ -47,7 +47,7 @@ const NIVEAU_CLASSE: Record<Alerte['niveau'], string> = {
 export function alerteVersNœud(a: Alerte): Nœud {
   const classe = `notice${NIVEAU_CLASSE[a.niveau] ? ` ${NIVEAU_CLASSE[a.niveau]}` : ''}`;
   return h('div', { class: classe, role: a.niveau === 'danger' ? 'alert' : 'status' }, [
-    h('strong', {}, [NIVEAU_LIBELLE[a.niveau]]),
+    h('strong', {}, [a.titre ?? NIVEAU_LIBELLE[a.niveau]]),
     a.message,
   ]);
 }
@@ -85,11 +85,42 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
         ]),
       ];
     case 'code':
+      if (s.boite) {
+        // Boîte de conversion (validateur) : barre de titre + Copier, puis le
+        // code numéroté — la marge des numéros porte aria-hidden, donc la copie
+        // ne prend que le code.
+        const numeros = s.texte.split('\n').map((_, i) => String(i + 1)).join('\n');
+        return [
+          h('div', { class: 'box' }, [
+            h('div', { class: 'bar' }, [h('strong', {}, [s.titre]), boutonCopier('Copier')]),
+            h('div', { class: 'code' }, [
+              h('pre', { class: 'marge', 'aria-hidden': 'true' }, [h('code', {}, [numeros])]),
+              h('pre', { tabindex: '0', 'aria-label': `Code ${s.langage}` }, [h('code', {}, [s.texte])]),
+            ]),
+          ]),
+        ];
+      }
       return [
         h('section', {}, [
           h('h2', {}, [s.titre]),
           h('pre', {}, [h('code', {}, [s.texte])]),
           boutonCopier('Copier'),
+        ]),
+      ];
+    case 'diagnostics':
+      return [
+        h('section', {}, [
+          h('h2', {}, [s.titre]),
+          ...s.diagnostics.map((d) => {
+            const classe = `diagnostic${NIVEAU_CLASSE[d.niveau] ? ` ${NIVEAU_CLASSE[d.niveau]}` : ''}`;
+            const enfants: (Nœud | string)[] = [
+              h('strong', {}, [d.titre]),
+              h('b', {}, [d.statut]),
+            ];
+            if (d.chemin) enfants.push(h('code', {}, [d.chemin]));
+            enfants.push(d.message);
+            return h('div', { class: classe }, enfants);
+          }),
         ]),
       ];
     case 'segments':
@@ -118,14 +149,23 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
 
 export function resultatVersNœuds(r: Resultat): Nœud[] {
   if (!r.ok) {
+    // Une erreur avec position affiche « Ligne X, colonne Y » ; sinon le titre
+    // (ou « Erreur »). La position vient du fichier entier, à partir de 1.
+    const libelle = r.erreur.ligne
+      ? `Ligne ${r.erreur.ligne}, colonne ${r.erreur.colonne ?? 1}`
+      : (r.erreur.titre ?? 'Erreur');
     return [
       h('div', { class: 'notice danger', role: 'alert' }, [
-        h('strong', {}, ['Erreur']),
+        h('strong', {}, [libelle]),
         r.erreur.message,
       ]),
     ];
   }
-  const alertes = r.alertes.map(alerteVersNœud);
+  const MAX_ALERTES = 20;
+  const alertes = r.alertes.slice(0, MAX_ALERTES).map(alerteVersNœud);
+  if (r.alertes.length > MAX_ALERTES) {
+    alertes.push(h('div', { class: 'notice' }, [`… et ${r.alertes.length - MAX_ALERTES} autres alertes`]));
+  }
   const sorties = r.sorties.flatMap(sortieVersNœuds);
   return [...alertes, ...sorties];
 }
