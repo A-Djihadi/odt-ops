@@ -86,12 +86,27 @@ const affichageChemin = (chemin: string) => chemin || '(racine)';
 interface Parcours {
   changements: Changement[];
   reordonnees: string[];
-  /** Document Secret : valeurs de data et stringData masquées. */
-  secret: boolean;
+  /** Chemins masqués (data, stringData, last-applied) des objets Secret, des deux côtés. */
+  masques: string[];
 }
 
 const MASQUE = 'valeur masquée';
-const estMasque = (p: Parcours, chemin: string) => p.secret && /^(data|stringData)[.[]/.test(chemin);
+const DERNIERE_CONFIG = 'kubectl.kubernetes.io/last-applied-configuration';
+
+/** Dans tout objet `kind: Secret`, à n'importe quelle profondeur : data, stringData et l'annotation last-applied. */
+function cheminsMasques(v: unknown, chemin: string, sortie: string[]): string[] {
+  if (Array.isArray(v)) v.forEach((x, i) => cheminsMasques(x, `${chemin}[${i}]`, sortie));
+  else if (estObjet(v)) {
+    if (v.kind === 'Secret') {
+      sortie.push(cle(chemin, 'data'), cle(chemin, 'stringData'), cle(cle(cle(chemin, 'metadata'), 'annotations'), DERNIERE_CONFIG));
+    }
+    for (const k of Object.keys(v)) cheminsMasques(v[k], cle(chemin, k), sortie);
+  }
+  return sortie;
+}
+
+const estMasque = (p: Parcours, chemin: string) =>
+  p.masques.some((m) => chemin === m || (chemin.startsWith(m) && (chemin[m.length] === '.' || chemin[m.length] === '[')));
 
 function feuilles(v: unknown, chemin: string, sortie: [string, unknown][]): void {
   if (Array.isArray(v) && v.length > 0) v.forEach((x, i) => feuilles(x, `${chemin}[${i}]`, sortie));
@@ -242,7 +257,7 @@ export function comparerStructures(a: Lecture, b: Lecture): ComparaisonStructure
       groupes.push({ titre: 'Document ajouté', detail: y.libelle, etat: 'ajoute', changements: [] });
       continue;
     }
-    const p: Parcours = { changements: [], reordonnees, secret: x!.kind === 'Secret' || y!.kind === 'Secret' };
+    const p: Parcours = { changements: [], reordonnees, masques: cheminsMasques(y!.doc, '', cheminsMasques(x!.doc, '', [])) };
     parcourir(p, x!.doc, y!.doc, '');
     if (p.changements.length > 0) {
       groupes.push({

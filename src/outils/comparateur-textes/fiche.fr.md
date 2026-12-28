@@ -18,7 +18,7 @@ Windows termine les lignes par CRLF, Linux et macOS par LF. Sans ce signalement,
 Du texte : YAML, JSON, configuration, journal ou code, en UTF-8. La taille est vérifiée avant toute lecture. Les fichiers Excel, Word, PDF et les autres binaires sont refusés avec un message. Le fichier est lu dans ton navigateur, sans envoi.
 
 ### Que se passe-t-il pour un Secret Kubernetes ?
-Dans la vue par chemin, les valeurs de `data` et de `stringData` sont masquées. Seules leurs clés apparaissent. Les vues par ligne et par mot montrent le texte que tu as collé.
+Dans la vue par chemin, les valeurs de `data` et de `stringData` sont masquées, ainsi que l’annotation `kubectl.kubernetes.io/last-applied-configuration`, dans tout objet `kind: Secret`, y compris dans une `List`. Seules leurs clés apparaissent. Les vues par ligne et par mot montrent le texte que tu as collé.
 
 ## Sources
 

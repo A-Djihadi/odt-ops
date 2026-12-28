@@ -215,4 +215,32 @@ describe('comparateur-textes : YAML et JSON', () => {
     ]);
     expect(JSON.stringify(diff?.chemins)).not.toContain('YWJj');
   });
+
+  const secretEnLigne = (v: string) => `{apiVersion: v1, kind: Secret, metadata: {name: s}, data: {pw: ${v}}, stringData: {k: clair${v}}}`;
+
+  it('Secret dans une List (kubectl get -o yaml) : valeurs masquées', async () => {
+    const liste = (v: string) => `apiVersion: v1\nkind: List\nitems:\n- ${secretEnLigne(v)}\n`;
+    const { diff } = await comparer(liste('AAAA'), liste('BBBB'));
+    const json = JSON.stringify(diff?.chemins);
+    expect(json).not.toMatch(/AAAA|BBBB/);
+    expect(json).toContain('items[0].data.pw');
+  });
+
+  it('Secret : annotation last-applied-configuration masquée', async () => {
+    const s = (v: string) =>
+      JSON.stringify({
+        apiVersion: 'v1',
+        kind: 'Secret',
+        metadata: { name: 's', annotations: { 'kubectl.kubernetes.io/last-applied-configuration': JSON.stringify({ data: { pw: v } }) } },
+        data: { pw: v },
+      });
+    const { diff } = await comparer(s('SECRETA'), s('SECRETB'));
+    expect(JSON.stringify(diff?.chemins)).not.toMatch(/SECRET[AB]/);
+    expect(diff?.chemins?.[0].changements.every((c) => c.masque)).toBe(true);
+  });
+
+  it('Secret contre ConfigMap sans nom : un seul côté Secret suffit à masquer', async () => {
+    const { diff } = await comparer('kind: Secret\ndata: {pw: AAA}\n', 'kind: ConfigMap\ndata: {pw: AAB}\n');
+    expect(JSON.stringify(diff?.chemins)).not.toMatch(/AAA|AAB/);
+  });
 });
