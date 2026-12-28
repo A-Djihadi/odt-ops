@@ -163,7 +163,7 @@ const VUES: { vue: VueDiff; libelle: string }[] = [
 // Une clé absente de ce côté s'écrit « absente », sans signe.
 function valeurDiff(valeur: string | undefined, signe: '−' | '+'): Nœud {
   if (valeur === undefined) return h('code', { class: 'absent' }, ['absente']);
-  return h('code', {}, [`${signe} `, h(signe === '+' ? 'ins' : 'del', {}, [valeur])]);
+  return h('code', { class: 'valeur' }, [`${signe} `, h(signe === '+' ? 'ins' : 'del', {}, [valeur])]);
 }
 
 function rienANoter(texte: string): Nœud {

@@ -234,6 +234,17 @@ textarea:hover {
   padding: var(--space-4) var(--space-8);
 }
 
+/* Le signe reste sur la première ligne d'une valeur longue : pas de coupure
+   entre lui et la valeur, la valeur seule se coupe. */
+.change .valeur {
+  white-space: nowrap;
+}
+
+.change .valeur > del,
+.change .valeur > ins {
+  white-space: normal;
+}
+
 .change ins,
 .segments ins {
   text-decoration: underline;

@@ -209,6 +209,26 @@ for (const largeur of [390, 1440]) {
     );
     expect(tropPetit).toEqual([]);
   });
+
+  test(`signe sur la première ligne d’une valeur longue, hors de la rature, à ${largeur} px`, async ({ page }, info) => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.goto(URL_OUTIL);
+    await poser(page, 'avant', 'image: "registry.example.com/equipe/api:1.4.2"\n');
+    await poser(page, 'apres', 'image: "registry.example.com/equipe/api:1.5.0"\n');
+    await page.getByRole('button', { name: 'Par chemin' }).click();
+    const ecarts = await visible(page).locator('.change code:has(del), .change code:has(ins)').evaluateAll((codes) =>
+      codes.map((code) => {
+        const r = document.createRange();
+        r.selectNodeContents(code.firstChild!);
+        const signe = r.getBoundingClientRect();
+        const valeur = code.querySelector('del, ins')!;
+        return { texte: code.firstChild!.textContent!.trim(), ecart: Math.abs(valeur.getClientRects()[0].top - signe.top) };
+      }),
+    );
+    expect(ecarts.map((e) => e.texte)).toEqual(['−', '+']);
+    for (const e of ecarts) expect(e.ecart, `signe ${e.texte} seul sur sa ligne`).toBeLessThan(8);
+    await visible(page).screenshot({ path: info.outputPath(`signe-${largeur}.png`) });
+  });
 }
 
 test('clavier : Tab atteint les champs, le dépôt, les vues et Copier ; Entrée change de vue', async ({ page }) => {
