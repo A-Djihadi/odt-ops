@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valider un manifest Kubernetes | ODT Ops</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="lot2.css">
+<script defer src="demo.js"></script><script defer src="lot2.js"></script></head>
+<body class="relais read">
+<header><div><a class="brand" href="accueil-lot2.html"><i aria-hidden="true"></i>ODT Ops</a><nav aria-label="Navigation principale"><a href="accueil-lot2.html" aria-current="page">Outils</a><a href="pipeline.html">Pipeline</a><a href="guides.html">Guides</a></nav></div></header>
+<main><a class="category" href="accueil-lot2.html#devops">Kubernetes</a>
+<h1>Valider un manifest Kubernetes</h1>
+<p class="lead">Vérifie chaque ressource avec le schéma de ta version de Kubernetes.</p><div id="schema-k"><div class="actions"><label for="version">Version de Kubernetes</label><select id="version"><option>1.38</option><option>1.37</option><option>1.36</option></select></div><div class="split"><div><div class="stack editor"><label>Documents YAML<textarea spellcheck="false" placeholder="Colle ton texte ici">apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+spec:
+  selector:
+    app.kubernetes.io/name: my-app
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+  labels:
+    app.kubernetes.io/name: my-app
+spec:
+  replica: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: my-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: my-app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: my-app
+        image: ghcr.io/my-org/my-app:1.0.0
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: example.com/v1
+kind: Widget
+metadata:
+  name: atelier
+</textarea></label></div>
+<details class="faq"><summary>Voir la ligne en erreur</summary><pre tabindex="0" aria-label="Code ligne"><code id="ligne"><span><b>apiVersion</b>: v1</span>
+<span><b>kind</b>: Service</span>
+<span><b>metadata</b>:</span>
+<span>  <b>name</b>: my-app</span>
+<span><b>spec</b>:</span>
+<span>  <b>selector</b>:</span>
+<span>    <b>app.kubernetes.io/name</b>: my-app</span>
+<span>  <b>ports</b>:</span>
+<span>  - <b>name</b>: http</span>
+<span>    <b>port</b>: 80</span>
+<span>    <b>targetPort</b>: http</span>
+<span>---</span>
+<span><b>apiVersion</b>: apps/v1</span>
+<span><b>kind</b>: Deployment</span>
+<span><b>metadata</b>:</span>
+<span>  <b>name</b>: my-app</span>
+<span>  <b>labels</b>:</span>
+<span>    <b>app.kubernetes.io/name</b>: my-app</span>
+<span><b>spec</b>:</span>
+<span class="danger">  <b>replica</b>: 2</span>
+<span>  <b>selector</b>:</span>
+<span>    <b>matchLabels</b>:</span></code></pre></details>
+</div><div class="box"><div class="bar"><strong>3 documents</strong><small>1 erreur, 1 non vérifiée</small></div>
+<div class="diagnostic "><strong>Service / my-app</strong><b>Correct</b></div><div class="diagnostic danger"><strong>Deployment / my-app</strong><b>Erreur : Ligne 20, colonne 3</b><code>spec.replica</code>Champ inconnu. Remplace replica par replicas.</div><div class="diagnostic warning"><strong>Widget / atelier</strong><b>Non vérifiée</b>Le validateur ne couvre pas ce type de ressource.</div></div></div></div><article><details class="faq"><summary><h2>Est-ce que mon manifest va fonctionner ?</h2></summary><p>Le schéma vérifie les champs, pas ton cluster. Vérifie aussi les liens entre les ressources.</p></details>
+</article><a class="link" href="infra.html">Voir le schéma de ton infrastructure</a>
+<a class="link" href="validateur-yaml.html">Valider du YAML</a><p id="copy-error" class="error" role="alert" hidden>Copie refusée. Sélectionne le texte pour le copier.</p></main>
+<footer><span>© 2026 Djihadi Ahamdy</span><a href="../../LICENSE">Code : Apache-2.0</a><a href="../../LICENSE-CONTENT">Contenu : CC-BY-4.0</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/methode/">Méthode</a><span>Si tu recharges la page, tu perds tes modifications.</span></footer></body></html>
