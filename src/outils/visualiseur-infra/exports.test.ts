@@ -107,8 +107,13 @@ spec:
     const md = s.exports!.mermaid;
     expect(md).not.toContain('<img');
     expect(md).toContain('#lt;img src=x onerror=alert(1)#gt;');
-    // Aucun nom brut comme identifiant : n0, n1…
-    for (const ligne of md.split('\n').filter((l) => /-->|-\.->/.test(l))) expect(ligne).toMatch(/^\s+n\d+ (-->|-\.->)(\|"[^"]*"\|)? n\d+$/);
+    // Aucun nom brut comme identifiant : chaque lien va d'un nX à un nY.
+    const liensMd = md.split('\n').filter((l) => l.includes('->'));
+    expect(liensMd.length).toBe(4);
+    for (const ligne of liensMd) {
+      const mots = ligne.trim().split(' ');
+      expect([mots[0], mots.at(-1)].every((m) => /^n\d+$/.test(m ?? ''))).toBe(true);
+    }
     mermaid.initialize({ securityLevel: 'strict', startOnLoad: false });
     await expect(mermaid.parse(md)).resolves.toBeTruthy();
   });
