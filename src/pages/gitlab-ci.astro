@@ -7,6 +7,7 @@ import { constructeur, generer } from '../outils/constructeur-pipeline/construct
 import { parserFiche } from '../lib/fiche.ts';
 import { jsonLdConstructeur } from '../lib/seo.ts';
 import Faq from '../ui/Faq.astro';
+import TexteCode from '../ui/TexteCode.astro';
 
 const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
   eager: true,
@@ -16,7 +17,7 @@ const fiches = import.meta.glob('../outils/constructeur-pipeline/fiche.fr.md', {
 
 const cible = 'gitlab';
 const def = constructeur.cibles.find((c) => c.id === cible)!;
-const fiche = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] ?? '');
+const fiche = parserFiche(fiches['../outils/constructeur-pipeline/fiche.fr.md'] ?? '', cible);
 const resultat = generer(constructeur.exemple, cible);
 const code = resultat.ok ? (resultat.sorties.find((s) => s.type === 'code') as { texte: string; fichier?: string } | undefined) : undefined;
 const url = `${SITE_URL}/gitlab-ci/`;
@@ -63,7 +64,7 @@ const jsonLd = jsonLdConstructeur(nom, description, fiche, url);
 
     <article>
       <h2>Comprendre le pipeline</h2>
-      <p>{fiche.definition}</p>
+      <p><TexteCode texte={fiche.definition} /></p>
       <Faq faq={fiche.faq} />
       {
         fiche.sources.length > 0 && (

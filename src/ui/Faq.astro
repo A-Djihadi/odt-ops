@@ -4,6 +4,9 @@
 // assurés par le navigateur. La question reste un <h2> dans le <summary> pour
 // le plan de la page et les données structurées FAQPage. Les réponses restent
 // dans le HTML servi, fermées par défaut, plusieurs peuvent rester ouvertes.
+// Les accents graves d'une réponse deviennent du <code>, jamais du HTML libre.
+import TexteCode from './TexteCode.astro';
+
 interface Props {
   faq: { question: string; reponse: string }[];
 }
@@ -17,7 +20,9 @@ const { faq } = Astro.props;
       <summary>
         <h2>{q.question}</h2>
       </summary>
-      <p>{q.reponse}</p>
+      <p>
+        <TexteCode texte={q.reponse} />
+      </p>
     </details>
   ))
 }
