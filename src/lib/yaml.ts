@@ -381,6 +381,8 @@ export interface OptionsLecture {
    * en texte : à réserver aux outils qui comparent des valeurs (comparateur).
    */
   entiersExacts?: boolean;
+  /** Nombre maximal de documents (200 par défaut). Le visualiseur d'infra compte ses ressources lui-même. */
+  maxDocuments?: number;
 }
 
 export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYaml {
@@ -405,7 +407,7 @@ export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYa
     };
   }
 
-  if (docs.length > MAX_DOCUMENTS) {
+  if (docs.length > (options.maxDocuments ?? MAX_DOCUMENTS)) {
     return {
       ok: false,
       valeur: null,

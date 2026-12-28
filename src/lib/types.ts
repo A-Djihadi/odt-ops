@@ -162,6 +162,8 @@ export interface Outil {
   chapeau?: string;
   /** « sources » : saisie étroite à gauche, résultat large à droite (visualiseur d'infra). */
   disposition?: 'sources';
+  /** Guide lié, affiché seulement quand il est publié. */
+  guide?: { chemin: string; titre: string };
   executer(entree: Entree, ctx: Contexte): Promise<Resultat>;
 }
 

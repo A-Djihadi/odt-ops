@@ -10,6 +10,7 @@ import { resultatVersNœuds, nœudVersHtml } from '../../ui/rendu.ts';
 import Faq from '../../ui/Faq.astro';
 import TexteCode from '../../ui/TexteCode.astro';
 import Editeur from '../../ui/Editeur.astro';
+import { guidePublie, urlGuide } from '../../lib/guides.ts';
 import type { Entree } from '../../lib/types.ts';
 
 export function getStaticPaths() {
@@ -186,6 +187,7 @@ const sources = champSource !== undefined;
           </p>
         )
       }
+      {outil.guide && guidePublie(outil.guide.chemin) && <a class="link" href={urlGuide(outil.guide.chemin)}>{outil.guide.titre}</a>}
     </article>
   </div>
 </Base>

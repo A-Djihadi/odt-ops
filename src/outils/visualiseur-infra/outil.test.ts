@@ -333,6 +333,19 @@ items:
     expect(liens(a)).toEqual(['Service/default/web -> pods/default/Deployment/web']);
   });
 
+  it('300 ressources acceptées, documents vides en plus ; 301 refusées ; nœuds absents non comptés', async () => {
+    const cm = (i: number) => `apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c${i}}`;
+    const trois = Array.from({ length: 299 }, (_, i) => cm(i));
+    // 299 ConfigMaps + un pod qui référence deux ConfigMaps absentes = 300 lues.
+    trois.push('apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec:\n  containers: [{name: c, image: x, envFrom: [{configMapRef: {name: x1}}, {configMapRef: {name: x2}}]}]');
+    const texte = trois.join('\n---\n---\n');
+    const s = await infra(texte);
+    expect(s.titre).toBe('300 ressources');
+    expect(s.exports?.svg).toContain('<svg');
+    const r = (await outil.executer({ manifest: `${texte}\n---\n${cm(999)}` }, ctx)) as Extract<Resultat, { ok: false }>;
+    expect([r.erreur.titre, r.erreur.message]).toEqual(['Trop de ressources', '301 ressources. Sépare ton fichier en groupes de 300 au maximum.']);
+  });
+
   it('texte ni Kubernetes ni Compose, Helm et Kustomize : refus clairs', async () => {
     const titre = async (t: string) => {
       const r = (await outil.executer({ manifest: t }, ctx)) as Extract<Resultat, { ok: false }>;
