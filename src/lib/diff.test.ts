@@ -64,4 +64,10 @@ describe('decouperMots', () => {
     expect(mots).toContain('  ');
     expect(mots).toContain('2');
   });
+
+  it('un nombre à points, avec suffixe éventuel, est un seul mot', () => {
+    for (const v of ['1.4.2', 'v1.4.2-rc1', '10.0.0.1', '0.5Gi']) expect(decouperMots(`image: api:${v} fin`)).toContain(v);
+    expect(decouperMots('fin de phrase.')).toEqual(['fin', ' ', 'de', ' ', 'phrase', '.']);
+    expect(decouperMots('a.b')).toEqual(['a', '.', 'b']);
+  });
 });

@@ -200,7 +200,8 @@ function sousSuiteCommune(
 }
 
 // Mots, suites d'espaces et signes isolés : la concaténation redonne le texte.
-const MOT = /[\p{L}\p{M}\p{N}_]+|\s+|[^\p{L}\p{M}\p{N}_\s]/gu;
+// Un nombre à points (version, adresse, quantité), avec suffixe éventuel, est un seul mot.
+const MOT = /(?<![\p{L}\p{M}\p{N}_])[vV]?\p{N}+(?:\.\p{N}+)+(?:[-+]?[\p{L}\p{N}_]+)*|[\p{L}\p{M}\p{N}_]+|\s+|[^\p{L}\p{M}\p{N}_\s]/gu;
 
 export function decouperMots(texte: string): string[] {
   return texte.match(MOT) ?? [];
