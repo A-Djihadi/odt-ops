@@ -2,7 +2,7 @@
 // de nœuds neutre ; deux sérialiseurs l'affichent : `nœudVersHtml` (build,
 // HTML statique sans JavaScript) et `nœudVersDom` (navigateur, sans innerHTML).
 // Tout texte est échappé : un outil n'écrit jamais de HTML (ADR-0011).
-import type { Alerte, Resultat, Sortie, VueDiff } from '../lib/types.ts';
+import type { Alerte, Resultat, SectionInfra, Sortie, VueDiff } from '../lib/types.ts';
 
 export interface Nœud {
   b: string;
@@ -147,6 +147,8 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
       ];
     case 'differences':
       return differencesVersNœuds(s);
+    case 'infra':
+      return infraVersNœuds(s);
     case 'graphe':
       // Rendu dans la page par la brique graphe (tickets 5 et suivants).
       return [h('div', { class: 'notice', 'data-graphe': s.titre }, ['Le schéma ne s’affiche pas ici.'])];
@@ -265,6 +267,79 @@ function differencesVersNœuds(s: Extract<Sortie, { type: 'differences' }>): Nœ
       ...panneaux,
     ]),
   ];
+}
+
+// Visualiseur d'infra : une section par application, chaque dépendance sous
+// les pods, une ligne par lien. Le lien cassé se lit sans la couleur (mot
+// « absent », bordure en pointillé). Les exports viennent du même graphe.
+function sectionInfraVersNœud(sec: SectionInfra, niveau: 'h2' | 'h3', source: string): Nœud {
+  const enfants: Nœud[] = [h(niveau, {}, [sec.titre])];
+  for (const e of sec.etapes) {
+    if ('lien' in e) {
+      if (e.casse) enfants.push(h('div', { class: 'broken' }, [e.lien]));
+      else if (e.lien) enfants.push(h('div', { class: 'edge' }, [e.lien]));
+      continue;
+    }
+    const noeuds = e.noeuds.map((n) =>
+      h('div', { class: n.absent ? 'node missing' : 'node' }, [h('strong', {}, [n.titre]), ...(n.detail ? [h('small', {}, [n.detail])] : [])]),
+    );
+    enfants.push(noeuds.length > 1 ? h('div', { class: 'split nodes' }, noeuds) : noeuds[0]);
+  }
+  if (sec.deps.length) {
+    enfants.push(
+      h(
+        'ul',
+        { class: 'deps', 'aria-label': source },
+        sec.deps.map((d) =>
+          h('li', d.casse ? { class: 'missing' } : {}, [
+            h('code', {}, [d.moyen]),
+            h('span', {}, [`${d.type} `, h('b', {}, [d.nom])]),
+            h('strong', {}, [d.etat]),
+          ]),
+        ),
+      ),
+    );
+  }
+  return h('section', {}, enfants);
+}
+
+function infraVersNœuds(s: Extract<Sortie, { type: 'infra' }>): Nœud[] {
+  const compose = s.detail.startsWith('Compose');
+  const source = compose ? 'Dépendances du service' : 'Dépendances des pods';
+  const corps: Nœud[] = [h('div', { class: 'bar' }, [h('strong', {}, [s.titre]), h('small', {}, [s.detail])])];
+  if (s.avis.length) corps.push(h('div', { class: 'pad avis' }, s.avis.map(alerteVersNœud)));
+  for (const g of s.groupes) {
+    const enfants: Nœud[] = [];
+    if (g.titre) enfants.push(h('h2', { class: 'groupe' }, [g.titre]));
+    if (g.sections.length) {
+      enfants.push(h('div', { class: 'routes map' }, g.sections.map((sec) => sectionInfraVersNœud(sec, g.titre ? 'h3' : 'h2', source))));
+    }
+    for (const n of g.notes) enfants.push(h('div', { class: 'notice' }, [h('strong', {}, [n.titre]), n.message]));
+    corps.push(h('div', { class: 'groupe-infra' }, enfants));
+  }
+  if (s.exports) {
+    corps.push(
+      h('div', { class: 'bar exporter' }, [
+        h('strong', {}, ['Exporter']),
+        h('button', { type: 'button', 'data-export': 'svg', 'aria-label': 'Télécharger le SVG' }, ['SVG']),
+        h('button', { type: 'button', 'data-export': 'png', 'aria-label': 'Télécharger le PNG' }, ['PNG']),
+        h('button', { type: 'button', 'data-export': 'mermaid', 'data-label': 'Mermaid', 'aria-label': 'Copier le texte Mermaid' }, [
+          h('span', { 'aria-live': 'polite' }, ['Mermaid']),
+        ]),
+      ]),
+      h('pre', { hidden: '', 'data-source': 'svg' }, [s.exports.svg]),
+      h('pre', { hidden: '', 'data-source': 'mermaid' }, [s.exports.mermaid]),
+    );
+  } else if (s.sansExport) {
+    corps.push(h('p', { class: 'pad muted' }, [s.sansExport]));
+  }
+  corps.push(
+    h('details', { class: 'faq' }, [
+      h('summary', {}, ['Lire les dépendances']),
+      h('ul', { class: 'lecture' }, s.lecture.map((l) => h('li', {}, [l]))),
+    ]),
+  );
+  return [h('div', { class: 'box infra', 'data-infra': '' }, corps)];
 }
 
 export function resultatVersNœuds(r: Resultat): Nœud[] {

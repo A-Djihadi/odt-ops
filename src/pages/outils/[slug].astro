@@ -9,6 +9,7 @@ import { titrePage, jsonLdOutil } from '../../lib/seo.ts';
 import { resultatVersNœuds, nœudVersHtml } from '../../ui/rendu.ts';
 import Faq from '../../ui/Faq.astro';
 import TexteCode from '../../ui/TexteCode.astro';
+import Editeur from '../../ui/Editeur.astro';
 import type { Entree } from '../../lib/types.ts';
 
 export function getStaticPaths() {
@@ -38,6 +39,9 @@ const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
 // Deux champs multilignes (comparateur) : les champs côte à côte, le résultat
 // dessous, sur toute la largeur.
 const comparaison = outil.champs.filter((c) => c.type === 'texte' && c.multiligne).length >= 2;
+// Visualiseur d'infra : saisie étroite à gauche, résultat large à droite.
+const champSource = outil.disposition === 'sources' && outil.champs[0]?.type === 'texte' ? outil.champs[0] : undefined;
+const sources = champSource !== undefined;
 ---
 
 <Base title={titrePage(outil)} description={outil.resume} canonical={url} jsonLd={jsonLd}>
@@ -90,7 +94,19 @@ const comparaison = outil.champs.filter((c) => c.type === 'texte' && c.multilign
 
     {comparaison && <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>}
 
-    {!comparaison && (
+    {
+      champSource && (
+        <div class="sources">
+          <form>
+            <Editeur champ={champSource} principal placeholder="Colle ton manifest ici" />
+            <p class="error" id="erreur-champ" data-erreur hidden />
+          </form>
+          <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })} />
+        </div>
+      )
+    }
+
+    {!comparaison && !sources && (
     <div class={multiligne ? 'split' : undefined}>
       <form>
         <div class={multiligne ? 'fields multiligne' : 'fields'}>

@@ -48,6 +48,22 @@ export type Sortie =
   | { type: 'segments'; titre: string; segments: { texte: string; marque?: 'ajout' | 'retrait' | 'trouve' }[] }
   | { type: 'diagnostics'; titre: string; diagnostics: Diagnostic[] }
   | {
+      type: 'infra';
+      /** « 12 ressources ». */
+      titre: string;
+      /** Format détecté et namespace ou réseaux. */
+      detail: string;
+      /** Liens cassés et autres avis, en tête de la boîte. */
+      avis: Alerte[];
+      groupes: GroupeInfra[];
+      /** Une ligne par lien du graphe, pour « Lire les dépendances ». */
+      lecture: string[];
+      /** Exports produits depuis le même graphe. */
+      exports?: { svg: string; mermaid: string };
+      /** Message à la place des exports (schéma trop grand). */
+      sansExport?: string;
+    }
+  | {
       type: 'differences';
       titre: string;
       /** Vue ouverte d'abord. */
@@ -91,6 +107,29 @@ export interface LigneMots {
   morceaux: { texte: string; marque?: 'ajout' | 'retrait' }[];
 }
 
+// Visualiseur d'infra : une section par application, rendue depuis le graphe.
+export interface GroupeInfra {
+  /** « Namespace : atelier », absent s'il n'y a qu'un groupe. */
+  titre?: string;
+  sections: SectionInfra[];
+  notes: { titre: string; message: string }[];
+}
+export interface SectionInfra {
+  titre: string;
+  etapes: EtapeInfra[];
+  deps: DependanceInfra[];
+}
+export type EtapeInfra =
+  | { noeuds: { titre: string; detail?: string; absent?: boolean }[] }
+  | { lien: string; casse?: boolean };
+export interface DependanceInfra {
+  moyen: string;
+  type: string;
+  nom: string;
+  etat: string;
+  casse?: boolean;
+}
+
 // Diagnostic d'un validateur : une ressource ou une ligne, un statut court
 // (Correct, Non vérifiée, Erreur : Ligne X, colonne Y) et un message.
 export interface Diagnostic {
@@ -121,6 +160,8 @@ export interface Outil {
   lecture?: boolean;
   /** Phrase sous le titre de la page, si elle diffère du résumé. */
   chapeau?: string;
+  /** « sources » : saisie étroite à gauche, résultat large à droite (visualiseur d'infra). */
+  disposition?: 'sources';
   executer(entree: Entree, ctx: Contexte): Promise<Resultat>;
 }
 

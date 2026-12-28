@@ -1,0 +1,43 @@
+---
+// Champ multiligne avec dépôt de fichier facultatif (comparateur, visualiseur
+// d'infra). Les erreurs du champ et du dépôt viennent juste dessous.
+import type { Champ } from '../lib/types.ts';
+
+interface Props {
+  champ: Extract<Champ, { type: 'texte' }>;
+  principal: boolean;
+  placeholder?: string;
+}
+
+const { champ, principal, placeholder = 'Colle ton texte ici' } = Astro.props;
+---
+
+<div class="stack editor">
+  <label>
+    {champ.libelle}
+    <textarea
+      name={champ.nom}
+      spellcheck="false"
+      placeholder={placeholder}
+      data-erreurs={`erreur-${champ.nom} erreur-depot-${champ.nom}`}
+      data-champ-principal={principal ? '' : undefined}
+    >{champ.exemple}</textarea>
+  </label>
+  <p class="error" id={`erreur-${champ.nom}`} data-erreur-champ={champ.nom} hidden></p>
+  {
+    champ.depot && (
+      <div class="drop" data-depot={champ.nom} data-taille-max={String(champ.depot.tailleMax)}>
+        <strong data-vide>Dépose un fichier</strong>
+        <button type="button" data-choisir aria-label={`Choisir un fichier : ${champ.libelle}`}>
+          Choisir un fichier
+        </button>
+        <strong data-charge data-nom-fichier hidden />
+        <button type="button" data-charge data-retirer hidden>
+          Retirer
+        </button>
+        <input type="file" hidden tabindex="-1" aria-label={`Fichier : ${champ.libelle}`} />
+      </div>
+    )
+  }
+  {champ.depot && <p class="error" id={`erreur-depot-${champ.nom}`} data-erreur-depot={champ.nom} hidden />}
+</div>
