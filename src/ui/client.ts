@@ -29,6 +29,7 @@ export function demarrer(racine: HTMLElement): void {
   let worker: Worker | null = null;
   let chrono: ReturnType<typeof setTimeout> | null = null;
   let id = 0;
+  let derniereEntree = '';
 
   const traiter = (r: Resultat) => {
     if (chrono) {
@@ -71,6 +72,15 @@ export function demarrer(racine: HTMLElement): void {
     for (const champ of form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')) {
       entree[champ.name] = champ.value;
     }
+    // Une entrée identique à la dernière exécutée ne relance ni le calcul ni le
+    // rendu. C'est le `change` qui suit la saisie quand on clique hors du champ
+    // (vers « Copier ») : sans ce garde, le bouton est remplacé entre l'appui et
+    // le relâchement et le clic se perd. Le `change` reste utile pour les listes
+    // déroulantes et le remplissage automatique, dont la valeur a réellement
+    // changé et diffère donc du dernier instantané.
+    const instantane = JSON.stringify(entree);
+    if (instantane === derniereEntree) return;
+    derniereEntree = instantane;
     id += 1;
     const courant = id;
     if (!worker) worker = nouveauWorker();
@@ -94,21 +104,26 @@ export function demarrer(racine: HTMLElement): void {
 }
 
 export function brancherCopie(racine: HTMLElement): void {
-  for (const bouton of racine.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    bouton.addEventListener('click', () => {
-      const texte = texteACopier(bouton, racine);
-      const libelle = bouton.dataset.label ?? 'Copier';
-      const span = bouton.querySelector('span');
-      void navigator.clipboard.writeText(texte).then(() => {
-        if (span) {
-          span.textContent = 'Copié';
-          setTimeout(() => {
-            if (span) span.textContent = libelle;
-          }, 2000);
-        }
-      });
+  // Écoute par délégation sur le conteneur : un re-rendu remplace les boutons
+  // (les enfants), pas le conteneur, donc un seul écouteur survit à tous les
+  // rendus. Le marqueur empêche d'empiler des écouteurs identiques.
+  if (racine.dataset.copieBranchee !== undefined) return;
+  racine.dataset.copieBranchee = '';
+  racine.addEventListener('click', (e) => {
+    const bouton = (e.target as Element | null)?.closest?.('[data-copy]');
+    if (!(bouton instanceof HTMLButtonElement)) return;
+    const texte = texteACopier(bouton, racine);
+    const libelle = bouton.dataset.label ?? 'Copier';
+    const span = bouton.querySelector('span');
+    void navigator.clipboard.writeText(texte).then(() => {
+      if (span) {
+        span.textContent = 'Copié';
+        setTimeout(() => {
+          if (span) span.textContent = libelle;
+        }, 2000);
+      }
     });
-  }
+  });
 }
 
 // Texte qu'un bouton « Copier » place dans le presse-papiers. Pour une sortie

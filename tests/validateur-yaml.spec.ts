@@ -96,3 +96,23 @@ for (const largeur of [390, 1440]) {
     expect(tropPetit).toEqual([]);
   });
 }
+
+test('« Copier » copie exact dès le premier clic après une saisie (120 ms)', async ({ page }) => {
+  // WebKit n'autorise pas `clipboard-write` : on capture l'écriture dans une
+  // variable du `window` au lieu de demander le presse-papiers (le moteur des
+  // iPhone est pourtant celui où le défaut a été constaté).
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (t: string) => { (window as unknown as { __copie?: string }).__copie = t; } },
+      configurable: true,
+    });
+  });
+  await page.goto('/outils/validateur-yaml/');
+  await page.fill('textarea[name="yaml"]', 'a: "x   y"\nb: 2');
+  await expect(page.locator('[data-resultat]')).toContainText('"x   y"');
+  const bouton = page.locator('[data-resultat] [data-copy]').first();
+  await bouton.click({ delay: 120 });
+  await expect(bouton.locator('span')).toHaveText('Copié');
+  const copie = await page.evaluate(() => (window as unknown as { __copie?: string }).__copie);
+  expect(JSON.parse(copie!)).toEqual({ a: 'x   y', b: 2 });
+});

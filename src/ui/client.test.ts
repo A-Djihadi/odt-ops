@@ -72,4 +72,17 @@ describe('brancherCopie', () => {
     expect(ecrit).toBe('{\n  "a": "x   y"\n}');
     expect(JSON.parse(ecrit!)).toEqual({ a: 'x   y' });
   });
+
+  it('copie un bouton re-rendu après le branchement (délégation sur le conteneur)', async () => {
+    const conteneur = el('div');
+    document.body.appendChild(conteneur);
+    brancherCopie(conteneur);
+    // Un re-rendu remplace les enfants par un bouton neuf, sans rebrancher la
+    // copie : l'écouteur délégué sur le conteneur le rattrape quand même.
+    const { bouton, boite } = monterBoite();
+    conteneur.replaceChildren(boite);
+    bouton.click();
+    await Promise.resolve();
+    expect(ecrit).toBe('{\n  "a": "x   y"\n}');
+  });
 });
