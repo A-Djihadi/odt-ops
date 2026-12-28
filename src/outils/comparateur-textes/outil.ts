@@ -48,7 +48,7 @@ function erreurLecture(cote: Cote, l: Lecture): Alerte {
 export const outil: Outil = {
   slug: 'comparateur-textes',
   titre: 'Comparer deux fichiers',
-  titreSeo: 'Comparateur de textes et de fichiers (diff YAML, JSON)',
+  titreSeo: 'Comparer deux textes ou fichiers (diff)',
   resume:
     'Compare deux textes ou deux fichiers ligne par ligne, mot par mot, ou par chemin pour le YAML et le JSON. Tout reste dans ton navigateur.',
   chapeau: 'Colle deux textes ou dépose un fichier de chaque côté. Limite : 300 Ko par fichier.',

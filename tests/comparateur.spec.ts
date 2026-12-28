@@ -45,7 +45,7 @@ test('exemple servi sans JavaScript : vue par chemin, signe hors de la rature', 
   const page = await context.newPage();
   await page.goto(URL_OUTIL);
   await expect(page.locator('h1')).toHaveText('Comparer deux fichiers');
-  await expect(page).toHaveTitle('Comparateur de textes et de fichiers (diff YAML, JSON) · ODT Ops');
+  await expect(page).toHaveTitle('Comparer deux textes ou fichiers (diff) · ODT Ops');
   const ligne = page.locator('[data-panneau="chemin"] .change');
   await expect(ligne).toHaveCount(1);
   await expect(ligne.locator('code').first()).toHaveText('spec.replicas');
