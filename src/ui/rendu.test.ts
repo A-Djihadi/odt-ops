@@ -151,7 +151,7 @@ describe('signe hors de la rature', () => {
         },
       ],
     });
-    expect(html).toContain('<div class="change"><code>spec.replicas</code><code>− <del>2</del></code><span aria-hidden="true">→</span><code>+ <ins>3</ins></code></div>');
+    expect(html).toContain('<div class="change"><code>spec.replicas</code><code class="valeur">− <del>2</del></code><span aria-hidden="true">→</span><code class="valeur">+ <ins>3</ins></code></div>');
     expect(html).toContain('<code class="absent">absente</code>');
     expect(html).toContain('<code>− 5   <del>  replicas: 2</del></code>');
     expect(html).toContain('<code>5     replicas: − <del>2</del> + <ins>3</ins></code>');
