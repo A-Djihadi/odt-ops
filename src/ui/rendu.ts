@@ -187,9 +187,8 @@ function differencesVersNœuds(s: Extract<Sortie, { type: 'differences' }>): Nœ
   const panneaux: Nœud[] = [];
   if (s.chemins) {
     panneaux.push(
-      panneau(
-        'chemin',
-        s.chemins.length === 0
+      panneau('chemin', [
+        ...(s.chemins.length === 0
           ? [rienANoter('Aucun chemin ne change.')]
           : s.chemins.map((g) =>
               h('div', { class: 'box' }, [
@@ -205,8 +204,11 @@ function differencesVersNœuds(s: Extract<Sortie, { type: 'differences' }>): Nœ
                       ]),
                     )),
               ]),
-            ),
-      ),
+            )),
+        ...(s.cheminsMasques
+          ? [h('p', { class: 'notice' }, [`Affichage limité : ${s.cheminsMasques} changements de plus ne sont pas montrés.`])]
+          : []),
+      ]),
     );
   }
   panneaux.push(

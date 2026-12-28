@@ -1,4 +1,4 @@
-Un comparateur de textes montre ce qui change entre deux versions : les lignes retirées, les lignes ajoutées et, dans une ligne, les mots modifiés. Pour le YAML et le JSON, la vue par chemin compare le sens et non la mise en forme : `spec.replicas` passe de 2 à 3, quel que soit l'ordre des clés. Tout se passe dans ton navigateur : tes textes ne sont ni envoyés ni enregistrés. La limite est de 1 Mo par texte ou par fichier, et de 100 Ko par côté pour la vue par chemin.
+Un comparateur de textes montre ce qui change entre deux versions : les lignes retirées, les lignes ajoutées et, dans une ligne, les mots modifiés. Pour le YAML et le JSON, la vue par chemin compare le sens et non la mise en forme : `spec.replicas` passe de 2 à 3, quel que soit l'ordre des clés. Tout se passe dans ton navigateur : tes textes ne sont ni envoyés ni enregistrés. La limite est de 300 Ko par texte ou par fichier, et de 100 Ko par côté pour la vue par chemin.
 
 ## FAQ
 

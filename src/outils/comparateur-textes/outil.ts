@@ -1,11 +1,14 @@
 import type { Alerte, Contexte, Entree, GroupeChemin, Outil, Resultat } from '../../lib/types.ts';
-import { comparerTextes } from './texte.ts';
+import { comparerTextes, MAX_AFFICHAGE } from './texte.ts';
 import { comparerStructures, lire, semblerJson } from './structure.ts';
 import type { Lecture } from './structure.ts';
 
-// Limites par champ, jamais sur les deux réunies. Mesurées dans le navigateur
-// (Chromium et WebKit) avec deux textes très différents : voir la PR.
-export const TAILLE_TEXTE = 1_000_000; // 1 Mo par texte ou fichier
+// Limites par champ, jamais sur les deux champs réunis.
+// Mesure (scripts/mesurer-comparateur.mjs, deux textes très différents) :
+// Chromium affiche le résultat en 2,3 s à 300 Ko par côté, en 5,0 s à 400 Ko
+// et en 27 s à 1 Mo, surtout pour mettre en page le champ de texte ; WebKit
+// reste sous 1 s jusqu’à 1 Mo. La limite annoncée est celle qui tient partout.
+export const TAILLE_TEXTE = 300_000; // 300 Ko par texte ou fichier
 export const TAILLE_YAML = 100_000; // 100 Ko par côté pour la vue par chemin, comme le validateur
 
 const COTES = { avant: 'Avant', apres: 'Après' } as const;
@@ -48,7 +51,7 @@ export const outil: Outil = {
   titreSeo: 'Comparateur de textes et de fichiers (diff YAML, JSON)',
   resume:
     'Compare deux textes ou deux fichiers ligne par ligne, mot par mot, ou par chemin pour le YAML et le JSON. Tout reste dans ton navigateur.',
-  chapeau: 'Colle deux textes ou dépose un fichier de chaque côté. Limite : 1 Mo par fichier.',
+  chapeau: 'Colle deux textes ou dépose un fichier de chaque côté. Limite : 300 Ko par fichier.',
   famille: 'devops',
   publics: ['P1', 'P2'],
   lecture: true,
@@ -84,7 +87,7 @@ export const outil: Outil = {
           erreur: {
             champ: cote,
             titre: 'Texte trop lourd',
-            message: `${COTES[cote]} fait ${tailleTexte(n)}. Limite : 1 Mo par texte.`,
+            message: `${COTES[cote]} fait ${tailleTexte(n)}. Limite : 300 Ko par texte.`,
           },
         };
       }
@@ -108,6 +111,7 @@ export const outil: Outil = {
     const texte = comparerTextes(textes.avant, textes.apres);
     const alertes: Alerte[] = [];
     let chemins: GroupeChemin[] | undefined;
+    let cheminsMasques = 0;
 
     const petits = octets(textes.avant) <= TAILLE_YAML && octets(textes.apres) <= TAILLE_YAML;
     if (petits) {
@@ -116,6 +120,16 @@ export const outil: Outil = {
       if (la.ok && lb.ok && (la.structure || lb.structure)) {
         const s = comparerStructures(la, lb);
         chemins = s.groupes;
+        // Même limite d'affichage que les vues par ligne et par mot.
+        let reste = MAX_AFFICHAGE;
+        for (const g of chemins) {
+          if (g.changements.length > reste) {
+            cheminsMasques += g.changements.length - reste;
+            g.changements = g.changements.slice(0, reste);
+          }
+          reste -= g.changements.length;
+        }
+        chemins = chemins.filter((g) => g.etat || g.changements.length > 0);
         for (const cote of ['avant', 'apres'] as const) {
           for (const a of lectures[cote].alertes) {
             const titre = a.titre ? ALERTES_LECTURE[a.titre] : undefined;
@@ -162,6 +176,7 @@ export const outil: Outil = {
           lignes: texte.lignes,
           mots: texte.mots,
           ...(texte.masquees > 0 ? { masquees: texte.masquees } : {}),
+          ...(cheminsMasques > 0 ? { cheminsMasques } : {}),
         },
       ],
     };

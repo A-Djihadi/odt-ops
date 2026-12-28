@@ -98,6 +98,16 @@ describe('comparateur-textes : limites', () => {
     }
   });
 
+  it('vue par chemin bornée à l’affichage : la suite est comptée, pas montrée', async () => {
+    const cotes = (v: string) => Array.from({ length: 1500 }, (_, i) => `k${i}: ${v}`).join('\n');
+    const { diff } = await comparer(cotes('a'), cotes('b'));
+    const montres = diff!.chemins!.reduce((n, g) => n + g.changements.length, 0);
+    expect(montres).toBe(1000);
+    expect(diff?.cheminsMasques).toBe(500);
+    expect(diff?.chemins?.[0].titre).toBe('1500 modifications');
+    expect(diff?.masquees).toBe(2000);
+  });
+
   it('YAML au-delà de la limite par côté : vue par ligne seulement, et c’est dit', async () => {
     let gros = '';
     for (let i = 0; gros.length <= TAILLE_YAML; i++) gros += `cle${i}: valeur\n`;

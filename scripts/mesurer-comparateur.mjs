@@ -18,7 +18,9 @@ function texte(octets, graine, yaml) {
     const ligne = Array.from({ length: n }, () => mots[Math.floor(alea() * mots.length)] + Math.floor(alea() * 1000)).join(' ');
     t += yaml ? `cle${i}_${graine}: ${ligne}\n` : `${ligne}\n`;
   }
-  return t.slice(0, octets);
+  // Coupe à la dernière ligne entière : une clé YAML tronquée serait illisible.
+  const coupe = t.slice(0, octets);
+  return yaml ? coupe.slice(0, coupe.lastIndexOf("\n") + 1) : coupe;
 }
 
 async function mesurer(moteur, nom, octets, yaml) {
@@ -35,7 +37,9 @@ async function mesurer(moteur, nom, octets, yaml) {
       const zone = document.querySelector('[data-resultat]');
       const avant = document.querySelector('textarea[name="avant"]');
       const apres = document.querySelector('textarea[name="apres"]');
+      // Étape précédente de l'utilisateur : l'autre côté est déjà affiché.
       apres.value = vb;
+      void apres.offsetHeight;
       const debut = performance.now();
       const fini = new Promise((ok) => {
         new MutationObserver((_, obs) => {

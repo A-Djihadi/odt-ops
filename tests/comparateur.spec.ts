@@ -131,7 +131,7 @@ test('fichier de 1,1 Mo refusé avant lecture ; PDF et Excel refusés avec un me
     buffer: Buffer.alloc(1_100_000, 'a'),
   });
   await expect(page.locator('#erreur-depot-avant')).toHaveText(
-    'Fichier refusé : Ce fichier fait 1,1 Mo. Choisis un fichier de 1 Mo maximum.',
+    'Fichier refusé : Ce fichier fait 1,1 Mo. Choisis un fichier de 300 Ko maximum.',
   );
   await expect(page.locator('textarea[name="avant"]')).toHaveValue(avant);
   await expect(page.locator('textarea[name="avant"]')).toHaveAttribute('aria-describedby', 'erreur-depot-avant');

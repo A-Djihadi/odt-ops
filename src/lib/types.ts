@@ -58,6 +58,8 @@ export type Sortie =
       mots: LigneMots[];
       /** Lignes modifiées non affichées au-delà de la limite d'affichage. */
       masquees?: number;
+      /** Changements par chemin non affichés au-delà de la même limite. */
+      cheminsMasques?: number;
     };
 
 export type VueDiff = 'chemin' | 'ligne' | 'mot';
