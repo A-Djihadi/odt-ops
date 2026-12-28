@@ -19,10 +19,6 @@
   min-width: 0;
 }
 
-.sources textarea {
-  height: var(--short-editor);
-}
-
 .sources .editor .drop {
   margin: 0;
 }
@@ -206,6 +202,12 @@
 
 .infra .exporter strong {
   margin-right: auto;
+}
+
+/* .bar button pousse chaque bouton à droite (base.css) : ici les trois
+   boutons restent groupés à droite, comme dans la maquette. */
+.infra .exporter button {
+  margin-left: 0;
 }
 
 .infra > details.faq {
