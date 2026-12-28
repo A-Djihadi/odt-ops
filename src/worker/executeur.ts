@@ -2,7 +2,7 @@
 // Le fil principal arrête ce worker après 2 s en cas de calcul bloquant.
 import { outils } from '../outils/index.ts';
 
-const TAILLE_MAX = 1_000_000; // 1 Mo
+const TAILLE_MAX = 400_000; // 400 Ko : la lecture d'un YAML tient sous 2 s dans le navigateur
 
 self.onmessage = (e: MessageEvent) => {
   const { slug, entree, maintenant } = (e.data ?? {}) as {
@@ -25,12 +25,12 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
     self.postMessage({ ok: false, erreur: { message: `Outil introuvable : ${slug}` } });
     return;
   }
-  // Refuse une entrée de plus de 1 Mo avant de la lire.
+  // Refuse une entrée de plus de 400 Ko avant de la lire.
   const taille = new TextEncoder().encode(JSON.stringify(entree ?? {})).length;
   if (taille > TAILLE_MAX) {
     self.postMessage({
       ok: false,
-      erreur: { message: 'Ta saisie dépasse 1 Mo. Raccourcis le texte.' },
+      erreur: { message: 'Ta saisie dépasse 400 Ko. Raccourcis le texte.' },
     });
     return;
   }

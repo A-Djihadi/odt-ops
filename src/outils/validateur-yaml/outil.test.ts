@@ -54,10 +54,10 @@ describe('validateur-yaml', () => {
     expect(JSON.parse(code && code.type === 'code' ? code.texte : '')).toEqual([{ a: 1 }, { b: 2 }]);
   });
 
-  it('refuse plus de 1 Mo', async () => {
-    const gros = 'x'.repeat(1_100_000);
+  it('refuse plus de 400 Ko', async () => {
+    const gros = 'x'.repeat(450_000);
     const r = await outil.executer({ yaml: gros }, ctx);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erreur.message).toContain('1 Mo');
+    if (!r.ok) expect(r.erreur.message).toContain('400 Ko');
   });
 });

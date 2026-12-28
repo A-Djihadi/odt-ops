@@ -1,7 +1,7 @@
 import { lireYaml } from '../../lib/yaml.ts';
 import type { Contexte, Entree, Outil, Resultat } from '../../lib/types.ts';
 
-const TAILLE_MAX = 1_000_000; // 1 Mo par champ, vérifié avant lecture
+const TAILLE_MAX = 400_000; // 400 Ko : la lecture tient sous 2 s dans le navigateur
 
 export const outil: Outil = {
   slug: 'validateur-yaml',
@@ -11,6 +11,7 @@ export const outil: Outil = {
     'Vérifie la syntaxe de ton YAML directement dans le navigateur et copie le résultat en JSON, sans envoyer tes données au serveur.',
   famille: 'devops',
   publics: ['P1', 'P2'],
+  lecture: true,
   exempleAccueil: 'YAML → JSON',
   champs: [
     {
@@ -30,7 +31,7 @@ export const outil: Outil = {
     if (new TextEncoder().encode(texte).length > TAILLE_MAX) {
       return {
         ok: false,
-        erreur: { titre: 'Fichier trop lourd', message: 'Ton YAML dépasse 1 Mo. Raccourcis le texte.' },
+        erreur: { titre: 'Fichier trop lourd', message: 'Ton YAML dépasse 400 Ko. Raccourcis le texte.' },
       };
     }
     const r = lireYaml(texte);
