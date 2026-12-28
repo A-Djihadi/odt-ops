@@ -1,6 +1,6 @@
 {
   "releve": "2026-12-22",
-  "source": "docs/catalogue-blocs.md — relevé le 22/12/2026 ; SHA d'actions lus par l'API GitHub ; digests de conteneurs lus dans docs/references/",
+  "source": "docs/catalogue-blocs.md — relevé le 22/12/2026 ; SHA d'actions lus par l'API GitHub ; digests de conteneurs lus dans docs/references/ ; tâches et commandes Python/Java lues sur learn.microsoft.com (UsePythonVersion@0, JavaToolInstaller@1) le 26/12/2026",
   "actions": {
     "checkout": { "version": "v7.0.1", "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1" },
     "setup-node": { "version": "v7.2.0", "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" },
@@ -25,5 +25,63 @@
     "lint": "npm run lint",
     "tests": "npm test",
     "build": "npm run build"
+  },
+  "plugins": {
+    "workflow-aggregator": "608.v67378e9d3db_1",
+    "docker-workflow": "711.v9a_769b_0e1007",
+    "jobcacher": "847.v4db_09c58b_7b_3",
+    "kubernetes-cli": "1.375.v8001982544ba",
+    "credentials-binding": "728.v902a_273b_8947",
+    "git": "5.11.1"
+  },
+  "langages": {
+    "node": {
+      "tache": "UseNode@1",
+      "entreeVersion": "version",
+      "suffixe": ".x",
+      "version": "24",
+      "matrice": ["24", "26"],
+      "cachePrefixe": "npm",
+      "verrou": "package-lock.json",
+      "cacheVariable": "npm_config_cache",
+      "cacheDossier": "$(Pipeline.Workspace)/.npm",
+      "install": "npm ci",
+      "lint": "npm run lint",
+      "tests": "npm test",
+      "build": "npm run build",
+      "dossier": "dist"
+    },
+    "python": {
+      "tache": "UsePythonVersion@0",
+      "entreeVersion": "versionSpec",
+      "suffixe": "",
+      "version": "3.13",
+      "matrice": ["3.12", "3.13"],
+      "cachePrefixe": "pip",
+      "verrou": "requirements.txt",
+      "cacheVariable": "PIP_CACHE_DIR",
+      "cacheDossier": "$(Pipeline.Workspace)/.cache/pip",
+      "install": "pip install -r requirements.txt",
+      "lint": "ruff check .",
+      "tests": "pytest",
+      "build": "python -m build",
+      "dossier": "dist"
+    },
+    "java": {
+      "tache": "JavaToolInstaller@1",
+      "entreeVersion": "versionSpec",
+      "suffixe": "",
+      "version": "21",
+      "matrice": ["17", "21"],
+      "cachePrefixe": "maven",
+      "verrou": "pom.xml",
+      "cacheVariable": "MAVEN_CACHE_DIR",
+      "cacheDossier": "$(Pipeline.Workspace)/.m2",
+      "install": "mvn -B -DskipTests package",
+      "lint": "mvn -B checkstyle:check",
+      "tests": "mvn -B test",
+      "build": "mvn -B package",
+      "dossier": "target"
+    }
   }
 }

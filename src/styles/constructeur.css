@@ -15,6 +15,27 @@
   box-shadow: var(--active);
 }
 
+/* Onglets de fichiers (shared library) : toujours visibles, même motif que
+   .tabs (aria-current + trait), dans le panneau de code. */
+.constructeur .tabs[data-fichiers] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  margin-bottom: var(--space-12);
+}
+.constructeur .tabs[data-fichiers] button {
+  border: none;
+  background: none;
+  padding: var(--space-4) 0;
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+  cursor: pointer;
+}
+.constructeur .tabs[data-fichiers] button[aria-current] {
+  color: var(--accent);
+  box-shadow: var(--active);
+}
+
 /* Gabarit compact de l'en-tête : titre sur une ligne, sélecteur de cible à sa
    taille naturelle (pleine largeur seulement sur mobile), panneaux remontés. */
 .constructeur .top {

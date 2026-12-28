@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+// WebKit n'autorise pas `clipboard-write` : on ne demande le presse-papiers que
+// sur Chromium. La copie reste testée sur les deux moteurs (le bouton bascule
+// sur « Copié » quand l'écriture aboutit).
+test.beforeEach(async ({ context, browserName }) => {
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+});
+
 test.describe('constructeur de pipeline', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
   test('la page GitHub Actions sert le titre et la FAQ sans JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -105,6 +113,119 @@ test.describe('constructeur de pipeline', () => {
         expect(chevauche).toBe(false);
       }
     }
+  });
+});
+
+test.describe('constructeur de pipeline : Azure Pipelines', () => {
+
+  test('la page Azure Pipelines sert le titre et la FAQ sans JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/azure-pipelines/');
+    await expect(page.locator('h1')).toHaveText('Constructeur de pipeline');
+    await expect(page.locator('article')).toContainText('Comprendre');
+    await context.close();
+  });
+
+  test('le code initial correspond au modèle Node complet (Azure)', async ({ page }) => {
+    await page.goto('/azure-pipelines/');
+    await expect(page.locator('[data-code] code')).toContainText('UseNode@1');
+    await expect(page.locator('[data-code] code')).toContainText('stages:');
+    for (const job of ['lint', 'tests', 'gitleaks', 'trivy', 'build', 'image', 'deploy']) {
+      await expect(page.locator('[data-code] code')).toContainText(job);
+    }
+    // L'approbation devient un job pool: server.
+    await expect(page.locator('[data-code] code')).toContainText('ManualValidation@1');
+    await expect(page.locator('[data-code] code')).toContainText('pool: server');
+  });
+
+  test('changer de cible depuis GitHub Actions mène à Azure Pipelines', async ({ page }) => {
+    await page.goto('/github-actions/');
+    await page.locator('.top select').selectOption('azure');
+    await page.waitForURL('**/azure-pipelines/');
+    await expect(page.locator('[data-code] code')).toContainText('UseNode@1');
+  });
+
+  test('ajouter un security gate crée un job de plus (Azure)', async ({ page }) => {
+    await page.goto('/azure-pipelines/');
+    const avant = await page.locator('[data-schema] .node.gate').count();
+    await page.locator('[data-palette] details.gate summary').click();
+    await page.locator('[data-palette] details.gate button[data-id="semgrep"]').click();
+    await expect(page.locator('[data-schema] .node.gate')).toHaveCount(avant + 1);
+  });
+
+  test('copier le code passe par l’API presse-papiers (Azure)', async ({ page }) => {
+    await page.goto('/azure-pipelines/');
+    await page.locator('[data-code] button[data-action="copier"]').click();
+    await expect(page.locator('[data-code] button[data-action="copier"] span')).toHaveText('Copié');
+  });
+
+  test('télécharger propose azure-pipelines.yml', async ({ page }) => {
+    await page.goto('/azure-pipelines/');
+    const lien = page.locator('[data-code] a[data-action="telecharger"]');
+    await expect(lien).toHaveAttribute('download', 'azure-pipelines.yml');
+  });
+
+  test('CodeQL est désactivé sur Azure, Semgrep proposé', async ({ page }) => {
+    await page.goto('/azure-pipelines/');
+    await page.locator('[data-palette] details.gate summary').click();
+    const codeql = page.locator('[data-palette] details.gate button[data-id="codeql"]');
+    await expect(codeql).toBeDisabled();
+    await expect(codeql).toHaveAttribute('title', /Semgrep/);
+  });
+
+  test('390 px et 1440 px : aucun débordement horizontal, code sans défilement à 1440', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/azure-pipelines/');
+      if (largeur < 800) {
+        await page.locator('.tabs a[href="#code"]').click();
+        await expect(page.locator('#code')).toBeVisible();
+      }
+      const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(deborde).toBe(false);
+      const pre = page.locator('#code pre');
+      const depasse = await pre.evaluate((n) => n.scrollWidth - n.clientWidth);
+      expect(depasse).toBeLessThanOrEqual(1);
+      if (largeur >= 1440) {
+        const premiere = await page.locator('#code pre span').first().boundingBox();
+        expect(premiere).not.toBeNull();
+        expect(premiere!.y).toBeGreaterThanOrEqual(0);
+        expect(premiere!.y + premiere!.height).toBeLessThanOrEqual(900);
+      }
+    }
+  });
+});
+
+test.describe('constructeur de pipeline : Jenkins', () => {
+  test('la page Jenkins sert le titre et le Jenkinsfile', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('h1')).toHaveText('Constructeur de pipeline');
+    await expect(page.locator('[data-code] code')).toContainText('pipeline {');
+    await expect(page.locator('[data-code] code')).toContainText("stage('Vérifier')");
+  });
+
+  test('la matrice donne une branche parallel par version, jamais matrix', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('[data-code] code')).toContainText("stage('Tests (24)')");
+    await expect(page.locator('[data-code] code')).toContainText("stage('Tests (26)')");
+    await expect(page.locator('[data-code] code')).not.toContainText('matrix');
+  });
+
+  test('les plugins Jenkins requis sont listés sous le code', async ({ page }) => {
+    await page.goto('/jenkins/');
+    await expect(page.locator('[data-code]')).toContainText('Plugins Jenkins requis');
+    await expect(page.locator('[data-code]')).toContainText('docker-workflow');
+  });
+
+  test('la shared library porte deux fichiers, basculables par onglets', async ({ page }) => {
+    await page.goto('/jenkins-shared-library/');
+    const onglets = page.locator('[data-code] [data-fichiers] button');
+    await expect(onglets).toHaveCount(2);
+    await expect(page.locator('[data-code] code')).toContainText('def call(Map params = [:]) {');
+    await onglets.nth(1).click();
+    await expect(page.locator('[data-code] code')).toContainText("@Library('my-shared-library@main') _");
+    await expect(page.locator('[data-code] code')).toContainText('mySharedLibrary()');
   });
 });
 
