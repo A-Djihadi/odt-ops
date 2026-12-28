@@ -8,6 +8,7 @@ import { parserFiche } from '../../lib/fiche.ts';
 import { titrePage, jsonLdOutil } from '../../lib/seo.ts';
 import { resultatVersNœuds, nœudVersHtml } from '../../ui/rendu.ts';
 import Faq from '../../ui/Faq.astro';
+import TexteCode from '../../ui/TexteCode.astro';
 import type { Entree } from '../../lib/types.ts';
 
 export function getStaticPaths() {
@@ -33,53 +34,65 @@ const resultatExemple = await outil.executer(exemple, {
 const url = `${SITE_URL}${urlOutil(slug)}`;
 const jsonLd = jsonLdOutil(outil, fiche, url);
 const lies = outil.lies.map(outilParSlug).filter((o): o is NonNullable<typeof o> => Boolean(o));
+const multiligne = outil.champs.some((c) => c.type === 'texte' && c.multiligne);
 ---
 
 <Base title={titrePage(outil)} description={outil.resume} canonical={url} jsonLd={jsonLd}>
   <div class="outil" data-outil={outil.slug}>
     <small>{FAMILLES[outil.famille]}</small>
     <h1>{outil.titre}</h1>
-    <p class="lead">{fiche.definition}</p>
+    <p class="lead"><TexteCode texte={fiche.definition} /></p>
 
-    <form>
-      <div class="fields">
-        {
-          outil.champs.map((champ, i) => {
-            if (champ.type === 'texte') {
+    <div class={multiligne ? 'split' : undefined}>
+      <form>
+        <div class={multiligne ? 'fields multiligne' : 'fields'}>
+          {
+            outil.champs.map((champ, i) => {
+              if (champ.type === 'texte') {
+                return (
+                  <>
+                    <label>
+                      {champ.libelle}
+                      {champ.multiligne ? (
+                        <textarea
+                          name={champ.nom}
+                          spellcheck="false"
+                          data-champ-principal={i === 0 ? '' : undefined}
+                          aria-describedby="erreur-champ"
+                        >{champ.exemple}</textarea>
+                      ) : (
+                        <input
+                          type="text"
+                          name={champ.nom}
+                          value={champ.exemple}
+                          spellcheck="false"
+                          data-champ-principal={i === 0 ? '' : undefined}
+                          aria-describedby="erreur-champ"
+                        />
+                      )}
+                    </label>
+                    {champ.avertissement && <p class="notice">{champ.avertissement}</p>}
+                  </>
+                );
+              }
               return (
-                <>
-                  <label>
-                    {champ.libelle}
-                    <input
-                      type="text"
-                      name={champ.nom}
-                      value={champ.exemple}
-                      spellcheck="false"
-                      data-champ-principal={i === 0 ? '' : undefined}
-                      aria-describedby="erreur-champ"
-                    />
-                  </label>
-                  {champ.avertissement && <p class="notice">{champ.avertissement}</p>}
-                </>
+                <label>
+                  {champ.libelle}
+                  <select name={champ.nom}>
+                    {champ.options.map((opt) => (
+                      <option selected={opt === champ.exemple}>{opt}</option>
+                    ))}
+                  </select>
+                </label>
               );
-            }
-            return (
-              <label>
-                {champ.libelle}
-                <select name={champ.nom}>
-                  {champ.options.map((opt) => (
-                    <option selected={opt === champ.exemple}>{opt}</option>
-                  ))}
-                </select>
-              </label>
-            );
-          })
-        }
-      </div>
-      <p class="error" id="erreur-champ" data-erreur hidden></p>
-    </form>
+            })
+          }
+        </div>
+        <p class="error" id="erreur-champ" data-erreur hidden></p>
+      </form>
 
-    <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>
+      <div data-resultat set:html={nœudVersHtml({ b: 'div', e: resultatVersNœuds(resultatExemple) })}></div>
+    </div>
 
     <article>
       <h2>Comprendre</h2>

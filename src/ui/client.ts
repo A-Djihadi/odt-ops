@@ -51,7 +51,7 @@ export function demarrer(racine: HTMLElement): void {
 
   const executer = () => {
     const entree: Record<string, string> = {};
-    for (const champ of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')) {
+    for (const champ of form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')) {
       entree[champ.name] = champ.value;
     }
     id += 1;

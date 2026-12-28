@@ -18,6 +18,6 @@ export default defineConfig({
     // aussi sous WebKit, moteur des iPhone, où le défaut a été constaté. Les
     // constructeurs (dont Azure Pipelines) tournent aussi sous WebKit pour
     // vérifier le changement de cible et les captures à 390 et 1440 px.
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /tableau\.spec\.ts|faq\.spec\.ts|constructeur\.spec\.ts/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /tableau\.spec\.ts|faq\.spec\.ts|constructeur\.spec\.ts|validateur-yaml\.spec\.ts|finitions\.spec\.ts/ },
   ],
 });

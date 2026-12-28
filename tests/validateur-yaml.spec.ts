@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+
+// Validateur YAML (ticket 14, première moitié) : l'exemple et son résultat sont
+// servis sans JavaScript ; une erreur d'indentation affiche ligne et colonne ;
+// une clé dupliquée devient une alerte ; la saisie ne déclenche aucune requête
+// réseau ; aucun débordement horizontal à 390 et 1440 px.
+
+test('affiche l’exemple, le JSON et l’alerte YAML 1.1 sans JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/outils/validateur-yaml/');
+  await expect(page.locator('h1')).toHaveText('Validateur YAML');
+  await expect(page.locator('[data-resultat]')).toContainText('"pays": "no"');
+  await expect(page.locator('[data-resultat] .notice.warning')).toContainText('YAML 1.1');
+  await expect(page.locator('[data-resultat] .box .bar')).toContainText('JSON');
+  await context.close();
+});
+
+test('erreur d’indentation : « Ligne 3, colonne 2 »', async ({ page }) => {
+  await page.goto('/outils/validateur-yaml/');
+  await page.fill('textarea[name="yaml"]', 'app:\n  name: web\n port: 80\n');
+  await expect(page.locator('[data-resultat] .notice.danger')).toContainText('Ligne 3, colonne 2');
+});
+
+test('clé dupliquée en alerte, pas en erreur', async ({ page }) => {
+  await page.goto('/outils/validateur-yaml/');
+  await page.fill('textarea[name="yaml"]', 'pays: no\nville: Lille\npays: fr\n');
+  await expect(page.locator('[data-resultat] .notice.warning')).toContainText('Clé dupliquée');
+  await expect(page.locator('[data-resultat] .notice.danger')).toHaveCount(0);
+  await expect(page.locator('[data-resultat] .box')).toContainText('"pays"');
+});
+
+test('une bombe d’alias est refusée', async ({ page }) => {
+  const lignes = ['a: &a [1,1,1,1,1,1,1,1,1]'];
+  let prev = 'a';
+  for (let i = 0; i < 9; i++) {
+    const lettre = String.fromCharCode(98 + i);
+    lignes.push(`${lettre}: &${lettre} [${Array(9).fill('*' + prev).join(',')}]`);
+    prev = lettre;
+  }
+  await page.goto('/outils/validateur-yaml/');
+  await page.fill('textarea[name="yaml"]', lignes.join('\n'));
+  await expect(page.locator('[data-resultat] .notice.danger')).toContainText('alias', { timeout: 5000 });
+});
+
+test('la saisie ne déclenche aucune requête réseau', async ({ page }) => {
+  const ORIGINE = new URL(process.env.BASE_URL ?? 'http://localhost:8080').origin;
+  const externes: string[] = [];
+  page.on('request', (req) => {
+    const u = req.url();
+    if (u.startsWith('http') && !u.startsWith(ORIGINE)) externes.push(u);
+  });
+  await page.goto('/outils/validateur-yaml/');
+  const sentinelle = 'SENTINELLE-9f8a7b6c';
+  await page.fill('textarea[name="yaml"]', `cle: ${sentinelle}\n`);
+  await page.waitForTimeout(800);
+  expect(externes).toEqual([]);
+});
+
+for (const largeur of [390, 1440]) {
+  test(`aucun débordement horizontal et cibles ≥ 44 px à ${largeur} px`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.goto('/outils/validateur-yaml/');
+    const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(deborde).toBe(false);
+    const tropPetit = await page.locator('a,button,input,select,summary,textarea').evaluateAll((els) =>
+      (els as HTMLElement[])
+        .filter((e) => e.getClientRects().length && (e.offsetWidth < 44 || e.offsetHeight < 44))
+        .map((e) => e.outerHTML),
+    );
+    expect(tropPetit).toEqual([]);
+  });
+}
