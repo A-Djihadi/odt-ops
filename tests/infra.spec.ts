@@ -141,7 +141,7 @@ test('modèle Helm : erreur sous le champ, visible au premier écran à 390 px',
   await page.goto(URL_OUTIL);
   await champ(page).fill('image: {{ .Values.image }}\n');
   const erreur = page.locator('#erreur-manifest');
-  await expect(erreur).toHaveText('Modèle Helm : Modèle Helm, à rendre d’abord avec helm template.');
+  await expect(erreur).toHaveText('Modèle Helm : À rendre d’abord avec helm template.');
   const boite = await erreur.boundingBox();
   expect(boite!.y + boite!.height).toBeLessThanOrEqual(844);
   await expect(champ(page)).toHaveAttribute('aria-invalid', 'true');

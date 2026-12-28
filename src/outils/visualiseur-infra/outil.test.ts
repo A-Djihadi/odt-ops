@@ -355,7 +355,7 @@ items:
       'Ni Kubernetes ni Compose',
       'Chaque ressource Kubernetes a un kind et une apiVersion. Un fichier Compose a une clé services.',
     ]);
-    expect(await titre('image: {{ .Values.image }}')).toEqual(['Modèle Helm', 'Modèle Helm, à rendre d’abord avec helm template.']);
+    expect(await titre('image: {{ .Values.image }}')).toEqual(['Modèle Helm', 'À rendre d’abord avec helm template.']);
     expect(await titre('apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources: [a.yaml]')).toEqual([
       'Kustomize',
       'Génère le YAML avant de le coller, avec kubectl kustomize.',

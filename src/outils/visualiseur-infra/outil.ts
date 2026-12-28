@@ -28,7 +28,7 @@ const refus = (titre: string, message: string, extra: { ligne?: number; colonne?
 export function analyser(texte: string): Resultat | Analyse {
   const n = octets(texte);
   if (n > TAILLE_MAX) return refus('Texte trop lourd', `${enMo(n)} reçus. Limite : 1 Mo. Raccourcis le texte.`);
-  if (HELM.test(texte)) return refus('Modèle Helm', 'Modèle Helm, à rendre d’abord avec helm template.');
+  if (HELM.test(texte)) return refus('Modèle Helm', 'À rendre d’abord avec helm template.');
 
   // Documents vides compris : la limite de 300 porte ensuite sur les ressources.
   const l = lireYaml(texte, { maxDocuments: MAX_RESSOURCES * 4 });
@@ -88,7 +88,7 @@ export function sortieInfra(a: Analyse): Sortie {
 export const outil: Outil = {
   slug: 'visualiseur-infra',
   titre: 'Visualiser ton infrastructure',
-  titreSeo: 'Visualiser un manifest Kubernetes ou un fichier Compose',
+  titreSeo: 'Visualiser un manifest Kubernetes ou Compose',
   resume:
     'Colle un manifest Kubernetes ou un fichier Compose : suis les ports et les dépendances, et repère les liens cassés. Tout reste dans ton navigateur.',
   chapeau: 'Suis les ports et les dépendances. Retire les valeurs des Secrets avant de coller ton fichier.',
