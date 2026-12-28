@@ -26,12 +26,13 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
     self.postMessage({ ok: false, erreur: { message: `Outil introuvable : ${slug}` } });
     return;
   }
-  // Refuse une entrée de plus de 1 Mo avant de la lire.
-  const taille = new TextEncoder().encode(JSON.stringify(entree ?? {})).length;
-  if (taille > TAILLE_MAX) {
+  // Refuse un champ de plus de 1 Mo avant de le lire. La limite compte par
+  // champ : deux fichiers de 0,6 Mo passent, comme la page l'annonce.
+  const trop = Object.entries(entree ?? {}).find(([, v]) => new TextEncoder().encode(String(v)).length > TAILLE_MAX);
+  if (trop) {
     self.postMessage({
       ok: false,
-      erreur: { message: 'Ta saisie dépasse 1 Mo. Raccourcis le texte.' },
+      erreur: { champ: trop[0], message: 'Ta saisie dépasse 1 Mo. Raccourcis le texte.' },
     });
     return;
   }

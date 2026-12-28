@@ -11,6 +11,7 @@ const PAGES = [
   '/outils/calculateur-cidr/',
   '/outils/cron-explique/',
   '/outils/decodeur-jwt/',
+  '/outils/comparateur-textes/',
   '/github-actions/',
   '/gitlab-ci/',
 ];

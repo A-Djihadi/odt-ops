@@ -107,3 +107,67 @@ describe('resultatVersNœuds', () => {
     expect(html).toContain('&quot;a&quot;: 1');
   });
 });
+
+// Correction 4 de la critique : le signe « + » ou « − » reste hors de la
+// rature ; seule la valeur est dans <del> ou <ins>. Lisible sans la couleur.
+describe('signe hors de la rature', () => {
+  const rendre = (sorties: Parameters<typeof resultatVersNœuds>[0]) =>
+    resultatVersNœuds(sorties).map(nœudVersHtml).join('');
+
+  it('segments : signe hors de del et de ins', () => {
+    const html = rendre({
+      ok: true,
+      alertes: [],
+      sorties: [{ type: 'segments', titre: 'Diff', segments: [{ texte: 'a', marque: 'retrait' }, { texte: 'b', marque: 'ajout' }] }],
+    });
+    expect(html).toContain('<code>− <del>a</del></code>');
+    expect(html).toContain('<code>+ <ins>b</ins></code>');
+  });
+
+  it('differences : chemin, valeur barrée seule, flèche, valeur ajoutée seule', () => {
+    const html = rendre({
+      ok: true,
+      alertes: [],
+      sorties: [
+        {
+          type: 'differences',
+          titre: 'Différences',
+          vue: 'chemin',
+          chemins: [
+            {
+              titre: '1 modification',
+              detail: 'Deployment / my-app',
+              changements: [
+                { chemin: 'spec.replicas', avant: '2', apres: '3' },
+                { chemin: 'metadata.labels.app', apres: '"web"' },
+              ],
+            },
+          ],
+          lignes: [
+            { signe: '−', numero: 5, texte: '  replicas: 2' },
+            { signe: '+', numero: 5, texte: '  replicas: 3' },
+          ],
+          mots: [{ numero: 5, morceaux: [{ texte: '  replicas: ' }, { texte: '2', marque: 'retrait' }, { texte: '3', marque: 'ajout' }] }],
+        },
+      ],
+    });
+    expect(html).toContain('<div class="change"><code>spec.replicas</code><code>− <del>2</del></code><span aria-hidden="true">→</span><code>+ <ins>3</ins></code></div>');
+    expect(html).toContain('<code class="absent">absente</code>');
+    expect(html).toContain('<code>− 5   <del>  replicas: 2</del></code>');
+    expect(html).toContain('<code>5     replicas: − <del>2</del> + <ins>3</ins></code>');
+    expect(html).toContain('aria-pressed="true" data-vue="chemin"');
+    expect(html).toMatch(/data-panneau="ligne"[^>]*hidden/);
+  });
+
+  it('differences : un texte piégé reste du texte', () => {
+    const html = rendre({
+      ok: true,
+      alertes: [],
+      sorties: [
+        { type: 'differences', titre: 'D', vue: 'ligne', lignes: [{ signe: '+', numero: 1, texte: '<img src=x onerror=alert(1)>' }], mots: [] },
+      ],
+    });
+    expect(html).not.toContain('<img');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+});

@@ -13,6 +13,8 @@ export type Champ =
       secret?: boolean;
       avertissement?: string;
       multiligne?: boolean;
+      /** Dépôt de fichier (glisser ou bouton) sous le champ ; taille maximale en octets. */
+      depot?: { tailleMax: number };
     }
   | { type: 'choix'; nom: string; libelle: string; options: string[]; exemple: string };
 
@@ -27,13 +29,15 @@ export interface Contexte {
   donnees: DonneesSite;
 }
 
-export type Niveau = 'info' | 'attention' | 'danger';
+export type Niveau = 'info' | 'succes' | 'attention' | 'danger';
 
 export interface Alerte {
   niveau: Niveau;
   message: string;
   /** Titre affiché en gras à la place du libellé par défaut (Info/Attention/Danger). */
   titre?: string;
+  /** Champ concerné : l'alerte s'affiche sous ce champ, pas dans le résultat. */
+  champ?: string;
 }
 
 export type Sortie =
@@ -42,7 +46,48 @@ export type Sortie =
   | { type: 'tableau'; titre: string; colonnes: string[]; lignes: string[][] }
   | { type: 'graphe'; titre: string; graphe: Graphe }
   | { type: 'segments'; titre: string; segments: { texte: string; marque?: 'ajout' | 'retrait' | 'trouve' }[] }
-  | { type: 'diagnostics'; titre: string; diagnostics: Diagnostic[] };
+  | { type: 'diagnostics'; titre: string; diagnostics: Diagnostic[] }
+  | {
+      type: 'differences';
+      titre: string;
+      /** Vue ouverte d'abord. */
+      vue: VueDiff;
+      /** Vue par chemin (YAML, JSON), absente pour du texte libre. */
+      chemins?: GroupeChemin[];
+      lignes: LigneDiff[];
+      mots: LigneMots[];
+      /** Lignes modifiées non affichées au-delà de la limite d'affichage. */
+      masquees?: number;
+    };
+
+export type VueDiff = 'chemin' | 'ligne' | 'mot';
+
+// Un document (ou le fichier entier) et ses changements par chemin. Une
+// valeur absente (undefined) veut dire « clé absente de ce côté ».
+export interface GroupeChemin {
+  titre: string;
+  detail: string;
+  changements: Changement[];
+  etat?: 'ajoute' | 'retire';
+}
+export interface Changement {
+  chemin: string;
+  avant?: string;
+  apres?: string;
+  /** Valeur d'un Secret : jamais affichée. */
+  masque?: boolean;
+}
+export interface LigneDiff {
+  signe: '+' | '−';
+  numero: number;
+  texte: string;
+}
+export interface LigneMots {
+  numero: number;
+  /** Ligne entière retirée ou ajoutée ; absent si la ligne est modifiée. */
+  signe?: '+' | '−';
+  morceaux: { texte: string; marque?: 'ajout' | 'retrait' }[];
+}
 
 // Diagnostic d'un validateur : une ressource ou une ligne, un statut court
 // (Correct, Non vérifiée, Erreur : Ligne X, colonne Y) et un message.
@@ -56,7 +101,7 @@ export interface Diagnostic {
 
 export type Resultat =
   | { ok: true; sorties: Sortie[]; alertes: Alerte[] }
-  | { ok: false; erreur: { titre?: string; message: string; ligne?: number; colonne?: number } };
+  | { ok: false; erreur: { titre?: string; message: string; ligne?: number; colonne?: number; champ?: string } };
 
 export interface Outil {
   slug: string;
@@ -72,6 +117,8 @@ export interface Outil {
   exempleAccueil?: string;
   /** Mise en page « lecture » du lot 2 : contenu plus étroit, dépliants larges. */
   lecture?: boolean;
+  /** Phrase sous le titre de la page, si elle diffère du résumé. */
+  chapeau?: string;
   executer(entree: Entree, ctx: Contexte): Promise<Resultat>;
 }
 
