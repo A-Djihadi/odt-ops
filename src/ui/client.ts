@@ -81,13 +81,10 @@ export function demarrer(racine: HTMLElement): void {
   brancherCopie(resultat);
 }
 
-function brancherCopie(racine: HTMLElement): void {
+export function brancherCopie(racine: HTMLElement): void {
   for (const bouton of racine.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     bouton.addEventListener('click', () => {
-      const bloc = bouton.closest('.result, section') ?? racine;
-      const clone = bloc.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll('button, [data-copy]').forEach((b) => b.remove());
-      const texte = (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const texte = texteACopier(bouton, racine);
       const libelle = bouton.dataset.label ?? 'Copier';
       const span = bouton.querySelector('span');
       void navigator.clipboard.writeText(texte).then(() => {
@@ -100,4 +97,17 @@ function brancherCopie(racine: HTMLElement): void {
       });
     });
   }
+}
+
+// Texte qu'un bouton « Copier » place dans le presse-papiers. Pour une sortie
+// `code`, c'est exactement le texte affiché — indentation, retours à la ligne
+// et espaces internes compris, sans titre ni numéros de ligne (la marge porte
+// aria-hidden). Les autres sorties (phrase) gardent une normalisation simple.
+export function texteACopier(bouton: HTMLElement, racine: HTMLElement): string {
+  const bloc = bouton.closest<HTMLElement>('.box, section');
+  const code = bloc?.querySelector('pre:not([aria-hidden])');
+  if (code) return code.textContent ?? '';
+  const source = (bouton.closest<HTMLElement>('.result, section') ?? racine).cloneNode(true) as HTMLElement;
+  source.querySelectorAll('button, [data-copy]').forEach((b) => b.remove());
+  return (source.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
