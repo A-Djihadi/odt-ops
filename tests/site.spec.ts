@@ -63,11 +63,16 @@ test('un outil qui boucle sans fin est arrêté en 2 s et l\u2019outil suivant f
   await expect(page.locator('[data-resultat]')).toContainText('Du lundi au vendredi');
 });
 
-test('le Worker refuse une entrée de plus de 400 Ko', async ({ page }) => {
+test('le Worker refuse une entrée de plus de 1 Mo', async ({ page }) => {
   await page.goto('/outils/cron-explique/');
-  const gros = 'a'.repeat(450_000);
-  await page.fill('input[name="expression"]', gros);
-  await expect(page.locator('#erreur-champ')).toContainText('400 Ko', { timeout: 5000 });
+  const gros = 'a'.repeat(1_100_000);
+  // `fill` passe par insertText, très lent sur ~1 Mo ; on pose la valeur puis
+  // on déclenche `input` (même chemin que l'utilisateur, sans le clavier).
+  await page.locator('input[name="expression"]').evaluate((el, val) => {
+    (el as HTMLInputElement).value = val;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, gros);
+  await expect(page.locator('#erreur-champ')).toContainText('1 Mo', { timeout: 5000 });
 });
 
 test('zéro violation axe serious ou critical ; pas de défilement horizontal à 360 px', async ({ page }) => {
