@@ -84,3 +84,71 @@ describe('Compose : fixture longue (objets)', () => {
     expect(proxy.deps[2]).toEqual({ moyen: 'volumes : /etc/traefik/traefik.yaml', type: 'Dossier', nom: './traefik.yaml', etat: 'sur l’hôte', casse: false });
   });
 });
+
+const unVolume = (v: string) => liens(analyse(`services: {a: {volumes: [${JSON.stringify(v)}]}}\nvolumes: {data: {}}`));
+
+describe('Compose : « : » dans les variables et les chemins Windows', () => {
+  it('${VAR:-défaut} en source : un seul nœud, cible entière', () => {
+    expect(unVolume('${DATA_DIR:-./data}:/var/lib')).toEqual(['svc/a -> var/${DATA_DIR:-./data} [volumes : /var/lib]']);
+  });
+
+  it('${VAR:?message} en source', () => {
+    expect(unVolume('${DATA_DIR:?définis DATA_DIR}:/var/lib')).toEqual(['svc/a -> var/${DATA_DIR:?définis DATA_DIR} [volumes : /var/lib]']);
+  });
+
+  it('variables imbriquées ${A:-${B:-x}}', () => {
+    expect(unVolume('${A:-${B:-x}}:/srv')).toEqual(['svc/a -> var/${A:-${B:-x}} [volumes : /srv]']);
+  });
+
+  it(':ro en fin, après une variable', () => {
+    expect(unVolume('${DATA_DIR:-./data}:/var/lib:ro')).toEqual(['svc/a -> var/${DATA_DIR:-./data} [volumes : /var/lib]']);
+    expect(unVolume('data:/x:ro')).toEqual(['svc/a -> vol/data [volumes : /x]']);
+  });
+
+  it('variable dans la cible', () => {
+    expect(unVolume('./d:${CIBLE:-/srv}')).toEqual(['svc/a -> dir/./d [volumes : ${CIBLE:-/srv}]']);
+  });
+
+  it('chemin Windows C:\\d : un dossier, pas un volume C', () => {
+    const a = analyse('services: {a: {volumes: ["C:\\\\d:/z", "D:/e:/y:ro"]}}');
+    expect(liens(a)).toEqual(['svc/a -> dir/C:\\d [volumes : /z]', 'svc/a -> dir/D:/e [volumes : /y]']);
+    expect(a.avis).toEqual([]);
+  });
+
+  it('volume nommé d’une lettre reste un volume', () => {
+    expect(liens(analyse('services: {a: {volumes: ["c:/x"]}}\nvolumes: {c: {}}'))).toEqual(['svc/a -> vol/c [volumes : /x]']);
+  });
+
+  it('source faite d’une seule variable : « selon la variable », pas « sur l’hôte »', async () => {
+    const s = await infra('services: {a: {volumes: ["${VOL}:/x"]}}');
+    expect(s.groupes[0].sections[0].deps).toEqual([
+      { moyen: 'volumes : /x', type: 'Volume ou dossier', nom: '${VOL}', etat: 'selon la variable', casse: false },
+    ]);
+    expect(s.avis).toEqual([]);
+  });
+
+  it('ports : variable dans la cible et dans l’hôte, même découpage', () => {
+    expect(textePort('8080:${PORT:-80}')).toBe('8080 sur l’hôte → ${PORT:-80} dans le conteneur');
+    expect(textePort('${PORT:-8080}:80')).toBe('${PORT:-8080} sur l’hôte → 80 dans le conteneur');
+    expect(textePort('${IP:-127.0.0.1}:${PORT:-8080}:80/tcp')).toBe('${IP:-127.0.0.1}:${PORT:-8080} sur l’hôte → 80/tcp dans le conteneur');
+  });
+});
+
+describe('Compose : rien d’ignoré en silence', () => {
+  it.each(['secrets', 'configs', 'links', 'volumes_from'])('%s : clé nommée dans une ligne d’information', (cle) => {
+    const a = analyse(`services: {web: {${cle}: [x]}, db: {image: postgres}}`);
+    expect(a.avis).toEqual([
+      { niveau: 'info', titre: 'Clés lues, non dessinées', message: `${cle} (web) : présent dans le fichier, absent du schéma.` },
+    ]);
+  });
+
+  it('plusieurs clés et services dans la même ligne', () => {
+    const a = analyse('services: {web: {secrets: [s], links: [db]}, db: {secrets: [s]}}');
+    expect(a.avis.map((x) => x.message)).toEqual(['secrets (web, db), links (web) : présents dans le fichier, absents du schéma.']);
+  });
+
+  it('network_mode : pas annoncé sur le réseau default', () => {
+    expect(analyse('services: {a: {network_mode: host}}').detail).toBe('Réseau : network_mode host');
+    expect(analyse('services: {a: {network_mode: host}, b: {image: x}}').detail).toBe('Réseaux : network_mode host, default');
+  });
+});

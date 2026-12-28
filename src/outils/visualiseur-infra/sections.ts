@@ -24,6 +24,7 @@ function etat(l: LienInfra, cible: NoeudInfra): { etat: string; casse: boolean }
     if (l.facultatif) texte += feminin ? ', facultative' : ', facultatif';
     return { etat: texte, casse: l.etat === 'casse' };
   }
+  if (cible.type === 'Volume ou dossier') return { etat: 'selon la variable', casse: false };
   if (cible.genre === 'dossier') return { etat: 'sur l’hôte', casse: false };
   return { etat: feminin ? 'présente' : 'présent', casse: l.etat === 'casse' };
 }

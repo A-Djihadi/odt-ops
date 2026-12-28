@@ -8,6 +8,48 @@ import { retirerEnvironnement } from './secrets.ts';
 
 const GROUPE = 'compose';
 
+// Découpe sur « : » hors de ${...} (même imbriqué) : « ${DATA:-./d}:/x »
+// donne deux parties, pas trois. Sert aux ports et aux volumes.
+export function decouper(t: string): string[] {
+  const parties: string[] = [];
+  let courant = '';
+  let profondeur = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '$' && t[i + 1] === '{') {
+      profondeur++;
+      courant += '${';
+      i++;
+      continue;
+    }
+    if (c === '}' && profondeur > 0) profondeur--;
+    if (c === ':' && profondeur === 0) {
+      parties.push(courant);
+      courant = '';
+      continue;
+    }
+    courant += c;
+  }
+  parties.push(courant);
+  return parties;
+}
+
+// Vrai si le texte est une seule expression ${...}, du début à la fin.
+function seuleVariable(t: string): boolean {
+  if (!t.startsWith('${')) return false;
+  let profondeur = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '$' && t[i + 1] === '{') {
+      profondeur++;
+      i++;
+    } else if (t[i] === '}' && --profondeur === 0) return i === t.length - 1;
+  }
+  return false;
+}
+
+// Clés d'un service lues mais pas dessinées : elles sont dites, pas tues.
+const NON_DESSINEES = ['secrets', 'configs', 'links', 'volumes_from'];
+
 // « 8080 sur l’hôte → 80 dans le conteneur ».
 export function textePort(p: unknown): string | undefined {
   if (estObj(p)) {
@@ -19,7 +61,7 @@ export function textePort(p: unknown): string | undefined {
   }
   const t = chaine(p);
   if (!t) return undefined;
-  const parties = t.split(':');
+  const parties = decouper(t);
   const cible = parties.at(-1)!;
   if (parties.length === 1) return `${cible} dans le conteneur, port de l’hôte au hasard`;
   return `${parties.slice(0, -1).join(':')} sur l’hôte → ${cible} dans le conteneur`;
@@ -29,6 +71,7 @@ interface Montage {
   source?: string;
   cible: string;
   dossier: boolean;
+  variable?: boolean;
 }
 
 function montage(v: unknown): Montage | undefined {
@@ -40,10 +83,15 @@ function montage(v: unknown): Montage | undefined {
   }
   const t = chaine(v);
   if (!t) return undefined;
-  const parties = t.split(':');
+  const parties = decouper(t);
+  // Lecteur Windows : « C:\d:/z » ou « C:/d:/z:ro », pas un volume « C ».
+  // « c:/x » seul reste un volume nommé c.
+  const lecteur = /^[A-Za-z]$/.test(parties[0]) && parties.length > 2 && (parties[1].startsWith('\\') || (parties[1].startsWith('/') && parties[2].startsWith('/')));
+  if (lecteur) parties.splice(0, 2, `${parties[0]}:${parties[1]}`);
   if (parties.length === 1) return { cible: parties[0], dossier: false };
   const source = parties[0];
-  return { source, cible: parties[1], dossier: /^[./~$]/.test(source) || source.includes('/') };
+  if (seuleVariable(source)) return { source, cible: parties[1], dossier: false, variable: true };
+  return { source, cible: parties[1], dossier: lecteur || /^[./~$]/.test(source) || source.includes('/') };
 }
 
 export function analyserCompose(doc: Obj): Analyse {
@@ -64,6 +112,7 @@ export function analyserCompose(doc: Obj): Analyse {
   const absent = (prefixe: string, type: string, nom: string) =>
     ajouter({ id: `absent/${prefixe}/${nom}`, titre: `${type} ${nom}`, detail: 'absent', genre: 'absent', groupe: GROUPE, nom, type });
   const reseauxUtilises = new Set<string>();
+  const cles = new Map<string, string[]>();
 
   for (const [nom, s] of Object.entries(services)) {
     const svc = estObj(s) ? s : {};
@@ -119,7 +168,13 @@ export function analyserCompose(doc: Obj): Analyse {
       : estObj(svc.networks)
         ? Object.keys(svc.networks)
         : [];
-    if (sesReseaux.length === 0) reseauxUtilises.add('default');
+    for (const cle of NON_DESSINEES) {
+      if (svc[cle] !== undefined) cles.set(cle, [...(cles.get(cle) ?? []), nom]);
+    }
+    // network_mode (host, service:x…) remplace le réseau default.
+    const mode = chaine(svc.network_mode);
+    if (mode) reseauxUtilises.add(`network_mode ${mode}`);
+    else if (sesReseaux.length === 0) reseauxUtilises.add('default');
     for (const r of sesReseaux) {
       if (!r) continue;
       reseauxUtilises.add(r);
@@ -142,6 +197,12 @@ export function analyserCompose(doc: Obj): Analyse {
       const m = montage(v);
       if (!m || !m.source) continue;
       const moyen = `volumes : ${m.cible}`;
+      if (m.variable) {
+        // ${VOL} : volume nommé ou dossier, selon la valeur de la variable.
+        const n = ajouter({ id: `var/${m.source}`, titre: `Volume ou dossier ${m.source}`, genre: 'dossier', groupe: GROUPE, nom: m.source, type: 'Volume ou dossier' });
+        liens.push({ de, vers: n.id, libelle: moyen, moyen, etat: 'ok' });
+        continue;
+      }
       if (m.dossier) {
         const n = ajouter({ id: `dir/${m.source}`, titre: `Dossier ${m.source}`, genre: 'dossier', groupe: GROUPE, nom: m.source, type: 'Dossier' });
         liens.push({ de, vers: n.id, libelle: moyen, moyen, etat: 'ok' });
@@ -159,6 +220,15 @@ export function analyserCompose(doc: Obj): Analyse {
         message: `Le service ${nom} monte le volume ${m.source}, non déclaré dans volumes. Déclare-le ou corrige son nom.`,
       });
     }
+  }
+
+  if (cles.size) {
+    const plusieurs = cles.size > 1 || [...cles.values()][0].length > 1;
+    avis.push({
+      niveau: 'info',
+      titre: 'Clés lues, non dessinées',
+      message: `${[...cles].map(([c, s]) => `${c} (${s.join(', ')})`).join(', ')} : ${plusieurs ? 'présents dans le fichier, absents du schéma' : 'présent dans le fichier, absent du schéma'}.`,
+    });
   }
 
   const graphe: GrapheInfra = { sens: 'LR', noeuds, liens, groupes: [{ id: GROUPE, titre: 'Compose' }] };

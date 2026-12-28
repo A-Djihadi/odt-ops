@@ -15,7 +15,7 @@ Quand un Ingress vise un Service absent, quand un Service ne trouve aucun pod, o
 Elles sont retirées avant de dessiner quoi que ce soit : `data`, `stringData` et l'annotation `kubectl.kubernetes.io/last-applied-configuration`, y compris dans une `List` ou une `SecretList`. Pour Compose, les variables `environment` sont retirées de la même façon. Le schéma, la lecture texte et les exports ne montrent que des noms.
 
 ### Que lit le visualiseur dans un fichier Compose ?
-Les services, leurs ports publiés, `depends_on` en liste ou en objet, les réseaux et les volumes. Un volume nommé ou un réseau doit être déclaré en bas du fichier, sinon le lien est cassé. Un dossier monté depuis ta machine apparaît tel quel.
+Les services, leurs ports publiés, `depends_on` en liste ou en objet, les réseaux et les volumes. Un volume nommé ou un réseau doit être déclaré en bas du fichier, sinon le lien est cassé. Un dossier monté depuis ta machine apparaît tel quel. Une source faite d'une seule variable, comme `${VOL}`, peut être un volume ou un dossier : cela dépend de la variable. Un service avec `network_mode` n'est pas compté sur le réseau `default`. Les clés `secrets`, `configs`, `links` et `volumes_from` ne sont pas dessinées : une ligne d'information les nomme, avec leurs services.
 
 ### Pourquoi certaines ressources ne sont-elles pas dessinées ?
 Le schéma montre le chemin du trafic et les dépendances des pods. Les ServiceAccounts, les rôles, les ressources personnalisées et les autres types sont comptés et nommés sous le schéma, sans être cachés.
