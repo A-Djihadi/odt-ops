@@ -14,3 +14,6 @@ export const claires = {
   danger: jetons.light.danger,
   warning: jetons.light.warning,
 };
+
+// Police des textes du SVG exporté (repli sans empattement hors du site).
+export const police = jetons.base.ui;

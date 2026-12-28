@@ -3,6 +3,7 @@
 import { resultatVersNœuds } from './rendu.ts';
 import { remplacer } from './rendu-dom.ts';
 import { brancherDepots, relierErreurs, valeurChamp } from './depot.ts';
+import { brancherExports } from './exports.ts';
 import type { Resultat } from '../lib/types.ts';
 
 const DELAI_LECTURE = 5000; // ms, outils de lecture (YAML, fichiers) — ADR-0011
@@ -38,6 +39,8 @@ export function demarrer(racine: HTMLElement): void {
   // relâchement, et le clic (vue, Copier) se perdrait.
   let enPression = false;
   let enAttente: Resultat | null = null;
+  // Calculs envoyés au Worker et pas encore revenus.
+  let enCours = 0;
 
   const erreursParChamp = [...racine.querySelectorAll<HTMLElement>('[data-erreur-champ]')];
 
@@ -68,6 +71,8 @@ export function demarrer(racine: HTMLElement): void {
       enAttente = r;
       return;
     }
+    // Le résultat affiché correspond à la dernière saisie (exports).
+    if (enCours === 0) delete resultat.dataset.calcul;
     for (const p of erreursParChamp) afficherErreurChamp(p.dataset.erreurChamp ?? '', null);
     if (!r.ok) {
       if (r.erreur.champ && afficherErreurChamp(r.erreur.champ, `${r.erreur.titre ? `${r.erreur.titre} : ` : ''}${r.erreur.message}`)) {
@@ -133,8 +138,14 @@ export function demarrer(racine: HTMLElement): void {
 
   const nouveauWorker = (): Worker => {
     const w = new Worker(new URL('../worker/executeur.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent) => traiter(e.data as Resultat);
-    w.onerror = () => traiter({ ok: false, erreur: { message: 'Le calcul a échoué. Vérifie ta saisie et réessaie.' } });
+    w.onmessage = (e: MessageEvent) => {
+      enCours = Math.max(0, enCours - 1);
+      traiter(e.data as Resultat);
+    };
+    w.onerror = () => {
+      enCours = 0;
+      traiter({ ok: false, erreur: { message: 'Le calcul a échoué. Vérifie ta saisie et réessaie.' } });
+    };
     return w;
   };
 
@@ -152,6 +163,8 @@ export function demarrer(racine: HTMLElement): void {
     const instantane = JSON.stringify(entree);
     if (instantane === derniereEntree) return;
     derniereEntree = instantane;
+    resultat.dataset.calcul = '';
+    enCours += 1;
     id += 1;
     const courant = id;
     if (!worker) worker = nouveauWorker();
@@ -161,6 +174,7 @@ export function demarrer(racine: HTMLElement): void {
       if (courant !== id) return;
       worker?.terminate();
       worker = null;
+      enCours = 0;
       traiter({ ok: false, erreur: { message: messageArret(delai) } });
     }, delai);
   };
@@ -168,6 +182,7 @@ export function demarrer(racine: HTMLElement): void {
   form.addEventListener('input', executer);
   form.addEventListener('change', executer);
   brancherDepots(racine);
+  brancherExports(resultat);
   // Le résultat de l'exemple est déjà dans le HTML servi (généré au build).
   // On branche seulement la copie : le Worker, et la bibliothèque YAML qu'il
   // charge, ne démarrent qu'à la première saisie. Le champ principal reste

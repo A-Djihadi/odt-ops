@@ -1,5 +1,6 @@
 import type { Contexte, Entree, Outil, Resultat, Sortie } from '../../lib/types.ts';
 import { lireYaml } from '../../lib/yaml.ts';
+import { disposer, versMermaid, versSvg } from '../../lib/graphe/index.ts';
 import { analyserKubernetes } from './kubernetes.ts';
 import { analyserCompose } from './compose.ts';
 import { deplier, retirerSecrets } from './secrets.ts';
@@ -26,12 +27,16 @@ const refus = (titre: string, message: string, extra: { ligne?: number; colonne?
 // Compose si l'unique document a une clé `services`.
 export function analyser(texte: string): Resultat | Analyse {
   const n = octets(texte);
-  if (n > TAILLE_MAX) return refus('Fichier trop lourd', `${enMo(n)} reçus. Limite : 1 Mo.`);
+  if (n > TAILLE_MAX) return refus('Texte trop lourd', `${enMo(n)} reçus. Limite : 1 Mo. Raccourcis le texte.`);
   if (HELM.test(texte)) return refus('Modèle Helm', 'Modèle Helm, à rendre d’abord avec helm template.');
 
-  const l = lireYaml(texte);
+  // Documents vides compris : la limite de 300 porte ensuite sur les ressources.
+  const l = lireYaml(texte, { maxDocuments: MAX_RESSOURCES * 4 });
   if (!l.ok) {
     const e = l.erreur!;
+    if (e.titre === 'Trop de documents') {
+      return refus('Trop de ressources', `${l.nbDocuments} documents. Sépare ton fichier en groupes de 300 ressources au maximum.`);
+    }
     return refus(e.titre ?? 'YAML illisible', e.message, e.ligne ? { ligne: e.ligne, colonne: e.colonne } : {});
   }
   const docs = (l.nbDocuments > 1 ? (l.valeur as unknown[]) : [l.valeur]).filter((d) => d !== null && d !== undefined);
@@ -60,6 +65,14 @@ export function analyser(texte: string): Resultat | Analyse {
 }
 
 export function sortieInfra(a: Analyse): Sortie {
+  // Les exports viennent du même graphe que la page.
+  let exports: { svg: string; mermaid: string } | undefined;
+  let sansExport: string | undefined;
+  try {
+    exports = { svg: versSvg(disposer(a.graphe)), mermaid: versMermaid(a.graphe) };
+  } catch {
+    sansExport = 'Le schéma est trop grand pour être exporté. La lecture texte reste complète.';
+  }
   return {
     type: 'infra',
     titre: `${a.lues} ${a.lues > 1 ? 'ressources' : 'ressource'}`,
@@ -67,6 +80,8 @@ export function sortieInfra(a: Analyse): Sortie {
     avis: a.avis,
     groupes: sections(a),
     lecture: lecture(a.graphe),
+    ...(exports ? { exports } : {}),
+    ...(sansExport ? { sansExport } : {}),
   };
 }
 
@@ -81,6 +96,7 @@ export const outil: Outil = {
   publics: ['P1', 'P2'],
   lecture: true,
   disposition: 'sources',
+  guide: { chemin: 'k3d/ingress', titre: 'Trouver pourquoi ton Ingress ne répond pas' },
   exempleAccueil: 'Ingress → Service → pods',
   champs: [
     {
