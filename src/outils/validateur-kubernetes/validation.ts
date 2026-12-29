@@ -401,7 +401,7 @@ export function valider(texteSource: string, mod: ModuleSchemas): Resultat {
   let premiere: { position: Position; secret: boolean } | null = null;
   for (const v of verdicts) {
     if (v.etat === 'correct') {
-      diagnostics.push({ niveau: 'succes', titre: v.titre, statut: 'Correct', message: '' });
+      diagnostics.push({ niveau: 'info', titre: v.titre, statut: 'Correct', message: '' });
     } else if (v.etat === 'non-verifie') {
       nbNonVerifies += 1;
       diagnostics.push({ niveau: 'attention', titre: v.titre, statut: 'Non vérifiée', message: v.message ?? '' });

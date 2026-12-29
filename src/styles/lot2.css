@@ -16,6 +16,25 @@
   grid-template-columns: var(--run);
 }
 
+/* Liste de choix au-dessus d'un champ multiligne (version de Kubernetes) :
+   libellé et liste sur une ligne, comme la maquette. */
+.fields.multiligne label:has(> select) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.fields.multiligne label:has(> select) select {
+  width: auto;
+  margin-top: 0;
+}
+
+/* Bouton « Réessayer » après l'échec du chargement d'un schéma. */
+.reessayer {
+  margin-top: var(--space-12);
+}
+
 textarea {
   display: block;
   font: var(--text-md) / var(--leading-body) var(--mono);
@@ -260,7 +279,8 @@ textarea:hover {
 }
 
 @media (max-width: 800px) {
-  .comparaison textarea {
+  .comparaison textarea,
+  .outil[data-outil='validateur-kubernetes'] textarea {
     height: var(--split-editor);
   }
 

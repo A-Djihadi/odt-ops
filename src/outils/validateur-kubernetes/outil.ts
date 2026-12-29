@@ -93,7 +93,7 @@ export const outil: Outil = {
       libelle: 'Documents YAML',
       exemple: EXEMPLE,
       multiligne: true,
-      avertissement: "Rien n'est envoyé ni enregistré. Les valeurs d'un Secret ne sont jamais reprises dans le rapport.",
+      avertissement: "Rien n'est envoyé ni enregistré.",
     },
   ],
   lies: ['validateur-yaml', 'visualiseur-infra'],
