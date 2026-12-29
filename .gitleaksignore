@@ -1,0 +1,3 @@
+# Valeur factice dans un manifest de test (fixture du validateur Kubernetes),
+# renommée ensuite en « jeton » ; commit déjà publié, pas de réécriture.
+9628c41b6af1ed68b463a720000611df722bb637:src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml:generic-api-key:13
