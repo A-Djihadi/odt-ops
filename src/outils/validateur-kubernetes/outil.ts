@@ -79,7 +79,7 @@ export const outil: Outil = {
   titre: 'Valider un manifest Kubernetes',
   titreSeo: 'Validateur de manifest Kubernetes (1.36 à 1.38)',
   resume:
-    'Vérifie ton manifest Kubernetes avec le schéma de ta version : champs inconnus, manquants ou du mauvais type, avec la ligne et le chemin. Rien ne quitte ton navigateur.',
+    "Vérifie ton manifest Kubernetes avec le schéma de ta version : champs inconnus, manquants ou du mauvais type, avec ligne et chemin. Rien n'est envoyé.",
   chapeau: 'Vérifie chaque ressource avec le schéma de ta version de Kubernetes.',
   famille: 'devops',
   publics: ['P1', 'P2'],
