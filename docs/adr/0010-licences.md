@@ -15,7 +15,7 @@ Djihadi veut une licence qui oblige à le nommer, et a choisi CC-BY-4.0. Creativ
 
 ### Fichiers
 - `LICENSE` : texte officiel d'[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt), copié sans modification.
-- `NOTICE`, contenu exact :
+- `NOTICE`, contenu exact (puis l'avis des schémas Kubernetes copiés, voir « Données et code tiers ») :
 
   ```text
   ODT Ops
@@ -44,7 +44,7 @@ Djihadi veut une licence qui oblige à le nommer, et a choisi CC-BY-4.0. Creativ
 | LiteLLM, fichier de prix | MIT hors `enterprise/` | Oui, en gardant l'avis MIT |
 | models.dev | MIT | Oui, en gardant l'avis MIT |
 | `github/gitignore` | CC0-1.0 | Oui |
-| Schémas `yannh/kubernetes-json-schema` | Apache-2.0 (fichier `LICENSE` lu) | Oui |
+| Schémas `yannh/kubernetes-json-schema` | Apache-2.0 : fichier `LICENSE` relu le 29/12/2026 (en-tête « Copyright (C) 2017 Gareth Rushgrove, Yanh Hamon », puis le texte d'Apache-2.0). L'API GitHub dit `NOASSERTION` à cause de cet en-tête, pas d'un doute sur la licence | Oui. Copie au commit `d1c4696e`, versions v1.36.8, v1.37.4 et v1.38.0, dans `data/kubernetes/`, descriptions retirées. Avis dans `NOTICE` |
 | Taux de la BCE | [Conditions propres](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html) : citer la BCE, dire si la donnée est modifiée | Oui, mais **hors CC-BY** |
 | API GitHub, OVHcloud, Scaleway, Vultr, Linode | Conditions d'utilisation non lues | **À confirmer** avant publication (tickets 23 et 24) |
 | Bibliothèques : dagre, sortablejs, jsondiffpatch (MIT), `yaml` (ISC), `diff` (BSD-3-Clause) | npm | Oui, avis à garder |

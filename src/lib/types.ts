@@ -27,6 +27,8 @@ export interface DonneesSite {
 export interface Contexte {
   maintenant: Date;
   donnees: DonneesSite;
+  /** Étape longue en cours (chargement d'un schéma) : la page l'affiche et patiente. */
+  signaler?: (etape: string) => void;
 }
 
 export type Niveau = 'info' | 'succes' | 'attention' | 'danger';
@@ -46,7 +48,16 @@ export type Sortie =
   | { type: 'tableau'; titre: string; colonnes: string[]; lignes: string[][] }
   | { type: 'graphe'; titre: string; graphe: Graphe }
   | { type: 'segments'; titre: string; segments: { texte: string; marque?: 'ajout' | 'retrait' | 'trouve' }[] }
-  | { type: 'diagnostics'; titre: string; diagnostics: Diagnostic[] }
+  | {
+      type: 'diagnostics';
+      /** « 3 documents ». */
+      titre: string;
+      /** « 1 erreur, 1 non vérifiée », à droite de la barre. */
+      resume?: string;
+      diagnostics: Diagnostic[];
+      /** « Voir la ligne en erreur » : lignes autour de la première erreur, ou la raison du masquage. */
+      extrait?: { lignes?: { numero: number; texte: string; erreur?: boolean }[]; masque?: string };
+    }
   | {
       type: 'infra';
       /** « 12 ressources ». */
@@ -142,7 +153,18 @@ export interface Diagnostic {
 
 export type Resultat =
   | { ok: true; sorties: Sortie[]; alertes: Alerte[] }
-  | { ok: false; erreur: { titre?: string; message: string; ligne?: number; colonne?: number; champ?: string } };
+  | {
+      ok: false;
+      erreur: {
+        titre?: string;
+        message: string;
+        ligne?: number;
+        colonne?: number;
+        champ?: string;
+        /** Échec passager (schéma non chargé) : la page propose « Réessayer ». */
+        reessayer?: boolean;
+      };
+    };
 
 export interface Outil {
   slug: string;

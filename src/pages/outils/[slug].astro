@@ -151,6 +151,7 @@ const sources = champSource !== undefined;
           }
           {/* L'erreur vient juste sous le champ ; l'encart de confidentialité passe après. */}
           <p class="error" id="erreur-champ" data-erreur hidden></p>
+          <p class="provenance" role="status" data-provenance hidden></p>
           {outil.champs.map((champ) =>
             champ.avertissement ? <p class="notice">{champ.avertissement}</p> : null,
           )}

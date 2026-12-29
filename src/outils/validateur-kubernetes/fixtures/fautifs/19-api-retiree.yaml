@@ -1,0 +1,16 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: ancien
+spec:
+  replicas: 1
+---
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: restreint
+---
+apiVersion: v1
+kind: Widget
+metadata:
+  name: inconnu

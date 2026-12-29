@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: <img src=x onerror=alert(1)>
+  labels:
+    app: <img src=x onerror=alert(1)>
+data:
+  <img src=x onerror=alert(1)>: x
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: <img src=x onerror=alert(1)>
+<img src=x onerror=alert(1)>: x

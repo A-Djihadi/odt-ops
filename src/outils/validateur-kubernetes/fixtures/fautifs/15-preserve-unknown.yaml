@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: ControllerRevision
+metadata:
+  name: rev
+revision: 1
+data:
+  nimporte: quoi
+  liste: [1, 2]
+---
+apiVersion: apps/v1
+kind: ControllerRevision
+metadata:
+  name: rev-faux
+revision: "1"
+data: {}

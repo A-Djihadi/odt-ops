@@ -1,0 +1,17 @@
+---
+# commentaire seul
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plein
+data:
+  cle: valeur
+---
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plein-faux
+datas:
+  cle: valeur

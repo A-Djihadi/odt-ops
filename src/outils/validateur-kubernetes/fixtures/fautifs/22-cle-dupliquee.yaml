@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: doublon
+  name: doublon-2
+data:
+  a: b

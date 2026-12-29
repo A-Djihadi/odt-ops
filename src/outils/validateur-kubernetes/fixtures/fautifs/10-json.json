@@ -1,0 +1,4 @@
+{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "json"},
+ "spec": {"replicas": 1, "selector": {"matchLabels": {"app": "json"}},
+  "template": {"metadata": {"labels": {"app": "json"}},
+   "spec": {"containers": [{"name": "json", "image": "nginx", "port": 80}]}}}}
