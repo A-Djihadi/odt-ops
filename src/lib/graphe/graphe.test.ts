@@ -76,7 +76,7 @@ describe('brique graphe', () => {
     expect(svg).not.toContain('<script>alert');
     expect(svg).toContain('&lt;script&gt;');
     const md = versMermaid(g);
-    expect(md).toContain('&lt;script&gt;');
+    expect(md).toContain('#lt;script#gt;');
     expect(md).not.toContain('<script>alert');
   });
 

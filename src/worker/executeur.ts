@@ -30,9 +30,10 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
   // champ : deux fichiers de 0,6 Mo passent, comme la page l'annonce.
   const trop = Object.entries(entree ?? {}).find(([, v]) => new TextEncoder().encode(String(v)).length > TAILLE_MAX);
   if (trop) {
+    const mo = (new TextEncoder().encode(String(trop[1])).length / 1_000_000).toFixed(1).replace('.', ',');
     self.postMessage({
       ok: false,
-      erreur: { champ: trop[0], message: 'Ta saisie dépasse 1 Mo. Raccourcis le texte.' },
+      erreur: { champ: trop[0], titre: 'Texte trop lourd', message: `${mo} Mo reçus. Limite : 1 Mo. Raccourcis le texte.` },
     });
     return;
   }

@@ -1,0 +1,16 @@
+# Fixture écrite pour le visualiseur d'infra : la forme courte de Compose
+# (depends_on en liste, réseaux en liste, volume nommé, port publié).
+services:
+  web:
+    image: nginx:alpine
+    ports: ["8080:80"]
+    depends_on: [api]
+    networks: [local]
+  api:
+    image: ghcr.io/my-org/my-app:1.0.0
+    volumes: ["data:/data"]
+    networks: [local]
+networks:
+  local: {}
+volumes:
+  data: {}
