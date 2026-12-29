@@ -6,15 +6,22 @@ import { outils } from '../outils/index.ts';
 const TAILLE_MAX = 1_000_000; // 1 Mo : garde générale ; chaque outil porte sa propre limite
 
 self.onmessage = (e: MessageEvent) => {
-  const { slug, entree, maintenant } = (e.data ?? {}) as {
+  const { id, slug, entree, maintenant } = (e.data ?? {}) as {
+    id?: number;
     slug: string;
     entree: Record<string, string>;
     maintenant: string;
   };
-  void executer(slug, entree, maintenant);
+  void executer(slug, entree, maintenant, id ?? 0);
 };
 
-async function executer(slug: string, entree: Record<string, string>, maintenant: string): Promise<void> {
+// Chaque message porte l'identifiant du calcul : la page ignore la réponse
+// d'un calcul dépassé (version changée pendant le chargement d'un schéma).
+function repondre(id: number, resultat: unknown): void {
+  self.postMessage({ id, resultat });
+}
+
+async function executer(slug: string, entree: Record<string, string>, maintenant: string, id: number): Promise<void> {
   // Entrée de test : boucle sans fin, pour prouver l'arrêt après 2 s.
   if (slug === '__boucle__') {
     for (;;) {
@@ -23,7 +30,7 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
   }
   const outil = outils.find((o) => o.slug === slug);
   if (!outil) {
-    self.postMessage({ ok: false, erreur: { message: `Outil introuvable : ${slug}` } });
+    repondre(id, { ok: false, erreur: { message: `Outil introuvable : ${slug}` } });
     return;
   }
   // Refuse un champ de plus de 1 Mo avant de le lire. La limite compte par
@@ -31,7 +38,7 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
   const trop = Object.entries(entree ?? {}).find(([, v]) => new TextEncoder().encode(String(v)).length > TAILLE_MAX);
   if (trop) {
     const mo = (new TextEncoder().encode(String(trop[1])).length / 1_000_000).toFixed(1).replace('.', ',');
-    self.postMessage({
+    repondre(id, {
       ok: false,
       erreur: { champ: trop[0], titre: 'Texte trop lourd', message: `${mo} Mo reçus. Limite : 1 Mo. Raccourcis le texte.` },
     });
@@ -41,10 +48,11 @@ async function executer(slug: string, entree: Record<string, string>, maintenant
     const resultat = await outil.executer(entree ?? {}, {
       maintenant: new Date(maintenant),
       donnees: {},
+      signaler: (etape) => self.postMessage({ id, etape }),
     });
-    self.postMessage(resultat);
+    repondre(id, resultat);
   } catch (err) {
-    self.postMessage({
+    repondre(id, {
       ok: false,
       erreur: { message: err instanceof Error ? err.message : String(err) },
     });

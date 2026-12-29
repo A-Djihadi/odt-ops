@@ -1,0 +1,5 @@
+kind: ConfigMap
+metadata:
+  name: sans-version
+data:
+  a: b

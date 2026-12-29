@@ -1,2 +1,14 @@
 ODT Ops
 Copyright 2026 Djihadi Ahamdy
+
+This product includes Kubernetes JSON schemas from
+https://github.com/yannh/kubernetes-json-schema
+commit d1c4696e4196b30341bd6831f1eaead0585ce936, versions v1.36.8, v1.37.4
+and v1.38.0 (data/kubernetes/).
+  Copyright (C) 2017 Gareth Rushgrove
+  Copyright (C) 2017 Yanh Hamon
+  Licensed under the Apache License, Version 2.0.
+Modified: descriptions removed; compiled at build time into validators
+(scripts/schemas-kubernetes.mjs), with allowed values added for a few fields.
+The schemas are generated from the Kubernetes OpenAPI specification,
+Copyright The Kubernetes Authors, Apache License 2.0.

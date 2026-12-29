@@ -16,5 +16,8 @@ export default defineConfig({
       // HTML (Astro insère par défaut les petits scripts en ligne).
       assetsInlineLimit: 0,
     },
+    // Worker en module ES : les validateurs Kubernetes restent des fichiers
+    // séparés, chargés à la demande pour la seule version choisie.
+    worker: { format: 'es' },
   },
 });

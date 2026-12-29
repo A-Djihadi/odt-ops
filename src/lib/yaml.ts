@@ -5,7 +5,7 @@
 // ligne de chaque occurrence), alias inconnus et circulaires, pertes
 // silencieuses du JSON, et un conseil exact par type d'erreur.
 import { parseAllDocuments, isMap, isScalar, isSeq, isAlias } from 'yaml';
-import type { Document, ParsedNode, YAMLError } from 'yaml';
+import type { Document, ParsedNode, Tags, YAMLError } from 'yaml';
 import type { Alerte } from './types.ts';
 
 // Nombre d'entités développées par les alias : une bombe (développement
@@ -31,6 +31,8 @@ export interface LectureYaml {
   nbDocuments: number;
   alertes: Alerte[];
   erreur?: ErreurLecture;
+  /** Avec `documents: true` seulement. */
+  documents?: DocumentLu[];
 }
 
 // Offset du premier caractère de chaque ligne, calculé une fois pour tout le
@@ -383,6 +385,86 @@ export interface OptionsLecture {
   entiersExacts?: boolean;
   /** Nombre maximal de documents (200 par défaut). Le visualiseur d'infra compte ses ressources lui-même. */
   maxDocuments?: number;
+  /**
+   * Lecture YAML 1.1, comme Kubernetes (`yes`, `on` et `0644` sont un booléen
+   * et un entier). Les dates restent du texte, comme dans `kubectl`.
+   */
+  yaml11?: boolean;
+  /** Ajoute `documents` : valeur, position des chemins et clés dupliquées de chaque document. */
+  documents?: boolean;
+}
+
+export type Chemin = (string | number)[];
+
+export interface Position {
+  ligne: number;
+  colonne: number;
+}
+
+export interface DocumentLu {
+  valeur: unknown;
+  /** Document sans contenu (`---` seul, commentaires). */
+  vide: boolean;
+  /** Début du contenu du document. */
+  debut: Position;
+  /**
+   * Position du chemin le plus profond trouvé. `cle` : la clé du dernier
+   * segment plutôt que sa valeur (champ inconnu).
+   */
+  position(chemin: Chemin, cle?: boolean): Position;
+  /** Clés présentes deux fois dans un même objet. */
+  doublons: { chemin: Chemin; position: Position }[];
+}
+
+function documentLu(doc: Document.Parsed, valeur: unknown, debuts: number[]): DocumentLu {
+  const contenu = doc.contents as ParsedNode | null;
+  const debut = ligneColonne(debuts, contenu?.range?.[0] ?? doc.range?.[0] ?? 0);
+  const resoudre = (n: unknown): unknown => (isAlias(n) ? n.resolve(doc) : n);
+  const position = (chemin: Chemin, cle = false): Position => {
+    let noeud: unknown = contenu;
+    let pos = debut;
+    for (const [i, seg] of chemin.entries()) {
+      noeud = resoudre(noeud);
+      let suivant: unknown;
+      let posCle: number | undefined;
+      if (isMap(noeud)) {
+        const item = noeud.items.findLast((it) => isScalar(it.key) && String(it.key.value) === String(seg));
+        if (item) {
+          suivant = item.value;
+          posCle = (item.key as ParsedNode).range?.[0];
+        }
+      } else if (isSeq(noeud) && typeof seg === 'number') {
+        suivant = noeud.items[seg];
+      }
+      if (suivant === undefined && posCle === undefined) return pos;
+      const dernier = i === chemin.length - 1;
+      const offset = dernier && cle && posCle !== undefined ? posCle : ((suivant as ParsedNode | null)?.range?.[0] ?? posCle);
+      if (offset !== undefined) pos = ligneColonne(debuts, offset);
+      noeud = suivant;
+    }
+    return pos;
+  };
+  const doublons: DocumentLu['doublons'] = [];
+  const visiter = (n: unknown, chemin: Chemin, pile: Set<unknown>): void => {
+    if (!n || pile.has(n) || isAlias(n)) return;
+    pile.add(n);
+    if (isMap(n)) {
+      const vues = new Set<string>();
+      for (const it of n.items) {
+        const cle = isScalar(it.key) ? String(it.key.value) : null;
+        if (cle !== null) {
+          if (vues.has(cle)) doublons.push({ chemin: [...chemin, cle], position: ligneColonne(debuts, (it.key as ParsedNode).range?.[0] ?? 0) });
+          vues.add(cle);
+        }
+        visiter(it.value, [...chemin, cle ?? '?'], pile);
+      }
+    } else if (isSeq(n)) {
+      n.items.forEach((it, i) => visiter(it, [...chemin, i], pile));
+    }
+    pile.delete(n);
+  };
+  visiter(contenu, [], new Set());
+  return { valeur, vide: contenu === null || (isScalar(contenu) && contenu.value === null && !contenu.source), debut, position, doublons };
 }
 
 export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYaml {
@@ -395,7 +477,16 @@ export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYa
   try {
     // uniqueKeys: false évite la comparaison quadratique de la bibliothèque ;
     // les clés dupliquées sont détectées ci-dessous pendant le parcours.
-    docs = parseAllDocuments(texte, { uniqueKeys: false, intAsBigInt: options.entiersExacts === true }) as Document.Parsed[];
+    docs = parseAllDocuments(texte, {
+      uniqueKeys: false,
+      intAsBigInt: options.entiersExacts === true,
+      ...(options.yaml11
+        ? {
+            version: '1.1' as const,
+            customTags: (tags: Tags) => tags.filter((t) => typeof t === 'string' || t.tag !== 'tag:yaml.org,2002:timestamp'),
+          }
+        : {}),
+    }) as Document.Parsed[];
   } catch (err) {
     return {
       ok: false,
@@ -498,5 +589,6 @@ export function lireYaml(texte: string, options: OptionsLecture = {}): LectureYa
     throw err;
   }
 
-  return { ok: true, valeur, json, nbDocuments: docs.length, alertes };
+  const documents = options.documents ? docs.map((d, i) => documentLu(d, valeurs[i], debuts)) : undefined;
+  return { ok: true, valeur, json, nbDocuments: docs.length, alertes, documents };
 }

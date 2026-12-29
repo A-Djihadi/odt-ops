@@ -109,22 +109,37 @@ export function sortieVersNœuds(s: Sortie): Nœud[] {
           boutonCopier('Copier'),
         ]),
       ];
-    case 'diagnostics':
-      return [
-        h('section', {}, [
-          h('h2', {}, [s.titre]),
-          ...s.diagnostics.map((d) => {
-            const classe = `diagnostic${NIVEAU_CLASSE[d.niveau] ? ` ${NIVEAU_CLASSE[d.niveau]}` : ''}`;
-            const enfants: (Nœud | string)[] = [
-              h('strong', {}, [d.titre]),
-              h('b', {}, [d.statut]),
-            ];
-            if (d.chemin) enfants.push(h('code', {}, [d.chemin]));
-            enfants.push(d.message);
-            return h('div', { class: classe }, enfants);
-          }),
-        ]),
-      ];
+    case 'diagnostics': {
+      // Boîte de rapport (validateur Kubernetes) : barre « 3 documents » et
+      // résumé, une ligne par diagnostic, puis la ligne en erreur à déplier.
+      const lignes = s.diagnostics.map((d) => {
+        const classe = `diagnostic${NIVEAU_CLASSE[d.niveau] ? ` ${NIVEAU_CLASSE[d.niveau]}` : ''}`;
+        const enfants: (Nœud | string)[] = [h('strong', {}, [d.titre]), h('b', {}, [d.statut])];
+        if (d.chemin) enfants.push(h('code', {}, [d.chemin]));
+        if (d.message) enfants.push(h('span', {}, [d.message]));
+        return h('div', { class: classe }, enfants);
+      });
+      const bar: (Nœud | string)[] = [h('strong', {}, [s.titre])];
+      if (s.resume) bar.push(h('small', {}, [s.resume]));
+      bar.push(boutonCopier('Copier le rapport'));
+      const nœuds: Nœud[] = [h('div', { class: 'box rapport', 'data-rapport': '' }, [h('div', { class: 'bar' }, bar), ...lignes])];
+      if (s.extrait) {
+        const corps = s.extrait.lignes
+          ? h('pre', { tabindex: '0', 'aria-label': 'Lignes autour de l’erreur' }, [
+              h(
+                'code',
+                {},
+                s.extrait.lignes.flatMap((l, i) => [
+                  ...(i ? ['\n'] : []),
+                  h('span', l.erreur ? { class: 'danger' } : {}, [`${String(l.numero).padStart(3, ' ')}  ${l.texte}`]),
+                ]),
+              ),
+            ])
+          : h('p', {}, [s.extrait.masque ?? '']);
+        nœuds.push(h('details', { class: 'faq extrait' }, [h('summary', {}, ['Voir la ligne en erreur']), corps]));
+      }
+      return nœuds;
+    }
     case 'segments':
       return [
         h('section', {}, [

@@ -30,7 +30,8 @@ const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/;
 const FONT_SIZE_RE = /font-size\s*:\s*[^;]*\d+(?:px|em|rem|vw|vh|ch|%)/;
 const FONT_FAMILY_RE = /font-family\s*:\s*(?!\s*var\()/;
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git', 'public']);
+// generes : validateurs Ajv compilés au build (scripts/schemas-kubernetes.mjs).
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git', 'public', 'generes']);
 const SKIP_FILES = new Set(['tokens.css']);
 
 function* walk(dir) {

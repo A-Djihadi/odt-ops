@@ -11,3 +11,4 @@ public/fonts/
 .env
 .env.*
 !.env.example
+src/outils/validateur-kubernetes/generes/

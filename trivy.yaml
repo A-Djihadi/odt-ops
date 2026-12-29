@@ -1,0 +1,6 @@
+# Configuration lue par `trivy fs` (job « Dépendances (trivy) »).
+# Les manifests fautifs du validateur Kubernetes sont des données de test :
+# volontairement minimaux, sans securityContext. Ils ne sont jamais déployés.
+scan:
+  skip-dirs:
+    - src/outils/validateur-kubernetes/fixtures/fautifs

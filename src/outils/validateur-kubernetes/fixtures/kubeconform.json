@@ -1,0 +1,2575 @@
+{
+"1.36":
+{
+  "resources": [
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/04-port-texte.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/07-sans-kind.yaml",
+      "kind": "",
+      "name": "sans-kind",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'kind' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/08-sans-apiversion.yaml",
+      "kind": "ConfigMap",
+      "name": "sans-version",
+      "version": "",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'apiVersion' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/03-mauvais-type.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/replicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/replicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/02-requis-manquant.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec': missing property 'selector'",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "missing property 'selector'"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/10-json.json",
+      "kind": "Deployment",
+      "name": "json",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0': additional properties 'port' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'port' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/11-int-or-string.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/strategy/rollingUpdate/maxUnavailable': 'oneOf' failed, none matched   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or string   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/12-quantites.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/resources/limits/memory': 'oneOf' failed, none matched   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or string   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or number",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/resources/limits/memory",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/13-null-explicite.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/selector': got null, want object",
+      "validationErrors": [
+        {
+          "path": "/spec/selector",
+          "msg": "got null, want object"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/01-champ-inconnu.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec': additional properties 'replica' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "additional properties 'replica' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/05-valeur-hors-liste.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/14-status.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/status/readyReplicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/status/readyReplicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/06-env-non-quote.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/env/0/value': got boolean, want null or string - at '/spec/template/spec/containers/0/env/1/value': got number, want null or string - at '/spec/template/spec/containers/0/env/2/value': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/env/0/value",
+          "msg": "got boolean, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/1/value",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/2/value",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/16-proto.yaml",
+      "kind": "ConfigMap",
+      "name": "proto",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/configmap-v1.json#' - at '/metadata': additional properties '__proto__' not allowed",
+      "validationErrors": [
+        {
+          "path": "/metadata",
+          "msg": "additional properties '__proto__' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein-faux",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/configmap-v1.json#' - at '': additional properties 'datas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'datas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "ConfigMap",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/configmap-v1.json#' - at '': additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev-faux",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/controllerrevision-apps-v1.json#' - at '/revision': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/revision",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Deployment",
+      "name": "ancien",
+      "version": "extensions/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "Service",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/22-cle-dupliquee.yaml",
+      "kind": "ConfigMap",
+      "name": "doublon-2",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error converting YAML to JSON: yaml: unmarshal errors:\n  line 5: key \"name\" already set in map"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "CustomResourceDefinition",
+      "name": "widgets.example.com",
+      "version": "apiextensions.k8s.io/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "Widget",
+      "name": "atelier",
+      "version": "example.com/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/23-inconnus-imbriques.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/ports/0': validation failed   - at '/spec/template/spec/containers/0/ports/0': missing property 'containerPort'   - at '/spec/template/spec/containers/0/ports/0': additional properties 'containerport' not allowed - at '/spec/template/spec/containers/0/resources': additional properties 'limit' not allowed - at '/spec/template/spec/containers/0': additional properties 'imagePullPolice' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/ports/0",
+          "msg": "validation failed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/resources",
+          "msg": "additional properties 'limit' not allowed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'imagePullPolice' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/24-champ-1-38.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0': additional properties 'hostCgroupNamespace' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'hostCgroupNamespace' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "PodSecurityPolicy",
+      "name": "restreint",
+      "version": "policy/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal string into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/26-champ-1-37.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/readinessProbe/httpGet': additional properties 'protocol' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/readinessProbe/httpGet",
+          "msg": "additional properties 'protocol' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Widget",
+      "name": "inconnu",
+      "version": "v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal array into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "dans-list",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/secret-v1.json#' - at '': additional properties 'stringDatas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'stringDatas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "base",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/secret-v1.json#' - at '/data/nombre': got number, want null or string - at '/stringData/port': got number, want null or string",
+      "validationErrors": [
+        {
+          "path": "/data/nombre",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/stringData/port",
+          "msg": "got number, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Deployment",
+      "name": "my-app",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Service",
+      "name": "my-app",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "adservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "SecretList",
+      "name": "",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.36.8-standalone-strict/secretlist-v1.json#' - at '/items/0/stringData/actif': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/items/0/stringData/actif",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "ConfigMap",
+      "name": "web-config",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "web",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "cartservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "api",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "api",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "redis-cart",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "api",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Secret",
+      "name": "api-env",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "jobs",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "jobs",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "jobs",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Ingress",
+      "name": "my-app",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "redis-cart",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "checkoutservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "currencyservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "emailservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "frontend",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend-external",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "loadgenerator",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "loadgenerator",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "paymentservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "productcatalogservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "recommendationservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "shippingservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "PersistentVolumeClaim",
+      "name": "jobs-data",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "HorizontalPodAutoscaler",
+      "name": "my-app",
+      "version": "autoscaling/v2",
+      "status": "statusValid",
+      "msg": ""
+    }
+  ]
+}
+,
+"1.37":
+{
+  "resources": [
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/03-mauvais-type.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/replicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/replicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/07-sans-kind.yaml",
+      "kind": "",
+      "name": "sans-kind",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'kind' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/06-env-non-quote.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/env/0/value': got boolean, want null or string - at '/spec/template/spec/containers/0/env/1/value': got number, want null or string - at '/spec/template/spec/containers/0/env/2/value': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/env/0/value",
+          "msg": "got boolean, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/1/value",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/2/value",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/08-sans-apiversion.yaml",
+      "kind": "ConfigMap",
+      "name": "sans-version",
+      "version": "",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'apiVersion' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/01-champ-inconnu.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec': additional properties 'replica' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "additional properties 'replica' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/02-requis-manquant.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec': missing property 'selector'",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "missing property 'selector'"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/10-json.json",
+      "kind": "Deployment",
+      "name": "json",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0': additional properties 'port' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'port' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/05-valeur-hors-liste.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/11-int-or-string.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/strategy/rollingUpdate/maxUnavailable': 'oneOf' failed, none matched   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or string   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/13-null-explicite.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/selector': got null, want object",
+      "validationErrors": [
+        {
+          "path": "/spec/selector",
+          "msg": "got null, want object"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/14-status.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/status/readyReplicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/status/readyReplicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/12-quantites.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/resources/limits/memory': 'oneOf' failed, none matched   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or string   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or number",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/resources/limits/memory",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/04-port-texte.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein-faux",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/configmap-v1.json#' - at '': additional properties 'datas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'datas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/16-proto.yaml",
+      "kind": "ConfigMap",
+      "name": "proto",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/configmap-v1.json#' - at '/metadata': additional properties '__proto__' not allowed",
+      "validationErrors": [
+        {
+          "path": "/metadata",
+          "msg": "additional properties '__proto__' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "CustomResourceDefinition",
+      "name": "widgets.example.com",
+      "version": "apiextensions.k8s.io/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/configmap-v1.json#' - at '': additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "ConfigMap",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev-faux",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/controllerrevision-apps-v1.json#' - at '/revision': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/revision",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Deployment",
+      "name": "ancien",
+      "version": "extensions/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/22-cle-dupliquee.yaml",
+      "kind": "ConfigMap",
+      "name": "doublon-2",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error converting YAML to JSON: yaml: unmarshal errors:\n  line 5: key \"name\" already set in map"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "Service",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "Widget",
+      "name": "atelier",
+      "version": "example.com/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "PodSecurityPolicy",
+      "name": "restreint",
+      "version": "policy/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/23-inconnus-imbriques.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/ports/0': validation failed   - at '/spec/template/spec/containers/0/ports/0': missing property 'containerPort'   - at '/spec/template/spec/containers/0/ports/0': additional properties 'containerport' not allowed - at '/spec/template/spec/containers/0/resources': additional properties 'limit' not allowed - at '/spec/template/spec/containers/0': additional properties 'imagePullPolice' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/ports/0",
+          "msg": "validation failed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/resources",
+          "msg": "additional properties 'limit' not allowed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'imagePullPolice' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/24-champ-1-38.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0': additional properties 'hostCgroupNamespace' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'hostCgroupNamespace' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal string into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Widget",
+      "name": "inconnu",
+      "version": "v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal array into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/26-champ-1-37.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "base",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/secret-v1.json#' - at '/data/nombre': got number, want null or string - at '/stringData/port': got number, want null or string",
+      "validationErrors": [
+        {
+          "path": "/data/nombre",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/stringData/port",
+          "msg": "got number, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Deployment",
+      "name": "my-app",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "adservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Service",
+      "name": "my-app",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "dans-list",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/secret-v1.json#' - at '': additional properties 'stringDatas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'stringDatas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "SecretList",
+      "name": "",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.37.4-standalone-strict/secretlist-v1.json#' - at '/items/0/stringData/actif': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/items/0/stringData/actif",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Ingress",
+      "name": "my-app",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "ConfigMap",
+      "name": "web-config",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "cartservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "api",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "api",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "web",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "api",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Secret",
+      "name": "api-env",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "redis-cart",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "jobs",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "redis-cart",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "jobs",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "jobs",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "checkoutservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "currencyservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "emailservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend-external",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "frontend",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "loadgenerator",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "paymentservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "loadgenerator",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "recommendationservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "productcatalogservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "shippingservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "HorizontalPodAutoscaler",
+      "name": "my-app",
+      "version": "autoscaling/v2",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "PersistentVolumeClaim",
+      "name": "jobs-data",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    }
+  ]
+}
+,
+"1.38":
+{
+  "resources": [
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/04-port-texte.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/07-sans-kind.yaml",
+      "kind": "",
+      "name": "sans-kind",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'kind' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/01-champ-inconnu.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec': additional properties 'replica' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "additional properties 'replica' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/08-sans-apiversion.yaml",
+      "kind": "ConfigMap",
+      "name": "sans-version",
+      "version": "",
+      "status": "statusError",
+      "msg": "error while parsing: missing 'apiVersion' key"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/06-env-non-quote.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/env/0/value': got boolean, want null or string - at '/spec/template/spec/containers/0/env/1/value': got number, want null or string - at '/spec/template/spec/containers/0/env/2/value': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/env/0/value",
+          "msg": "got boolean, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/1/value",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/env/2/value",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/10-json.json",
+      "kind": "Deployment",
+      "name": "json",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0': additional properties 'port' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'port' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/12-quantites.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/resources/limits/memory': 'oneOf' failed, none matched   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or string   - at '/spec/template/spec/containers/0/resources/limits/memory': got array, want null or number",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/resources/limits/memory",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/03-mauvais-type.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/replicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/replicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/13-null-explicite.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/selector': got null, want object",
+      "validationErrors": [
+        {
+          "path": "/spec/selector",
+          "msg": "got null, want object"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/11-int-or-string.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/strategy/rollingUpdate/maxUnavailable': 'oneOf' failed, none matched   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or string   - at '/spec/strategy/rollingUpdate/maxUnavailable': got boolean, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+          "msg": "'oneOf' failed, none matched"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/14-status.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/status/readyReplicas': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/status/readyReplicas",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/05-valeur-hors-liste.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/02-requis-manquant.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec': missing property 'selector'",
+      "validationErrors": [
+        {
+          "path": "/spec",
+          "msg": "missing property 'selector'"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/09-documents-vides.yaml",
+      "kind": "ConfigMap",
+      "name": "plein-faux",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/configmap-v1.json#' - at '': additional properties 'datas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'datas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/16-proto.yaml",
+      "kind": "ConfigMap",
+      "name": "proto",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/configmap-v1.json#' - at '/metadata': additional properties '__proto__' not allowed",
+      "validationErrors": [
+        {
+          "path": "/metadata",
+          "msg": "additional properties '__proto__' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/17-xss.yaml",
+      "kind": "ConfigMap",
+      "name": "\u003cimg src=x onerror=alert(1)\u003e",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/configmap-v1.json#' - at '': additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties '\u003cimg src=x onerror=alert(1)\u003e' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/15-preserve-unknown.yaml",
+      "kind": "ControllerRevision",
+      "name": "rev-faux",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/controllerrevision-apps-v1.json#' - at '/revision': got string, want null or integer",
+      "validationErrors": [
+        {
+          "path": "/revision",
+          "msg": "got string, want null or integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "CustomResourceDefinition",
+      "name": "widgets.example.com",
+      "version": "apiextensions.k8s.io/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "ConfigMap",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Deployment",
+      "name": "ancien",
+      "version": "extensions/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/22-cle-dupliquee.yaml",
+      "kind": "ConfigMap",
+      "name": "doublon-2",
+      "version": "v1",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error converting YAML to JSON: yaml: unmarshal errors:\n  line 5: key \"name\" already set in map"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "PodSecurityPolicy",
+      "name": "restreint",
+      "version": "policy/v1beta1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/20-list.yaml",
+      "kind": "Service",
+      "name": "dans-liste",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/service-v1.json#' - at '/spec/ports/0/port': got string, want integer",
+      "validationErrors": [
+        {
+          "path": "/spec/ports/0/port",
+          "msg": "got string, want integer"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/18-crd.yaml",
+      "kind": "Widget",
+      "name": "atelier",
+      "version": "example.com/v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/23-inconnus-imbriques.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/deployment-apps-v1.json#' - at '/spec/template/spec/containers/0/ports/0': validation failed   - at '/spec/template/spec/containers/0/ports/0': missing property 'containerPort'   - at '/spec/template/spec/containers/0/ports/0': additional properties 'containerport' not allowed - at '/spec/template/spec/containers/0/resources': additional properties 'limit' not allowed - at '/spec/template/spec/containers/0': additional properties 'imagePullPolice' not allowed",
+      "validationErrors": [
+        {
+          "path": "/spec/template/spec/containers/0/ports/0",
+          "msg": "validation failed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0/resources",
+          "msg": "additional properties 'limit' not allowed"
+        },
+        {
+          "path": "/spec/template/spec/containers/0",
+          "msg": "additional properties 'imagePullPolice' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/24-champ-1-38.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal string into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "dans-list",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/secret-v1.json#' - at '': additional properties 'stringDatas' not allowed",
+      "validationErrors": [
+        {
+          "path": "",
+          "msg": "additional properties 'stringDatas' not allowed"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/26-champ-1-37.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/25-pas-un-objet.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "statusError",
+      "msg": "error unmarshalling resource: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal array into Go value of type map[string]interface {}"
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/19-api-retiree.yaml",
+      "kind": "Widget",
+      "name": "inconnu",
+      "version": "v1",
+      "status": "statusSkipped",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "",
+      "name": "",
+      "version": "",
+      "status": "",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Deployment",
+      "name": "my-app",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "Secret",
+      "name": "base",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/secret-v1.json#' - at '/data/nombre': got number, want null or string - at '/stringData/port': got number, want null or string",
+      "validationErrors": [
+        {
+          "path": "/data/nombre",
+          "msg": "got number, want null or string"
+        },
+        {
+          "path": "/stringData/port",
+          "msg": "got number, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "web",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Service",
+      "name": "my-app",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "adservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "web",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "web",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "Ingress",
+      "name": "my-app",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "ConfigMap",
+      "name": "web-config",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "api",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "api",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "cartservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "api",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Secret",
+      "name": "api-env",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "docs/references/application.k8s.yaml",
+      "kind": "HorizontalPodAutoscaler",
+      "name": "my-app",
+      "version": "autoscaling/v2",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Ingress",
+      "name": "jobs",
+      "version": "networking.k8s.io/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "redis-cart",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Service",
+      "name": "jobs",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "redis-cart",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "Deployment",
+      "name": "jobs",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/validateur-kubernetes/fixtures/fautifs/21-secret.yaml",
+      "kind": "SecretList",
+      "name": "",
+      "version": "v1",
+      "status": "statusInvalid",
+      "msg": "problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/v1.38.0-standalone-strict/secretlist-v1.json#' - at '/items/0/stringData/actif': got boolean, want null or string",
+      "validationErrors": [
+        {
+          "path": "/items/0/stringData/actif",
+          "msg": "got boolean, want null or string"
+        }
+      ]
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "checkoutservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "adservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "currencyservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "currencyservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "emailservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "cartservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "checkoutservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "frontend-external",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "emailservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "frontend",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "frontend",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "loadgenerator",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "paymentservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "loadgenerator",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "paymentservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "productcatalogservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "productcatalogservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "recommendationservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "recommendationservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Deployment",
+      "name": "shippingservice",
+      "version": "apps/v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "Service",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/fixtures/microservices-demo.yaml",
+      "kind": "ServiceAccount",
+      "name": "shippingservice",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    },
+    {
+      "filename": "src/outils/visualiseur-infra/exemple.yaml",
+      "kind": "PersistentVolumeClaim",
+      "name": "jobs-data",
+      "version": "v1",
+      "status": "statusValid",
+      "msg": ""
+    }
+  ]
+}
+}

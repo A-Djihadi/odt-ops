@@ -1,13 +1,16 @@
 // Câblage de la page d'un outil : le formulaire alimente le Web Worker, le
-// résultat est rendu dans la page. Aucune requête réseau, aucun stockage.
-import { resultatVersNœuds } from './rendu.ts';
+// résultat est rendu dans la page. Aucune requête réseau hors de nos propres
+// fichiers (schémas Kubernetes) ; seul « Ouvrir dans… » lit sessionStorage.
+import { resultatVersNœuds, h } from './rendu.ts';
 import { remplacer } from './rendu-dom.ts';
 import { brancherDepots, relierErreurs, valeurChamp } from './depot.ts';
 import { brancherExports } from './exports.ts';
+import { recevoir } from './reception.ts';
 import type { Resultat } from '../lib/types.ts';
 
 const DELAI_LECTURE = 5000; // ms, outils de lecture (YAML, fichiers) — ADR-0011
 const DELAI_AUTRE = 2000; // ms, autres outils
+const DELAI_CHARGEMENT = 20_000; // ms, téléchargement d'un schéma sur un réseau lent
 
 export function delaiArret(lecture: boolean): number {
   return lecture ? DELAI_LECTURE : DELAI_AUTRE;
@@ -75,6 +78,17 @@ export function demarrer(racine: HTMLElement): void {
     if (enCours === 0) delete resultat.dataset.calcul;
     for (const p of erreursParChamp) afficherErreurChamp(p.dataset.erreurChamp ?? '', null);
     if (!r.ok) {
+      // Échec passager (schéma non chargé) : dans la zone de résultat, avec
+      // « Réessayer ». Le champ n'est pas en faute.
+      if (r.erreur.reessayer) {
+        erreurChamp?.setAttribute('hidden', '');
+        champPrincipal?.removeAttribute('aria-invalid');
+        remplacer(resultat, [
+          h('div', { class: 'notice danger', role: 'alert' }, [h('strong', {}, [r.erreur.titre ?? 'Erreur']), r.erreur.message]),
+          h('button', { type: 'button', class: 'reessayer', 'data-reessayer': '' }, ['Réessayer']),
+        ]);
+        return;
+      }
       if (r.erreur.champ && afficherErreurChamp(r.erreur.champ, `${r.erreur.titre ? `${r.erreur.titre} : ` : ''}${r.erreur.message}`)) {
         erreurChamp?.setAttribute('hidden', '');
         remplacer(resultat, []);
@@ -139,14 +153,49 @@ export function demarrer(racine: HTMLElement): void {
   const nouveauWorker = (): Worker => {
     const w = new Worker(new URL('../worker/executeur.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent) => {
+      const message = e.data as { id: number; resultat?: Resultat; etape?: string };
+      if (message.etape !== undefined) {
+        if (message.id === id) afficherEtape(message.etape);
+        return;
+      }
       enCours = Math.max(0, enCours - 1);
-      traiter(e.data as Resultat);
+      // Réponse d'un calcul dépassé (version changée pendant un chargement) :
+      // ignorée, le calcul suivant est en route.
+      if (message.id !== id || !message.resultat) return;
+      enChargement = false;
+      traiter(message.resultat);
     };
     w.onerror = () => {
       enCours = 0;
       traiter({ ok: false, erreur: { message: 'Le calcul a échoué. Vérifie ta saisie et réessaie.' } });
     };
     return w;
+  };
+
+  // Étape longue signalée par l'outil (chargement d'un schéma) : visible, et
+  // le délai d'arrêt laisse au réseau le temps de répondre.
+  let enChargement = false;
+  const afficherEtape = (texte: string) => {
+    enChargement = true;
+    remplacer(resultat, [h('p', { role: 'status', class: 'chargement' }, [texte])]);
+    armerChrono(id, DELAI_CHARGEMENT);
+  };
+
+  const armerChrono = (courant: number, duree: number) => {
+    if (chrono) clearTimeout(chrono);
+    chrono = setTimeout(() => {
+      if (courant !== id) return;
+      worker?.terminate();
+      worker = null;
+      enCours = 0;
+      const charge = enChargement;
+      enChargement = false;
+      traiter(
+        charge
+          ? { ok: false, erreur: { titre: 'Schéma indisponible', message: 'Vérifie ta connexion puis réessaie.', reessayer: true } }
+          : { ok: false, erreur: { message: messageArret(delai) } },
+      );
+    }, duree);
   };
 
   const executer = () => {
@@ -166,18 +215,22 @@ export function demarrer(racine: HTMLElement): void {
     resultat.dataset.calcul = '';
     enCours += 1;
     id += 1;
-    const courant = id;
+    enChargement = false;
     if (!worker) worker = nouveauWorker();
-    worker.postMessage({ slug, entree, maintenant: new Date().toISOString() });
-    if (chrono) clearTimeout(chrono);
-    chrono = setTimeout(() => {
-      if (courant !== id) return;
-      worker?.terminate();
-      worker = null;
-      enCours = 0;
-      traiter({ ok: false, erreur: { message: messageArret(delai) } });
-    }, delai);
+    worker.postMessage({ id, slug, entree, maintenant: new Date().toISOString() });
+    armerChrono(id, delai);
   };
+
+  // « Réessayer » après l'échec du chargement d'un schéma : un Worker neuf,
+  // car un import raté peut rester en échec dans l'ancien.
+  resultat.addEventListener('click', (e) => {
+    if (!(e.target as Element | null)?.closest?.('[data-reessayer]')) return;
+    worker?.terminate();
+    worker = null;
+    enCours = 0;
+    derniereEntree = '';
+    executer();
+  });
 
   form.addEventListener('input', executer);
   form.addEventListener('change', executer);
@@ -188,6 +241,20 @@ export function demarrer(racine: HTMLElement): void {
   // charge, ne démarrent qu'à la première saisie. Le champ principal reste
   // câblé via les écouteurs input/change ci-dessus.
   brancherCopie(resultat);
+
+  // « Ouvrir dans… » : texte reçu d'un autre outil, lu puis effacé, analysé
+  // tout de suite, avec sa provenance.
+  const recu = recevoir(sessionStorage, slug);
+  const champRecu = recu ? form.querySelector<HTMLTextAreaElement>(`textarea[name="${CSS.escape(recu.champ)}"]`) : null;
+  if (recu && champRecu) {
+    champRecu.value = recu.texte;
+    const provenance = racine.querySelector<HTMLElement>('[data-provenance]');
+    if (provenance) {
+      provenance.textContent = recu.provenance;
+      provenance.hidden = false;
+    }
+    executer();
+  }
 }
 
 export function brancherCopie(racine: HTMLElement): void {
@@ -253,6 +320,14 @@ export function texteDifferences(bloc: HTMLElement): string {
 export function texteACopier(bouton: HTMLElement, racine: HTMLElement): string {
   const differences = bouton.closest<HTMLElement>('[data-differences]');
   if (differences) return texteDifferences(differences);
+  // Rapport du validateur : la barre puis une ligne par diagnostic.
+  const rapport = bouton.closest<HTMLElement>('[data-rapport]');
+  if (rapport) {
+    const net = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const bar = [...rapport.querySelectorAll(':scope > .bar > :not(button)')].map(net).join(' · ');
+    const lignes = [...rapport.querySelectorAll(':scope > .diagnostic')].map((d) => [...d.children].map(net).join(' · '));
+    return [bar, ...lignes].join('\n');
+  }
   const bloc = bouton.closest<HTMLElement>('.box, section');
   const code = bloc?.querySelector('pre:not([aria-hidden])');
   if (code) return code.textContent ?? '';
